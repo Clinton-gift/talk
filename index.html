@@ -350,7 +350,7 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
   function paintAva(e,name,url){
     e.classList.remove('img');e.style.backgroundImage='';e.textContent=name?name[0].toUpperCase():'#';e._ava=url||'';
     if(!url)return;
-    avaSrc(url).then(function(u){if(!u||e._ava!==url)return;e.style.backgroundImage='url("'+u+'")';e.classList.add('img');e.textContent=''});
+    avaSrc(url).then(function(u){if(!u||e._ava!==url)return;e.style.backgroundImage='url("'+u+'")';e.style.backgroundSize='cover';e.style.backgroundPosition='center';e.classList.add('img');e.textContent=''});
   }
   // ----- sessions: log out after 14 days away -----
   var IDLE=14*864e5,SEEN='talk_seen',bye=false;
