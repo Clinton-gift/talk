@@ -95,7 +95,7 @@ async function callAlert(callId: string, event: string) {
   const ring = event === 'ring'
   const payload = JSON.stringify({
     title: who?.username ?? 'Talk',
-    body: '\u{1F4DE} ' + (ring ? 'Incoming ' + what : 'Missed ' + what),
+    body: (c.kind === 'video' ? '\u{1F4F9} ' : '\u{1F4DE} ') + (ring ? 'Incoming ' + what : 'Missed ' + what),
     chat: c.chat_id,
     call: ring ? c.id : null,
     tag: 'call-' + c.id,

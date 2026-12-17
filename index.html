@@ -198,8 +198,9 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
 #lb{position:fixed;inset:0;z-index:45;display:none;align-items:center;justify-content:center;background:rgba(4,6,16,.92);padding:20px;cursor:zoom-out}
 #lb.on{display:flex}
 #lb img{max-width:96vw;max-height:90vh;border-radius:14px}
-#callBtn{width:38px;height:38px;padding:0;display:grid;place-items:center;flex:none}
-#callBtn[hidden]{display:none}
+#callBtn,#vidBtn{width:38px;height:38px;padding:0;display:grid;place-items:center;flex:none}
+#callBtn[hidden],#vidBtn[hidden]{display:none}
+@media (max-width:420px){header{gap:8px;padding:12px 10px}}
 #call{position:fixed;inset:0;z-index:35;display:none;flex-direction:column;align-items:center;justify-content:center;gap:12px;padding:calc(30px + env(safe-area-inset-top,0px)) 20px calc(40px + env(safe-area-inset-bottom,0px));text-align:center;background:radial-gradient(circle at 50% 32%,rgba(124,92,255,.38),rgba(5,7,18,.97) 70%);backdrop-filter:blur(20px);-webkit-backdrop-filter:blur(20px)}
 #call.on{display:flex}
 #call .av{width:120px;height:120px;font-size:46px;margin-bottom:10px}
@@ -214,6 +215,22 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
 .kb.end i{background:var(--coral);color:#fff}
 .kb.ok i{background:var(--teal);color:#05081a}
 .kb.on i{background:var(--mist);color:#05081a}
+#call video{display:none;position:absolute;object-fit:cover;background:#05070f}
+#kRem{inset:0;width:100%;height:100%}
+#kMe{top:calc(16px + env(safe-area-inset-top,0px));right:16px;width:104px;height:148px;border-radius:16px;border:2px solid rgba(233,237,255,.35);box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:2}
+#kMe.mir{transform:scaleX(-1)}
+#call.vid.rv #kRem,#call.vid.me #kMe{display:block}
+#call.vid.solo #kMe{inset:0;top:0;right:0;width:100%;height:100%;border:0;border-radius:0;box-shadow:none;z-index:0}
+#call.vid.rv{background:#05070f}
+#call.vid.rv .av{display:none}
+#call.vid.solo .av{position:relative;z-index:1}
+#call.vid #kName,#call.vid #kSt,#call.vid #kBtns{position:relative;z-index:1;text-shadow:0 1px 8px rgba(0,0,0,.85)}
+#call.vid.rv,#call.vid.solo{justify-content:flex-start}
+#call.vid.rv #kBtns,#call.vid.solo #kBtns{margin-top:auto}
+#call.vid #kSt{color:var(--mist)}
+#call.vid #kBtns{gap:18px}
+#call.vid .kb i{width:60px;height:60px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+@media (max-width:360px){#call.vid #kBtns{gap:10px}#call.vid .kb i{width:54px;height:54px}}
 @media (max-width:760px){#app.on{grid-template-columns:1fr}#pane{display:none}body.co #side{display:none}body.co #pane{display:flex}.back{display:grid}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -247,7 +264,7 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
   <section id="pane">
     <div id="none"><h2>Pick a chat</h2><p>Choose a conversation on the left, or create a room, join one or start a private chat.</p></div>
     <div id="cb">
-      <header><button class="back" id="back" aria-label="Back to chats">&larr;</button><div class="av" id="cAva">#</div><div class="hd"><b id="cTitle"></b><span id="online"></span></div><button class="ghost" id="callBtn" aria-label="Voice call" title="Voice call" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button><button class="ghost" id="more" aria-label="Block or report">&#8943;</button></header>
+      <header><button class="back" id="back" aria-label="Back to chats">&larr;</button><div class="av" id="cAva">#</div><div class="hd"><b id="cTitle"></b><span id="online"></span></div><button class="ghost" id="callBtn" aria-label="Voice call" title="Voice call" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button><button class="ghost" id="vidBtn" aria-label="Video call" title="Video call" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></button><button class="ghost" id="more" aria-label="Block or report">&#8943;</button></header>
       <div id="msgs" aria-live="polite"></div>
       <div id="blk"></div>
       <div id="upl" role="status"></div>
@@ -258,7 +275,7 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
 <div id="modal"></div>
 <div id="lb" role="dialog" aria-label="Photo"></div>
 <div id="toast" role="status"></div>
-<div id="call" role="dialog" aria-modal="true" aria-label="Voice call"><div class="av" id="kAva"></div><b id="kName"></b><span id="kSt" aria-live="polite"></span><div id="kBtns"></div><audio id="kAud" autoplay playsinline></audio></div>
+<div id="call" role="dialog" aria-modal="true" aria-label="Voice call"><video id="kRem" autoplay playsinline muted aria-label="The other person’s video"></video><video id="kMe" autoplay playsinline muted aria-label="Your camera"></video><div class="av" id="kAva"></div><b id="kName"></b><span id="kSt" aria-live="polite"></span><div id="kBtns"></div><audio id="kAud" autoplay playsinline></audio></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -1179,9 +1196,9 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
   }
   $('#rdel').onclick=recCancel;
 
-  // ----- voice calls: one to one, straight between the two browsers (WebRTC) -----
+  // ----- voice and video calls: one to one, straight between the two browsers (WebRTC) -----
   // The two phones swap connection details over a private channel "call:<id>" that only the
-  // two people on a live call can join (database rules). Built so video can reuse it: kind 'video'.
+  // two people on a live call can join (database rules). A video call is the same call with kind 'video'.
   var ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'}];
   var RING_MS=45000,JOIN_MS=30000,DROP_MS=12000,call=null,ringI=null,actx=null,gone={},tok=null;
   var NOCONN='The call couldn\u2019t connect. Some mobile networks block calls like this. Try again on Wi-Fi.';
@@ -1189,15 +1206,36 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
   var PH='<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/>';
   var ICO={phone:SV+PH+'</svg>',down:SV.replace('<svg ','<svg style="transform:rotate(135deg)" ')+PH+'</svg>',
     mic:SV+'<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/></svg>',
-    micoff:SV+'<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/><path d="M3 3l18 18"/></svg>'};
+    micoff:SV+'<path d="M12 2a3 3 0 0 0-3 3v7a3 3 0 0 0 6 0V5a3 3 0 0 0-3-3z"/><path d="M19 10v2a7 7 0 0 1-14 0v-2"/><path d="M12 19v3"/><path d="M3 3l18 18"/></svg>',
+    cam:SV+'<path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg>',
+    camoff:SV+'<path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/><path d="M2 2l20 20"/></svg>',
+    flip:SV+'<path d="M20 7h-3l-2-3H9L7 7H4a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2V9a2 2 0 0 0-2-2z"/><path d="M9 13.5a3 3 0 0 1 5.2-2"/><path d="M15 12.5a3 3 0 0 1-5.2 2"/><path d="M14.5 9.5v2h-2"/><path d="M9.5 16.5v-2h2"/></svg>'};
+  // modest video so calls keep working on slow connections: about 640x480, 24 frames a second, under 450 kbps
+  var VQ={width:{ideal:640,max:960},height:{ideal:480,max:720},frameRate:{ideal:24,max:30}},VBPS=450000;
+  var AUD={echoCancellation:true,noiseSuppression:true,autoGainControl:true};
   function noop(){}
   function canCall(){return !!(window.RTCPeerConnection&&navigator.mediaDevices&&navigator.mediaDevices.getUserMedia)}
   sb.auth.onAuthStateChange(function(ev,s){tok=s?s.access_token:null});
-  function mic(kind){return navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:kind==='video'})}
-  function micMsg(e){return e&&(e.name==='NotAllowedError'||e.name==='SecurityError')?'Talk needs your microphone for calls. Allow it in your browser or phone settings.':'Could not use the microphone.'}
+  function camQ(facing,exact){var v={};for(var x in VQ)v[x]=VQ[x];v.facingMode=exact?{exact:facing}:facing;return v}
+  // microphone, plus the camera for a video call; with no camera the video call goes ahead with voice only
+  async function mic(k){
+    if(k.kind!=='video')return navigator.mediaDevices.getUserMedia({audio:AUD,video:false});
+    k.facing=k.facing||'user';
+    try{return await navigator.mediaDevices.getUserMedia({audio:AUD,video:camQ(k.facing)})}
+    catch(e){
+      var s;try{s=await navigator.mediaDevices.getUserMedia({audio:AUD,video:false})}catch(e2){throw e}
+      k.noCam=true;k.camOff=true;toast('Your camera isn\u2019t available, so this call is voice only from your side.');return s;
+    }
+  }
+  function micMsg(e,k){
+    var v=k&&k.kind==='video';
+    return e&&(e.name==='NotAllowedError'||e.name==='SecurityError')?(v?'Talk needs your camera and microphone for video calls. Allow them in your browser or phone settings.':'Talk needs your microphone for calls. Allow it in your browser or phone settings.'):'Could not use the microphone.';
+  }
   function stopTracks(s){if(s)s.getTracks().forEach(function(t){try{t.stop()}catch(e){}})}
-  function paintCallBtn(){$('#callBtn').hidden=!(cur&&cur.kind==='dm'&&cur.other_id&&!cur.i_blocked)}
-  $('#callBtn').onclick=function(){startCall()};
+  function vtrack(k){return k.stream?k.stream.getVideoTracks()[0]||null:null}
+  function paintCallBtn(){var h=!(cur&&cur.kind==='dm'&&cur.other_id&&!cur.i_blocked);$('#callBtn').hidden=h;$('#vidBtn').hidden=h}
+  $('#callBtn').onclick=function(){startCall('voice')};
+  $('#vidBtn').onclick=function(){startCall('video')};
 
   // ringing sounds made in the browser, so there is no sound file to download
   function beep(f,d){
@@ -1226,8 +1264,9 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
   function kbtn(c,label,svg,fn){var b=el('button','kb'+(c?' '+c:''));b.type='button';var i=el('i');i.innerHTML=svg;b.appendChild(i);b.appendChild(el('span','',label));b.onclick=fn;return b}
   function paintCall(st){
     var k=call,box=$('#call');
-    if(!k){box.classList.remove('on','ring');return}
+    if(!k){box.classList.remove('on','ring','vid','rv','me','solo');showVids(null);return}
     if(st!=null)k.st=st;
+    showVids(k);
     var a=$('#kAva');a.style.background=hue(k.peer_name||'?');paintAva(a,k.peer_name||'?',k.peer_avatar);
     $('#kName').textContent=k.peer_name||'Call';
     box.setAttribute('aria-label',(k.kind==='video'?'Video':'Voice')+' call with '+(k.peer_name||''));
@@ -1235,30 +1274,120 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
     var bx=$('#kBtns');bx.innerHTML='';
     if(k.state==='incoming'){
       bx.appendChild(kbtn('end','Decline',ICO.down,function(){decline(k)}));
-      bx.appendChild(kbtn('ok','Answer',ICO.phone,function(){accept(k)}));
+      bx.appendChild(kbtn('ok','Answer',k.kind==='video'?ICO.cam:ICO.phone,function(){accept(k)}));
     }else if(k.state!=='over'){
       var m=kbtn(k.muted?'on':'',k.muted?'Unmute':'Mute',k.muted?ICO.micoff:ICO.mic,function(){mute(k)});m.setAttribute('aria-pressed',k.muted?'true':'false');
-      bx.appendChild(m);bx.appendChild(kbtn('end','Hang up',ICO.down,function(){hangup(k)}));
+      bx.appendChild(m);
+      if(k.kind==='video'&&!k.noCam){
+        var cb=kbtn(k.camOff?'on':'',k.camOff?'Start video':'Stop video',k.camOff?ICO.camoff:ICO.cam,function(){camToggle(k)});cb.setAttribute('aria-pressed',k.camOff?'true':'false');
+        if(k.camBusy)cb.disabled=true;bx.appendChild(cb);
+        if(k.cams>1&&!k.camOff){var fb=kbtn('','Flip',ICO.flip,function(){flip(k)});if(k.camBusy)fb.disabled=true;bx.appendChild(fb)}
+      }
+      bx.appendChild(kbtn('end','Hang up',ICO.down,function(){hangup(k)}));
     }
     tick();box.classList.add('on');
   }
-  function tick(){var k=call;if(!k)return;$('#kSt').textContent=k.live&&!k.drop&&k.state==='live'?mmss(Date.now()-k.t0):(k.st||'')}
+  function tick(){
+    var k=call;if(!k)return;
+    var t=k.live&&!k.drop&&k.state==='live'?mmss(Date.now()-k.t0):(k.st||'');
+    if(t&&k.kind==='video'&&k.state==='live'&&k.live&&!k.drop&&k.peerCam===false)t+=' \u00b7 camera off';
+    $('#kSt').textContent=t;
+  }
+  // which videos show: theirs full screen, mine in the corner (or full screen until theirs arrives)
+  function showVids(k){
+    var box=$('#call'),rv=$('#kRem'),mv=$('#kMe');
+    if(!k||k.kind!=='video'||k.state==='over'){
+      box.classList.remove('vid','rv','me','solo');
+      if(rv.srcObject){rv.srcObject=null}if(mv.srcObject){mv.srcObject=null}
+      return;
+    }
+    var vt=vtrack(k),mine=!!(vt&&vt.readyState==='live'&&!k.camOff);
+    var rt=k.remV,theirs=!!(rt&&rt.readyState!=='ended'&&!rt.muted&&k.peerCam!==false&&k.state!=='incoming');
+    if(mine){if(!mv.srcObject||mv.srcObject.getVideoTracks()[0]!==vt)mv.srcObject=new MediaStream([vt]);playV(mv)}else if(mv.srcObject)mv.srcObject=null;
+    if(rt){if(!rv.srcObject||rv.srcObject.getVideoTracks()[0]!==rt)rv.srcObject=new MediaStream([rt]);if(theirs)playV(rv)}
+    mv.classList.toggle('mir',k.facing!=='environment');
+    box.classList.add('vid');box.classList.toggle('rv',theirs);box.classList.toggle('me',mine);box.classList.toggle('solo',mine&&!theirs);
+  }
+  function playV(v){if(v.paused){try{var p=v.play();if(p&&p.catch)p.catch(noop)}catch(e){}}}
   setInterval(function(){if(call&&call.live)tick()},1000);
   // a tap anywhere on the screen lets the other person's voice play where the browser held it back
-  $('#call').addEventListener('click',function(){var a=$('#kAud');if(a.srcObject&&a.paused){var p=a.play();if(p&&p.catch)p.catch(noop)}});
+  $('#call').addEventListener('click',function(){var a=$('#kAud');if(a.srcObject&&a.paused){var p=a.play();if(p&&p.catch)p.catch(noop)}if($('#kRem').srcObject)playV($('#kRem'));if($('#kMe').srcObject)playV($('#kMe'))});
   function mute(k){
     k.muted=!k.muted;if(k.stream)k.stream.getAudioTracks().forEach(function(t){t.enabled=!k.muted});paintCall();
   }
+  // camera off really turns the camera off (its light goes out) and sends no video at all
+  function dropCam(k){var t=vtrack(k);if(t){try{k.stream.removeTrack(t)}catch(e){}try{t.stop()}catch(e){}}}
+  async function newCam(k,facing){
+    var s;
+    try{s=await navigator.mediaDevices.getUserMedia({audio:false,video:camQ(facing,true)})}
+    catch(e){if(e&&(e.name==='NotAllowedError'||e.name==='SecurityError'))throw e;s=await navigator.mediaDevices.getUserMedia({audio:false,video:camQ(facing)})}
+    return s.getVideoTracks()[0];
+  }
+  async function useCam(k,t){
+    if(call!==k||k.state==='over'){try{t.stop()}catch(e){}return false}
+    dropCam(k);k.stream.addTrack(t);
+    if(k.vs){try{await k.vs.replaceTrack(t)}catch(e){}}
+    return true;
+  }
+  async function camToggle(k){
+    if(call!==k||k.camBusy||k.noCam||!k.stream)return;
+    k.camBusy=true;
+    try{
+      if(!k.camOff){
+        k.camOff=true;if(k.vs){try{await k.vs.replaceTrack(null)}catch(e){}}dropCam(k);
+      }else{
+        var t;try{t=await newCam(k,k.facing||'user')}catch(e){toast(micMsg(e,k));return}
+        if(await useCam(k,t))k.camOff=false;
+      }
+      sig(k,{t:'cam',on:!k.camOff});
+    }finally{k.camBusy=false;if(call===k)paintCall()}
+  }
+  async function flip(k){
+    if(call!==k||k.camBusy||k.camOff||!k.stream)return;
+    k.camBusy=true;paintCall();
+    var was=k.facing||'user',to=was==='user'?'environment':'user';
+    try{
+      // phones can only open one camera at a time, so close this one first
+      if(k.vs){try{await k.vs.replaceTrack(null)}catch(e){}}dropCam(k);
+      var t;
+      try{t=await newCam(k,to);k.facing=to}
+      catch(e){toast('Could not switch camera.');try{t=await newCam(k,was)}catch(e2){k.camOff=true;sig(k,{t:'cam',on:false});return}}
+      await useCam(k,t);
+    }finally{k.camBusy=false;if(call===k)paintCall()}
+  }
+  function countCams(k){
+    if(!navigator.mediaDevices.enumerateDevices)return;
+    navigator.mediaDevices.enumerateDevices().then(function(l){
+      k.cams=l.filter(function(d){return d.kind==='videoinput'}).length;if(call===k)paintCall();
+    }).catch(noop);
+  }
+  // keep the phone screen awake during a video call
+  function wake(k,on){
+    if(!on){if(k.lock){var l=k.lock;k.lock=null;try{l.release().catch(noop)}catch(e){}}return}
+    if(k.lock||!navigator.wakeLock||document.visibilityState!=='visible')return;
+    navigator.wakeLock.request('screen').then(function(l){if(call===k&&k.state!=='over'){k.lock=l;try{l.addEventListener('release',function(){if(k.lock===l)k.lock=null})}catch(e){}}else l.release().catch(noop)}).catch(noop);
+  }
+  // stay under a modest bit rate so video calls work on slower connections
+  function capRate(k){
+    var s=k.vs;if(!s||!s.getParameters||!s.setParameters)return;
+    try{
+      var p=s.getParameters();if(!p.encodings||!p.encodings.length)return;
+      p.encodings.forEach(function(e){e.maxBitrate=VBPS;e.maxFramerate=24});
+      var r=s.setParameters(p);if(r&&r.catch)r.catch(noop);
+    }catch(e){}
+  }
 
   // ----- starting, answering and ending -----
-  async function startCall(){
+  async function startCall(kind){
     var c=cur;if(!c||c.kind!=='dm'||!c.other_id||c.i_blocked)return;
     if(call){if(call.state==='incoming'&&call.chat_id===c.id)accept(call);else paintCall();return}
     if(!canCall()){toast('This browser can\u2019t make calls.');return}
     recCancel();stopAudio();
-    var k={role:'caller',kind:'voice',chat_id:c.id,peer_id:c.other_id,peer_name:c.title,peer_avatar:c.avatar_url,state:'starting',q:[]};call=k;
+    var k={role:'caller',kind:kind==='video'?'video':'voice',chat_id:c.id,peer_id:c.other_id,peer_name:c.title,peer_avatar:c.avatar_url,state:'starting',q:[]};call=k;
     paintCall('Calling\u2026');
-    try{k.stream=await mic(k.kind)}catch(e){over(k,micMsg(e));return}
+    try{k.stream=await mic(k)}catch(e){over(k,micMsg(e,k));return}
+    if(k.kind==='video')countCams(k);
+    paintCall();
     if(call!==k){stopTracks(k.stream);return}
     var r;
     try{r=await rpc('start_call',{chat:c.id,call_kind:k.kind})}catch(e){over(k,(e&&e.message)||'Could not start the call. Check your connection.');return}
@@ -1266,7 +1395,11 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
     k.id=r.id;
     if(r.status==='busy'){over(k,k.peer_name+' is on another call. Try again later.');return}
     // they were calling at the same moment: pick up their call
-    if(r.role==='callee'){k.role='callee';accept(k);return}
+    if(r.role==='callee'){
+      k.role='callee';
+      if(r.kind&&r.kind!==k.kind){k.kind=r.kind;stopTracks(k.stream);k.stream=null;k.noCam=false;k.camOff=false}
+      accept(k);return;
+    }
     k.state='calling';paintCall('Ringing\u2026');ringStart(false);joinSig(k);
     k.ringT=setTimeout(function(){if(call===k&&k.state==='calling')hangup(k,'missed',k.peer_name+' didn\u2019t answer.')},RING_MS);
   }
@@ -1284,7 +1417,8 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
   async function accept(k){
     if(call!==k||k.answering)return;k.answering=true;ringStop();closeNote(k.id);gone[k.id]=1;
     k.state='connecting';paintCall('Connecting\u2026');
-    if(!k.stream){try{k.stream=await mic(k.kind)}catch(e){rpc('end_call',{cid:k.id}).catch(noop);over(k,micMsg(e));return}}
+    if(!k.stream){try{k.stream=await mic(k)}catch(e){rpc('end_call',{cid:k.id}).catch(noop);over(k,micMsg(e,k));return}if(k.kind==='video')countCams(k)}
+    paintCall();
     if(call!==k){stopTracks(k.stream);return}
     try{await rpc('answer_call',{cid:k.id})}catch(e){over(k,(e&&e.message)||'Could not answer. Check your connection.');return}
     if(call!==k){rpc('end_call',{cid:k.id}).catch(noop);return}
@@ -1313,6 +1447,7 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
     stopTracks(k.stream);k.stream=null;
     if(k.ch){var ch=k.ch;k.ch=null;setTimeout(function(){sb.removeChannel(ch)},300)}
     var a=$('#kAud');a.pause();a.srcObject=null;
+    wake(k,false);k.remV=null;showVids(null);
     if(k.id){gone[k.id]=1;closeNote(k.id)}
     if(msg){
       k.live=false;paintCall(msg);
@@ -1345,14 +1480,37 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
   }
   function makePc(k){
     var pc=new RTCPeerConnection({iceServers:ICE});k.pc=pc;
-    k.stream.getTracks().forEach(function(t){pc.addTrack(t,k.stream)});
+    k.stream.getAudioTracks().forEach(function(t){pc.addTrack(t,k.stream)});
+    // the caller sets up the video line; the person answering joins it once the offer arrives (vidAnswer)
+    if(k.kind==='video'&&k.role==='caller'){
+      var vt=vtrack(k),o={direction:k.noCam?'recvonly':'sendrecv',streams:[k.stream]};
+      if(!k.noCam)o.sendEncodings=[{maxBitrate:VBPS,maxFramerate:24}];
+      var tr;try{tr=pc.addTransceiver(vt||'video',o)}catch(e){delete o.sendEncodings;tr=pc.addTransceiver(vt||'video',o)}
+      if(!k.noCam)k.vs=tr.sender;
+    }
     pc.onicecandidate=function(e){if(e.candidate&&call===k)sig(k,{t:'ice',c:e.candidate.toJSON?e.candidate.toJSON():e.candidate})};
     pc.ontrack=function(e){
-      var a=$('#kAud'),s=(e.streams&&e.streams[0])||new MediaStream([e.track]);
-      if(a.srcObject!==s){a.srcObject=s;var p=a.play();if(p&&p.catch)p.catch(noop)}
+      if(call!==k)return;
+      if(e.track.kind==='video'){
+        var t=e.track;k.remV=t;
+        t.onmute=t.onunmute=t.onended=function(){if(call===k&&k.remV===t)paintCall()};
+        paintCall();return;
+      }
+      var a=$('#kAud'),s=new MediaStream([e.track]);
+      if(!a.srcObject||a.srcObject.getAudioTracks()[0]!==e.track){a.srcObject=s;var p=a.play();if(p&&p.catch)p.catch(noop)}
     };
     pc.onconnectionstatechange=function(){netState(k)};pc.oniceconnectionstatechange=function(){netState(k)};
     return pc;
+  }
+  // the person answering a video call sends their camera on the caller's video line
+  async function vidAnswer(k,pc){
+    if(k.kind!=='video')return;
+    var tr=pc.getTransceivers().filter(function(t){return t.receiver&&t.receiver.track&&t.receiver.track.kind==='video'})[0];
+    if(!tr||k.noCam)return;
+    try{tr.direction='sendrecv'}catch(e){}
+    k.vs=tr.sender;var vt=vtrack(k);
+    if(vt){try{await tr.sender.replaceTrack(vt)}catch(e){}}
+    try{if(tr.sender.setStreams)tr.sender.setStreams(k.stream)}catch(e){}
   }
   async function flush(k){var q=k.q;k.q=[];for(var i=0;i<q.length;i++){try{await k.pc.addIceCandidate(q[i])}catch(e){}}}
   async function onSig(k,p){
@@ -1368,13 +1526,15 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
         k.got=true;
         if(k.answer){sig(k,{t:'answer',sdp:k.answer});return}
         if(k.pc)return;
-        var pc2=makePc(k);await pc2.setRemoteDescription({type:'offer',sdp:p.sdp});await flush(k);
+        var pc2=makePc(k);await pc2.setRemoteDescription({type:'offer',sdp:p.sdp});await vidAnswer(k,pc2);await flush(k);
         var an=await pc2.createAnswer();await pc2.setLocalDescription(an);
         k.answer=pc2.localDescription.sdp;sig(k,{t:'answer',sdp:k.answer});
       }else if(p.t==='answer'&&k.role==='caller'&&p.sdp&&k.pc&&k.pc.signalingState==='have-local-offer'){
         await k.pc.setRemoteDescription({type:'answer',sdp:p.sdp});await flush(k);
       }else if(p.t==='ice'&&p.c){
         if(k.pc&&k.pc.remoteDescription)await k.pc.addIceCandidate(p.c);else k.q.push(p.c);
+      }else if(p.t==='cam'){
+        k.peerCam=!!p.on;paintCall();
       }else if(p.t==='bye'){
         over(k,p.why==='failed'?(k.live?'The call dropped.':NOCONN):'Call ended');
       }
@@ -1385,7 +1545,10 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
     var c=k.pc.connectionState,i=k.pc.iceConnectionState;
     if(c==='connected'||(!c&&(i==='connected'||i==='completed'))){
       clearTimeout(k.dropT);k.drop=false;
-      if(!k.live){k.live=true;k.t0=Date.now();k.state='live';clearTimeout(k.joinT);paintCall('')}else tick();
+      if(!k.live){
+        k.live=true;k.t0=Date.now();k.state='live';clearTimeout(k.joinT);paintCall('');
+        if(k.kind==='video'){capRate(k);wake(k,true);sig(k,{t:'cam',on:!k.camOff})}
+      }else tick();
     }else if(c==='failed'||(!c&&i==='failed')){
       hangup(k,'failed',k.live?'The call dropped.':NOCONN);
     }else if(c==='disconnected'||(!c&&i==='disconnected')){
@@ -1419,7 +1582,7 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
     var k=call;if(!k||!k.id||!tok||(k.role==='callee'&&!k.answered))return;
     try{fetch(SBURL+'/rest/v1/rpc/end_call',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:SBKEY,Authorization:'Bearer '+tok},body:JSON.stringify({cid:k.id})})}catch(e){}
   });
-  document.addEventListener('visibilitychange',function(){if(me&&document.visibilityState==='visible'){if(call)callSync().catch(noop);else checkIncoming()}});
+  document.addEventListener('visibilitychange',function(){if(me&&document.visibilityState==='visible'){if(call){callSync().catch(noop);if(call.live&&call.kind==='video')wake(call,true)}else checkIncoming()}});
 
   // ----- boot -----
   sb.auth.getSession().then(async function(r){
