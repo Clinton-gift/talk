@@ -118,7 +118,7 @@ async function callAlert(callId: string, event: string) {
   const topic = ('k' + c.id.replace(/-/g, '')).slice(0, 32)
   const r = await sendAll(subs ?? [], payload, { TTL: ring ? 45 : 86400, urgency: 'high', topic })
   // keep ringing: send the alert again every few seconds while the call still rings (about 45 seconds at most)
-  if (ring && subs?.length) later(ringAgain(c.id, c.callee_id, payload, topic, new Date(c.created_at).getTime()))
+  if (ring) later(ringAgain(c.id, c.callee_id, payload, topic, new Date(c.created_at).getTime()))
   return json({ ...r, recipients: 1 })
 }
 
@@ -126,11 +126,15 @@ const RING_EVERY = 5_000, RING_FOR = 45_000
 async function ringAgain(callId: string, callee: string, payload: string, topic: string, started: number) {
   for (let n = 1; ; n++) {
     await sleep(RING_EVERY)
-    if (Date.now() - started > RING_FOR) return
+    if (Date.now() - started > RING_FOR) {
+      // nobody answered: close it as missed, so it shows as a missed call even if the caller's app is gone
+      await db.from('calls').update({ status: 'missed', ended_at: new Date().toISOString() }).eq('id', callId).eq('status', 'ringing')
+      return
+    }
     const { data: c } = await db.from('calls').select('status').eq('id', callId).maybeSingle()
     if (!c || c.status !== 'ringing') return
     const { data: subs } = await db.from('push_subscriptions').select('endpoint, p256dh, auth').eq('user_id', callee)
-    if (!subs?.length) return
+    if (!subs?.length) continue
     await sendAll(subs, payload.replace(/}$/, ',"n":' + n + '}'), { TTL: 10, urgency: 'high', topic })
   }
 }

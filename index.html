@@ -71,6 +71,7 @@ input::placeholder{color:#6d77a8}
 .un{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#25d366;color:#05220f;font-size:11px;font-weight:700;line-height:20px;text-align:center;box-shadow:0 0 8px rgba(37,211,102,.55)}
 .item.new small{color:var(--mist)}
 .pv{margin-top:16px}.pv h3{margin:0 0 6px;font-size:15px}.pvb{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;text-align:left}.pvb small{white-space:nowrap}.pvo{display:grid;gap:6px;margin:8px 0}.pvr,.pvp{display:flex;align-items:center;gap:10px;font-weight:500;cursor:pointer}.pvr input,.pvp input{width:auto;margin:0}.pvl{max-height:240px;overflow:auto;display:grid;gap:8px;margin-bottom:10px}
+.b.callb span{font-weight:600}.b.callb.miss span{color:#e5484d}.b.callb .cbk{display:block;font-size:11px;opacity:.65;margin-top:2px}
 .tk{display:inline-flex;vertical-align:-2px;margin-left:4px;color:rgba(5,8,26,.55)}
 .tk.seen{color:#0a4bd6}
 .b.del>span:first-child{font-style:italic;opacity:.75}
@@ -246,7 +247,7 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
 @media (max-width:360px){#call.vid #kBtns{gap:10px}#call.vid .kb i{width:54px;height:54px}}
 @media (max-width:760px){#app.on{grid-template-columns:1fr}#pane{display:none}body.co #side{display:none}body.co #pane{display:flex}.back{display:grid}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
-</style>
+#chats .item{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}</style>
 </head>
 <body>
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
@@ -270,13 +271,13 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
 <div id="app" class="screen">
   <aside id="side">
     <div class="me"><div class="av" id="meAva">T</div><b id="meName"></b><button class="ghost" id="prof">Profile</button><button class="ghost" id="out">Log out</button></div>
-    <div class="acts"><button id="aCreate">Create room</button><button id="aJoin">Join room</button><button id="aDm">Private chat</button></div>
+    <div class="acts"><button id="aCreate">Create room</button><button id="aJoin">Join room</button><button id="aDm">New chat</button></div>
     <div id="st" aria-label="Status updates"></div>
     <div id="nbar" role="status"></div>
     <div id="chats"></div>
   </aside>
   <section id="pane">
-    <div id="none"><h2>Pick a chat</h2><p>Choose a conversation on the left, or create a room, join one or start a private chat.</p></div>
+    <div id="none"><h2>Pick a chat</h2><p>Choose a conversation on the left, or create a room, join one or start a new chat.</p></div>
     <div id="cb">
       <header><button class="back" id="back" aria-label="Back to chats">&larr;</button><div class="av" id="cAva">#</div><div class="hd"><b id="cTitle"></b><span id="online"></span></div><button class="ghost" id="callBtn" aria-label="Voice call" title="Voice call" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button><button class="ghost" id="vidBtn" aria-label="Video call" title="Video call" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></button><button class="ghost" id="more" aria-label="Chat options">&#8943;</button></header>
       <div id="msgs" aria-live="polite"></div>
@@ -417,13 +418,13 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
   }
   function draw(){
     var box=$('#chats');box.innerHTML='';
-    if(!chats.length){box.appendChild(el('p','mute','No chats yet. Create a room, join one with its name, or start a private chat.'));return}
+    if(!chats.length){box.appendChild(el('p','mute','No chats yet. Create a room, join one with its name, or start a new chat.'));return}
     chats.forEach(function(c){
       var n=newIn(c.id),b=el('button','item'+(cur&&cur.id===c.id?' on':'')+(n?' new':''));
       var a=el('span','av',c.kind==='room'?'#':c.title[0].toUpperCase());if(c.kind==='dm'){a.style.background=hue(c.title);if(c.avatar_url)paintAva(a,c.title,c.avatar_url)}
       var t=el('span','tx');t.appendChild(el('b','',(c.has_password?'\uD83D\uDD12 ':'')+c.title));t.appendChild(el('small','',c.i_blocked?'Blocked':(c.last_body||'No messages yet')));
       var r=el('span','rt',fmt(c.last_at));if(n){var bd=el('i','un',n>99?'99+':String(n));bd.setAttribute('aria-label',n+(n===1?' new message':' new messages'));r.appendChild(bd)}
-      b.appendChild(a);b.appendChild(t);b.appendChild(r);b.onclick=function(){openChat(c)};box.appendChild(b);
+      b.appendChild(a);b.appendChild(t);b.appendChild(r);holdFor(b,function(){chatMenu(c)},function(){openChat(c)});box.appendChild(b);
     });
     var tot=0;chats.forEach(function(c){tot+=newIn(c.id)});setBadge(tot);
   }
@@ -474,7 +475,7 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
       .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},function(p){
         var m=p.new;if(blocked[m.user_id])return;
         if(cur&&m.chat_id===cur.id){add(m);if(m.user_id!==me.id){if(document.visibilityState==='visible')seenUpTo(m.chat_id,m.id);else markChat(m.chat_id,m.id,false)}}
-        else if(m.user_id!==me.id){unread[m.chat_id]=(unread[m.chat_id]||0)+1;markChat(m.chat_id,m.id,false)}
+        else if(m.user_id!==me.id){if(countsUnread(m))unread[m.chat_id]=(unread[m.chat_id]||0)+1;markChat(m.chat_id,m.id,false)}
         clearTimeout(timer);timer=setTimeout(refresh,300);
       })
       .on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages'},function(p){var m=p.new||{};if(m.deleted_at){changed(m);clearTimeout(timer);timer=setTimeout(refresh,300)}})
@@ -529,14 +530,29 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
   // the inside of a bubble: text or media, time, and ticks on my own (not on a deleted one)
   function fillMsg(row,m){
     var b=row.querySelector('.b'),isMe=m.user_id===me.id,t=new Date(m.created_at);row._m=m;
-    b.innerHTML='';b.classList.remove('mb','del');
+    b.innerHTML='';b.classList.remove('mb','del','callb','miss');
     if(m.deleted_at){b.classList.add('del');b.appendChild(el('span','','\uD83D\uDEAB '+(isMe?'You deleted this message':'This message was deleted')))}
+    else if(m.kind==='call'){var cl=callInfo(m,isMe);b.classList.add('callb');if(cl.miss)b.classList.add('miss');b.appendChild(el('span','',cl.text));b.appendChild(el('small','cbk',cl.kind==='video'?'Tap to video call back':'Tap to call back'))}
     else if(MK[m.kind]&&m.media_path){b.classList.add('mb');b.appendChild(mediaEl(m));var cp=captionOf(m);if(cp)b.appendChild(el('span','cap',cp))}else b.appendChild(el('span','',m.body));
     var tm=el('span','tm',t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
     mine=mine.filter(function(x){return x.id!==+m.id});
-    if(isMe&&!m.deleted_at){var tk=el('span','tk');tm.appendChild(tk);mine.push({id:+m.id,t:tk});paintTick(tk,+m.id)}
+    if(isMe&&!m.deleted_at&&m.kind!=='call'){var tk=el('span','tk');tm.appendChild(tk);mine.push({id:+m.id,t:tk});paintTick(tk,+m.id)}
     b.appendChild(tm);
   }
+  // a call entry, worded for whoever is looking at it
+  function callInfo(m,isMe){
+    var p=String(m.body||'').split('|'),k=p[0]==='video'?'video':'voice',st=p[1]||'missed',d=m.duration_ms,ic=k==='video'?'\uD83C\uDFA5 ':'\uD83D\uDCDE ';
+    var len=d!=null?' \u00b7 '+Math.floor(d/60000)+':'+String(Math.floor(d/1000)%60).padStart(2,'0'):'';
+    var t,miss=false;
+    if(st==='ended')t=(isMe?'Outgoing ':'Incoming ')+k+' call'+len;
+    else if(st==='failed')t=(isMe?'Outgoing ':'Incoming ')+k+' call';
+    else if(st==='declined')t=isMe?cap(k)+' call \u00b7 Declined':'Declined '+k+' call';
+    else if(isMe)t=cap(k)+' call \u00b7 '+(st==='cancelled'?'Cancelled':st==='busy'?'Busy':'No answer');
+    else{t='Missed '+k+' call';miss=true}
+    return {text:ic+t,kind:k,miss:miss};
+  }
+  function cap(x){return x.charAt(0).toUpperCase()+x.slice(1)}
+  function countsUnread(m){if(m.kind!=='call')return true;var st=String(m.body||'').split('|')[1];return st==='missed'||st==='cancelled'||st==='busy'}
   function rowOf(id){return $('#msgs').querySelector('.row[data-id="'+id+'"]')}
   // a message changed (deleted for everyone): redraw its bubble
   function changed(m){if(!cur||m.chat_id!==cur.id)return;var r=rowOf(m.id);if(r)fillMsg(r,m)}
@@ -546,12 +562,15 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
   function msgMenu(m){
     if(!me||!cur)return;var isMe=m.user_id===me.id;
     var md=$('#modal');md.innerHTML='';
-    var c=el('div','card');c.appendChild(el('h2','',isMe?'Your message':m.username||'Message'));
-    if(!m.deleted_at)c.appendChild(el('p','quote',MK[m.kind]&&m.media_path?(captionOf(m)||MK[m.kind]):m.body));
+    var isCall=m.kind==='call'&&!m.deleted_at;
+    var c=el('div','card');c.appendChild(el('h2','',isCall?'Call':isMe?'Your message':m.username||'Message'));
+    if(!m.deleted_at)c.appendChild(el('p','quote',isCall?callInfo(m,isMe).text:MK[m.kind]&&m.media_path?(captionOf(m)||MK[m.kind]):m.body));
     var box=el('div','menu');
-    if(isMe&&!m.deleted_at){var all=el('button','ghost warn','Delete for everyone');all.onclick=function(){askDel(m,true)};box.appendChild(all)}
+    if(isCall&&cur.kind==='dm'&&!cur.i_blocked){var ck=callInfo(m,isMe).kind;
+      [['voice','Voice call'],['video','Video call']].forEach(function(o){var cb=el('button',o[0]===ck?'btn':'ghost',o[1]);cb.onclick=function(){close();startCall(o[0])};box.appendChild(cb)})}
+    if(isMe&&!m.deleted_at&&!isCall){var all=el('button','ghost warn','Delete for everyone');all.onclick=function(){askDel(m,true)};box.appendChild(all)}
     var mineOnly=el('button','ghost warn','Delete for me');mineOnly.onclick=function(){askDel(m,false)};box.appendChild(mineOnly);
-    if(!isMe&&!m.deleted_at){var rb=el('button','ghost','Block or report '+(m.username||'this person'));rb.onclick=function(){personMenu({id:m.user_id,name:m.username,msg:m.id,body:m.body})};box.appendChild(rb)}
+    if(!isMe&&!m.deleted_at&&!isCall){var rb=el('button','ghost','Block or report '+(m.username||'this person'));rb.onclick=function(){personMenu({id:m.user_id,name:m.username,msg:m.id,body:m.body})};box.appendChild(rb)}
     var x=el('button','ghost','Cancel');x.onclick=close;box.appendChild(x);c.appendChild(box);
     md.appendChild(c);md.classList.add('on');
   }
@@ -579,6 +598,37 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
       var r=await sb.rpc('clear_chat',{cid:c.id});if(r.error)throw new Error('Could not clear the chat. Check your connection.');
       if(cur&&cur.id===c.id){$('#msgs').innerHTML='';mine=[];seen={};lastU='';lastT=0}
       delete unread[c.id];refresh();toast('Chat cleared');
+    });
+  }
+  // press and hold (or right-click) a chat in the list for its options; a plain tap opens it
+  function holdFor(b,onHold,onTap){
+    var t=null,held=false,x0=0,y0=0;
+    function stop(){clearTimeout(t);t=null}
+    b.addEventListener('pointerdown',function(e){if(e.button)return;held=false;stop();x0=e.clientX;y0=e.clientY;t=setTimeout(function(){held=true;t=null;onHold()},550)});
+    b.addEventListener('pointermove',function(e){if(t&&Math.abs(e.clientX-x0)+Math.abs(e.clientY-y0)>12)stop()});
+    ['pointerup','pointerleave','pointercancel'].forEach(function(k){b.addEventListener(k,stop)});
+    b.addEventListener('contextmenu',function(e){e.preventDefault();stop();if(!held){held=true;onHold()}});
+    b.onclick=function(){if(held){held=false;return}onTap()};
+  }
+  function chatMenu(c){
+    var md=$('#modal');md.innerHTML='';
+    var card=el('div','card');card.appendChild(el('h2','',(c.kind==='room'?'# ':'')+c.title));
+    var box=el('div','menu');
+    var o=el('button','ghost','Open chat');o.onclick=function(){close();openChat(c)};box.appendChild(o);
+    var d=el('button','ghost warn',c.kind==='room'?'Leave and delete room':'Delete chat');d.onclick=function(){askDeleteChat(c)};box.appendChild(d);
+    var x=el('button','ghost','Cancel');x.onclick=close;box.appendChild(x);card.appendChild(box);
+    md.appendChild(card);md.classList.add('on');
+  }
+  function askDeleteChat(c){
+    var room=c.kind==='room';
+    modal(room?'Leave and delete this room?':'Delete this chat?',
+      room?'You leave '+c.title+' and it goes from your list with its messages. Others in the room keep theirs. To come back, join it again with its name.'
+          :'This chat and its messages go from your list. '+c.title+' still has their copy. If they message you again, the chat comes back with only the new messages.',
+      [],room?'Leave and delete':'Delete chat',async function(){
+      var r=await sb.rpc('delete_chat',{cid:c.id});if(r.error)throw new Error(room?'Could not leave the room. Check your connection.':'Could not delete the chat. Check your connection.');
+      if(cur&&cur.id===c.id)$('#back').onclick();
+      delete unread[c.id];chats=chats.filter(function(x){return x.id!==c.id});draw();clearNotes(function(id){return id===c.id});
+      refresh();toast(room?'You left '+c.title:'Chat deleted');
     });
   }
   $('#form').onsubmit=async function(e){
@@ -628,7 +678,7 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
       'Save code',async function(v){await rpc('set_dm_secret',{secret:v.c});toast('Your private code is saved')});
   }
   $('#aDm').onclick=function(){
-    modal('Private chat','Enter the person\u2019s name and the secret code they gave you. Your chat then appears in your list so you can continue it any time.',
+    modal('New chat','Enter the person\u2019s name and the secret code they gave you. Your chat then appears in your list so you can continue it any time.',
       [{l:'Their name',k:'n',p:'Their name on Talk',m:24},{l:'Their secret code',k:'c',t:'password',p:'The code they shared with you',m:60}],
       'Start chat',async function(v){var id=await rpc('start_dm',{target_name:v.n,secret:v.c});goTo(id)},
       {l:'Set my code',fn:setCode});
@@ -792,6 +842,7 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
     var card=el('div','card');card.appendChild(el('h2','',(c.kind==='room'?'# ':'')+c.title));
     var box=el('div','menu');
     var cl=el('button','ghost warn','Clear chat');cl.onclick=askClear;box.appendChild(cl);
+    var dc=el('button','ghost warn',c.kind==='room'?'Leave and delete room':'Delete chat');dc.onclick=function(){askDeleteChat(c)};box.appendChild(dc);
     if(c.kind==='dm'&&c.other_id){var br=el('button','ghost','Block or report '+c.title);br.onclick=function(){personMenu({id:c.other_id,name:c.title})};box.appendChild(br)}
     else if(c.kind==='room')card.appendChild(el('p','mute','To block or report someone, tap their name or one of their messages.'));
     var x=el('button','ghost','Cancel');x.onclick=close;box.appendChild(x);card.appendChild(box);
