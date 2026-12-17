@@ -232,7 +232,7 @@ form input{flex:1;margin:0;border-radius:99px}
     var a=$('#cAva');a.textContent=c.kind==='room'?'#':c.title[0].toUpperCase();a.style.background=c.kind==='dm'?hue(c.title):'';paintAva(a,c.kind==='room'?'#':c.title,c.kind==='dm'?c.avatar_url:null);
     $('#online').textContent=c.kind==='dm'?'Private chat':(c.has_password?'Password room':'Open room');
     if(pres)sb.removeChannel(pres);
-    pres=sb.channel('pres:'+c.id,{config:{presence:{key:me.id}}})
+    pres=sb.channel('pres:'+c.id,{config:{private:true,presence:{key:me.id}}})
       .on('presence',{event:'sync'},function(){var n=Object.keys(pres.presenceState()).length;$('#online').textContent=c.kind==='dm'?(n>1?'Online now':'Private chat'):n+' online'})
       .subscribe(function(s){if(s==='SUBSCRIBED')pres.track({n:me.name})});
     load();draw();setTimeout(function(){$('#msg').focus()},50);
