@@ -1,0 +1,302 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Talk | Chat in real time</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="description" content="Talk: create an account, join password rooms and chat privately in real time.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#080b1a;--mist:#e9edff;--dim:#9aa3cf;--teal:#2ee6c5;--violet:#7c5cff;--coral:#ff7a6b;--line:rgba(150,165,255,.2);--card:rgba(18,24,58,.72);color-scheme:dark}
+*,*::before,*::after{box-sizing:border-box}
+html,body{height:100%;margin:0}
+body{background:var(--ink);color:var(--mist);font-family:Manrope,system-ui,sans-serif;overflow:hidden}
+h1,h2{font-family:Unbounded,Manrope,sans-serif;margin:0}
+button,input{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--teal);outline-offset:2px;border-radius:8px}
+.bg{position:fixed;inset:0;overflow:hidden;pointer-events:none}
+.bg i{position:absolute;border-radius:50%;filter:blur(70px);opacity:.45;animation:drift 24s ease-in-out infinite alternate}
+.bg i:nth-child(1){width:48vmax;height:48vmax;left:-8%;top:-10%;background:var(--violet)}
+.bg i:nth-child(2){width:40vmax;height:40vmax;right:-8%;top:30%;background:var(--teal);opacity:.3;animation-delay:-8s}
+.bg i:nth-child(3){width:36vmax;height:36vmax;left:25%;bottom:-14%;background:var(--coral);opacity:.25;animation-delay:-14s}
+@keyframes drift{to{transform:translate(8vw,-6vh) scale(1.2)}}
+.screen{position:fixed;inset:0;z-index:1;display:none}
+.screen.on{display:flex}
+#auth{align-items:center;justify-content:center;padding:20px}
+.card{width:100%;max-width:420px;background:var(--card);border:1px solid var(--line);border-radius:26px;padding:30px 26px;backdrop-filter:blur(16px);box-shadow:0 30px 80px rgba(0,0,0,.5)}
+.logo{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.logo svg{width:42px;height:42px}
+.logo h1{font-size:32px;background:linear-gradient(95deg,var(--teal),var(--violet) 60%,var(--coral));-webkit-background-clip:text;background-clip:text;color:transparent}
+.mute{color:var(--dim);font-size:14px;margin:0 0 14px}
+.tabs{display:grid;grid-template-columns:1fr 1fr;gap:6px;background:rgba(8,11,26,.6);border-radius:99px;padding:5px;margin:14px 0 6px}
+.tabs button{border:0;background:none;padding:10px;border-radius:99px;cursor:pointer;color:var(--dim);font-weight:700}
+.tabs button.on{background:linear-gradient(95deg,var(--teal),var(--violet));color:#05081a}
+label{display:block;font-size:13px;font-weight:700;margin-top:14px}
+input{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:rgba(8,11,26,.6);font-size:16px}
+input::placeholder{color:#6d77a8}
+.btn{width:100%;margin-top:20px;padding:14px;border:0;border-radius:99px;font-weight:700;color:#05081a;background:linear-gradient(95deg,var(--teal),var(--violet));cursor:pointer;transition:transform .2s,box-shadow .2s}
+.btn:hover{transform:translateY(-2px);box-shadow:0 12px 30px rgba(46,230,197,.3)}
+.btn:disabled{opacity:.6}
+.ghost{border:1px solid var(--line);background:none;color:var(--dim);padding:9px 14px;border-radius:99px;cursor:pointer;font-size:14px}
+.ghost:hover{color:var(--mist);border-color:var(--teal)}
+#nmw{display:none}
+#auth[data-mode=up] #nmw{display:block}
+#app{grid-template-columns:350px 1fr;height:100dvh}
+#app.on{display:grid}
+#side{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--line);background:rgba(8,11,26,.72);backdrop-filter:blur(12px);padding-top:env(safe-area-inset-top,0px)}
+.me{display:flex;align-items:center;gap:12px;padding:14px 16px;border-bottom:1px solid var(--line)}
+.me b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.av{width:42px;height:42px;flex:none;border-radius:50%;display:grid;place-items:center;font-family:Unbounded;font-weight:700;color:#05081a;background:linear-gradient(135deg,var(--teal),var(--violet))}
+.acts{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;padding:12px 14px}
+.acts button{padding:11px 6px;border-radius:14px;border:1px solid var(--line);background:rgba(124,92,255,.14);cursor:pointer;font-size:13px;font-weight:700;transition:.2s}
+.acts button:hover{border-color:var(--teal);transform:translateY(-2px)}
+#chats{flex:1;overflow-y:auto;padding:4px 10px 14px}
+.item{display:flex;align-items:center;gap:12px;width:100%;padding:10px;border:0;border-radius:16px;background:none;text-align:left;cursor:pointer}
+.item:hover,.item.on{background:rgba(124,92,255,.2)}
+.tx{flex:1;min-width:0;display:flex;flex-direction:column}
+.tx b,.tx small{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tx small{color:var(--dim)}
+.rt{font-size:11px;color:var(--dim);display:flex;flex-direction:column;align-items:flex-end;gap:6px}
+.ud{width:10px;height:10px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px var(--teal)}
+#pane{display:flex;flex-direction:column;min-height:0;min-width:0}
+#none{margin:auto;text-align:center;color:var(--dim);padding:20px}
+#cb{display:none;flex-direction:column;flex:1;min-height:0;padding-top:env(safe-area-inset-top,0px)}
+#cb.on{display:flex}
+header{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:1px solid var(--line);background:rgba(8,11,26,.75);backdrop-filter:blur(12px)}
+.back{display:none;width:38px;height:38px;place-items:center;border-radius:50%;border:1px solid var(--line);background:none;cursor:pointer;font-size:18px}
+.hd{flex:1;min-width:0}
+.hd b{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.hd span{font-size:13px;color:var(--dim)}
+#msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:4px}
+.row{display:flex;flex-direction:column;align-items:flex-start;max-width:80%;animation:pop .25s ease-out}
+.row.mine{align-self:flex-end;align-items:flex-end}
+.row:not(.grp){margin-top:10px}
+@keyframes pop{from{opacity:0;transform:translateY(8px) scale(.97)}}
+.nm{font-size:12px;font-weight:700;margin:0 6px 3px}
+.b{padding:10px 14px;border-radius:18px 18px 18px 6px;background:var(--card);border:1px solid var(--line);overflow-wrap:anywhere;white-space:pre-wrap}
+.mine .b{border:0;border-radius:18px 18px 6px 18px;color:#05081a;background:linear-gradient(135deg,var(--teal),#7aa0ff)}
+.tm{display:block;font-size:11px;opacity:.6;margin-top:3px;text-align:right}
+form{display:flex;gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:rgba(8,11,26,.75)}
+form input{flex:1;margin:0;border-radius:99px}
+#send{width:48px;height:48px;border:0;border-radius:50%;cursor:pointer;display:grid;place-items:center;background:linear-gradient(135deg,var(--teal),var(--violet))}
+#modal{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,6,16,.7);backdrop-filter:blur(6px)}
+#modal.on{display:flex}
+#modal h2{font-size:20px;margin-bottom:6px}
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.row2 .btn{margin:0}
+#toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);max-width:90vw;text-align:center;background:#2a1530;border:1px solid var(--coral);padding:10px 18px;border-radius:18px;opacity:0;transition:.3s;z-index:50;pointer-events:none}
+#toast.on{opacity:1;transform:translateX(-50%)}
+@media (max-width:760px){#app.on{grid-template-columns:1fr}#pane{display:none}body.co #side{display:none}body.co #pane{display:flex}.back{display:grid}}
+@media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
+
+<main id="auth" class="screen on" data-mode="in">
+  <div class="card">
+    <div class="logo">
+      <svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2ee6c5"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><path d="M6 10a6 6 0 0 1 6-6h24a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6H22l-10 9v-9a6 6 0 0 1-6-6z" fill="url(#g)"/><circle cx="16" cy="19" r="2.6" fill="#05081a"/><circle cx="24" cy="19" r="2.6" fill="#05081a"/><circle cx="32" cy="19" r="2.6" fill="#05081a"/></svg>
+      <h1>Talk</h1>
+    </div>
+    <p class="mute">Chat in rooms or privately, live.</p>
+    <div class="tabs"><button id="tin" class="on">Log in</button><button id="tup">Create account</button></div>
+    <div id="nmw"><label>Your name<input id="nm" maxlength="24" autocomplete="nickname" placeholder="This is the name people see"></label></div>
+    <label>Email<input id="email" type="email" autocomplete="email" placeholder="you@example.com"></label>
+    <label>Password<input id="pw" type="password" autocomplete="current-password" placeholder="At least 6 characters"></label>
+    <button class="btn" id="go">Log in</button>
+  </div>
+</main>
+
+<div id="app" class="screen">
+  <aside id="side">
+    <div class="me"><div class="av" id="meAva">T</div><b id="meName"></b><button class="ghost" id="out">Log out</button></div>
+    <div class="acts"><button id="aCreate">Create room</button><button id="aJoin">Join room</button><button id="aDm">Private chat</button></div>
+    <div id="chats"></div>
+  </aside>
+  <section id="pane">
+    <div id="none"><h2>Pick a chat</h2><p>Choose a conversation on the left, or create a room, join one or start a private chat.</p></div>
+    <div id="cb">
+      <header><button class="back" id="back" aria-label="Back to chats">&larr;</button><div class="av" id="cAva">#</div><div class="hd"><b id="cTitle"></b><span id="online"></span></div></header>
+      <div id="msgs" aria-live="polite"></div>
+      <form id="form" autocomplete="off"><input id="msg" maxlength="1000" placeholder="Type a message" aria-label="Message"><button id="send" aria-label="Send"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#05081a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button></form>
+    </div>
+  </section>
+</div>
+<div id="modal"></div>
+<div id="toast" role="status"></div>
+
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
+<script>
+(function(){
+  var sb=supabase.createClient('https://uuynhlxczexlqtiaivhz.supabase.co','sb_publishable_NCA6Niixdle_j_Wakm52rA_NwPX9bV-');
+  var $=function(s){return document.querySelector(s)};
+  var me=null,cur=null,chats=[],unread={},seen={},lastU='',lastT=0,sentAt=0,inbox=null,pres=null,timer=null;
+  var cols=['#2ee6c5','#a99bff','#ff7a6b','#ffc878','#5cc8ff','#ff8fd1'];
+  function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
+  function hue(n){var h=0;for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))>>>0;return cols[h%cols.length]}
+  function toast(t){var e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on')},3200)}
+  function fmt(d){var t=new Date(d),n=new Date();return t.toDateString()===n.toDateString()?t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):t.toLocaleDateString([],{day:'numeric',month:'short'})}
+  function rpc(n,a){return sb.rpc(n,a).then(function(r){if(r.error)throw r.error;return r.data})}
+
+  // ----- login / sign up -----
+  function mode(m){$('#auth').dataset.mode=m;$('#tin').classList.toggle('on',m==='in');$('#tup').classList.toggle('on',m==='up');$('#go').textContent=m==='in'?'Log in':'Create account';$('#pw').autocomplete=m==='in'?'current-password':'new-password'}
+  $('#tin').onclick=function(){mode('in')};$('#tup').onclick=function(){mode('up')};
+  async function authGo(){
+    var up=$('#auth').dataset.mode==='up',email=$('#email').value.trim(),pw=$('#pw').value,name=$('#nm').value.trim(),b=$('#go');
+    if(!email||!pw){toast('Enter your email and password');return}
+    b.disabled=true;
+    try{
+      if(up){
+        if(name.length<2){toast('Choose a name with 2 to 24 characters');return}
+        if(pw.length<6){toast('Use a password with at least 6 characters');return}
+        var a=await sb.rpc('name_available',{n:name});
+        if(a.data===false){toast('That name is already taken');return}
+        var s=await sb.auth.signUp({email:email,password:pw,options:{data:{name:name}}});
+        if(s.error){toast(s.error.message);return}
+        if(!s.data.session){var l=await sb.auth.signInWithPassword({email:email,password:pw});if(l.error){toast('Account created. Confirm your email, then log in.');return}}
+      }else{
+        var r=await sb.auth.signInWithPassword({email:email,password:pw});
+        if(r.error){toast(r.error.message);return}
+      }
+      await start();
+    }finally{b.disabled=false}
+  }
+  $('#go').onclick=authGo;
+  ['#nm','#email','#pw'].forEach(function(s){$(s).addEventListener('keydown',function(e){if(e.key==='Enter')authGo()})});
+
+  async function start(){
+    var u=(await sb.auth.getUser()).data.user;if(!u)return;
+    var p=await sb.from('profiles').select('username').eq('id',u.id).maybeSingle();
+    me={id:u.id,name:p.data?p.data.username:(u.email||'me').split('@')[0]};
+    $('#meName').textContent=me.name;$('#meAva').textContent=me.name[0].toUpperCase();
+    $('#auth').classList.remove('on');$('#app').classList.add('on');
+    listen();refresh();
+  }
+  async function logout(){
+    await sb.auth.signOut();
+    if(inbox){sb.removeChannel(inbox);inbox=null}if(pres){sb.removeChannel(pres);pres=null}
+    me=null;cur=null;chats=[];unread={};document.body.classList.remove('co');
+    $('#cb').classList.remove('on');$('#none').style.display='';$('#pw').value='';
+    $('#app').classList.remove('on');$('#auth').classList.add('on');
+  }
+  $('#out').onclick=logout;
+
+  // ----- chat list -----
+  async function refresh(){
+    var r=await sb.rpc('my_chats');if(r.error)return;chats=r.data||[];draw();
+  }
+  function draw(){
+    var box=$('#chats');box.innerHTML='';
+    if(!chats.length){box.appendChild(el('p','mute','No chats yet. Create a room, join one with its name, or start a private chat.'));return}
+    chats.forEach(function(c){
+      var b=el('button','item'+(cur&&cur.id===c.id?' on':''));
+      var a=el('span','av',c.kind==='room'?'#':c.title[0].toUpperCase());if(c.kind==='dm')a.style.background=hue(c.title);
+      var t=el('span','tx');t.appendChild(el('b','',(c.has_password?'\uD83D\uDD12 ':'')+c.title));t.appendChild(el('small','',c.last_body||'No messages yet'));
+      var r=el('span','rt',fmt(c.last_at));if(unread[c.id])r.appendChild(el('i','ud'));
+      b.appendChild(a);b.appendChild(t);b.appendChild(r);b.onclick=function(){openChat(c)};box.appendChild(b);
+    });
+  }
+  function listen(){
+    if(inbox)sb.removeChannel(inbox);
+    inbox=sb.channel('inbox')
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},function(p){
+        var m=p.new;
+        if(cur&&m.chat_id===cur.id)add(m);else if(m.user_id!==me.id)unread[m.chat_id]=1;
+        clearTimeout(timer);timer=setTimeout(refresh,300);
+      })
+      .on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_members',filter:'user_id=eq.'+me.id},function(){refresh()})
+      .subscribe(function(st){if(st==='SUBSCRIBED'&&cur)load()});
+  }
+
+  // ----- open chat + messages -----
+  function openChat(c){
+    cur=c;delete unread[c.id];seen={};lastU='';lastT=0;
+    $('#msgs').innerHTML='';$('#none').style.display='none';$('#cb').classList.add('on');document.body.classList.add('co');
+    $('#cTitle').textContent=(c.kind==='room'?'# ':'')+c.title;
+    var a=$('#cAva');a.textContent=c.kind==='room'?'#':c.title[0].toUpperCase();a.style.background=c.kind==='dm'?hue(c.title):'';
+    $('#online').textContent=c.kind==='dm'?'Private chat':(c.has_password?'Password room':'Open room');
+    if(pres)sb.removeChannel(pres);
+    pres=sb.channel('pres:'+c.id,{config:{presence:{key:me.id}}})
+      .on('presence',{event:'sync'},function(){var n=Object.keys(pres.presenceState()).length;$('#online').textContent=c.kind==='dm'?(n>1?'Online now':'Private chat'):n+' online'})
+      .subscribe(function(s){if(s==='SUBSCRIBED')pres.track({n:me.name})});
+    load();draw();setTimeout(function(){$('#msg').focus()},50);
+  }
+  $('#back').onclick=function(){document.body.classList.remove('co');cur=null;$('#cb').classList.remove('on');$('#none').style.display='';draw()};
+  async function load(){
+    if(!cur)return;var id=cur.id;
+    var r=await sb.from('messages').select('*').eq('chat_id',id).order('created_at',{ascending:false}).limit(100);
+    if(r.error){toast('Could not load messages');return}
+    if(!cur||cur.id!==id)return;
+    r.data.reverse().forEach(add);
+  }
+  function add(m){
+    if(seen[m.id])return;seen[m.id]=1;
+    var list=$('#msgs'),near=list.scrollHeight-list.scrollTop-list.clientHeight<140,mine=m.user_id===me.id;
+    var t=new Date(m.created_at),grp=m.user_id===lastU&&t-lastT<120000;lastU=m.user_id;lastT=+t;
+    var row=el('div','row'+(mine?' mine':'')+(grp?' grp':''));
+    if(!mine&&!grp&&cur.kind==='room'){var n=el('span','nm',m.username);n.style.color=hue(m.username);row.appendChild(n)}
+    var b=el('div','b');b.appendChild(el('span','',m.body));b.appendChild(el('span','tm',t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})));
+    row.appendChild(b);list.appendChild(row);if(near||mine)list.scrollTop=list.scrollHeight;
+  }
+  $('#form').onsubmit=async function(e){
+    e.preventDefault();var i=$('#msg'),body=i.value.trim();if(!body||!cur)return;
+    if(Date.now()-sentAt<500){toast('Slow down a little');return}
+    sentAt=Date.now();i.value='';
+    var r=await sb.from('messages').insert({chat_id:cur.id,body:body}).select().single();
+    if(r.error){i.value=body;toast('Could not send. Check your connection.');return}
+    add(r.data);refresh();i.focus();
+  };
+
+  // ----- modals -----
+  function close(){$('#modal').classList.remove('on')}
+  function modal(title,note,fields,btn,fn,alt){
+    var m=$('#modal');m.innerHTML='';
+    var c=el('div','card');c.appendChild(el('h2','',title));if(note)c.appendChild(el('p','mute',note));
+    var ins={};
+    fields.forEach(function(f){var l=el('label','',f.l);var i=el('input');i.type=f.t||'text';i.placeholder=f.p||'';i.maxLength=f.m||40;i.autocomplete='off';l.appendChild(i);c.appendChild(l);ins[f.k]=i});
+    var go=el('button','btn',btn);c.appendChild(go);
+    var r2=el('div','row2');
+    if(alt){var ab=el('button','ghost',alt.l);ab.onclick=alt.fn;r2.appendChild(ab)}
+    var x=el('button','ghost','Cancel');x.onclick=close;r2.appendChild(x);c.appendChild(r2);
+    go.onclick=async function(){
+      go.disabled=true;var v={};for(var k in ins)v[k]=ins[k].value.trim();
+      try{await fn(v)}catch(e){toast(e.message||'Something went wrong');go.disabled=false;return}
+      close();
+    };
+    m.appendChild(c);m.classList.add('on');
+    var f1=c.querySelector('input');if(f1)setTimeout(function(){f1.focus()},50);
+  }
+  async function goTo(id){await refresh();var c=chats.filter(function(x){return x.id===id})[0];if(c)openChat(c)}
+  $('#modal').addEventListener('click',function(e){if(e.target===this)close()});
+
+  $('#aCreate').onclick=function(){
+    modal('Create a room','Leave the password empty to let anyone join with the room name.',
+      [{l:'Room name',k:'n',p:'e.g. weekend-plans',m:30},{l:'Password (optional)',k:'p',t:'password',p:'At least 4 characters, or leave empty',m:60}],
+      'Create room',async function(v){var id=await rpc('create_room',{room_name:v.n,room_password:v.p||null});toast('Room created');goTo(id)});
+  };
+  $('#aJoin').onclick=function(){
+    modal('Join a room','Enter the room name. Add the password if the room has one.',
+      [{l:'Room name',k:'n',p:'Room name',m:30},{l:'Password',k:'p',t:'password',p:'Leave empty for an open room',m:60}],
+      'Join room',async function(v){var id=await rpc('join_room',{room_name:v.n,room_password:v.p||null});goTo(id)});
+  };
+  function setCode(){
+    modal('My private code','People who know your name and this code can start a private chat with you. Share it only with people you trust.',
+      [{l:'Secret code',k:'c',t:'password',p:'At least 4 characters',m:60}],
+      'Save code',async function(v){await rpc('set_dm_secret',{secret:v.c});toast('Your private code is saved')});
+  }
+  $('#aDm').onclick=function(){
+    modal('Private chat','Enter the person\u2019s name and the secret code they gave you. Your chat then appears in your list so you can continue it any time.',
+      [{l:'Their name',k:'n',p:'Their name on Talk',m:24},{l:'Their secret code',k:'c',t:'password',p:'The code they shared with you',m:60}],
+      'Start chat',async function(v){var id=await rpc('start_dm',{target_name:v.n,secret:v.c});goTo(id)},
+      {l:'Set my code',fn:setCode});
+  };
+
+  // ----- boot -----
+  sb.auth.getSession().then(function(r){if(r.data.session)start()});
+})();
+</script>
+</body>
+</html>
