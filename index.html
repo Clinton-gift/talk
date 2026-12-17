@@ -87,9 +87,27 @@ form input{flex:1;margin:0;border-radius:99px}
 #meAva{cursor:pointer}
 #modal{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,6,16,.7);backdrop-filter:blur(6px)}
 #modal.on{display:flex}
+#modal .card{max-height:calc(100dvh - 40px);overflow-y:auto}
 #modal h2{font-size:20px;margin-bottom:6px}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .row2 .btn{margin:0}
+#more{width:38px;height:38px;padding:0;font-size:20px;line-height:1;flex:none}
+.row:not(.mine) .b.tap{cursor:pointer}
+.row:not(.mine) .b.tap:hover{border-color:var(--teal)}
+button.nm{border:0;background:none;padding:0;cursor:pointer;font:inherit;font-size:12px;font-weight:700}
+#blk{display:none;padding:12px 16px;text-align:center;color:var(--dim);font-size:14px;border-top:1px solid var(--line);background:rgba(8,11,26,.75)}
+#blk.on{display:block}
+#blk button{margin-left:8px}
+.menu{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+.menu .ghost{width:100%;padding:12px;font-size:15px}
+.menu .warn{color:var(--coral);border-color:rgba(255,122,107,.5)}
+.quote{margin:10px 0 0;padding:10px 12px;border-left:3px solid var(--violet);background:rgba(8,11,26,.6);border-radius:10px;font-size:14px;color:var(--dim);overflow-wrap:anywhere;max-height:90px;overflow:auto}
+textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:rgba(8,11,26,.6);font:inherit;font-size:16px;color:inherit;resize:vertical;min-height:90px}
+.chk{display:flex;align-items:center;gap:10px;font-weight:500}
+.chk input{width:auto;margin:0}
+.bl{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
+.bl b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#pf-bl h3{font-size:14px;margin:18px 0 6px}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);max-width:90vw;text-align:center;background:#2a1530;border:1px solid var(--coral);padding:10px 18px;border-radius:18px;opacity:0;transition:.3s;z-index:50;pointer-events:none}
 #toast.on{opacity:1;transform:translateX(-50%)}
 @media (max-width:760px){#app.on{grid-template-columns:1fr}#pane{display:none}body.co #side{display:none}body.co #pane{display:flex}.back{display:grid}}
@@ -123,8 +141,9 @@ form input{flex:1;margin:0;border-radius:99px}
   <section id="pane">
     <div id="none"><h2>Pick a chat</h2><p>Choose a conversation on the left, or create a room, join one or start a private chat.</p></div>
     <div id="cb">
-      <header><button class="back" id="back" aria-label="Back to chats">&larr;</button><div class="av" id="cAva">#</div><div class="hd"><b id="cTitle"></b><span id="online"></span></div></header>
+      <header><button class="back" id="back" aria-label="Back to chats">&larr;</button><div class="av" id="cAva">#</div><div class="hd"><b id="cTitle"></b><span id="online"></span></div><button class="ghost" id="more" aria-label="Block or report">&#8943;</button></header>
       <div id="msgs" aria-live="polite"></div>
+      <div id="blk"></div>
       <form id="form" autocomplete="off"><input id="msg" maxlength="1000" placeholder="Type a message" aria-label="Message"><button id="send" aria-label="Send"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#05081a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button></form>
     </div>
   </section>
@@ -137,7 +156,7 @@ form input{flex:1;margin:0;border-radius:99px}
 (function(){
   var sb=supabase.createClient('https://uuynhlxczexlqtiaivhz.supabase.co','sb_publishable_NCA6Niixdle_j_Wakm52rA_NwPX9bV-');
   var $=function(s){return document.querySelector(s)};
-  var me=null,cur=null,chats=[],unread={},seen={},lastU='',lastT=0,sentAt=0,inbox=null,pres=null,timer=null;
+  var me=null,cur=null,chats=[],unread={},seen={},blocked={},lastU='',lastT=0,sentAt=0,inbox=null,pres=null,timer=null;
   var cols=['#2ee6c5','#a99bff','#ff7a6b','#ffc878','#5cc8ff','#ff8fd1'];
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
   function hue(n){var h=0;for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))>>>0;return cols[h%cols.length]}
@@ -191,11 +210,12 @@ form input{flex:1;margin:0;border-radius:99px}
     me={id:u.id,name:p.data?p.data.username:(u.email||'me').split('@')[0],avatar:p.data?p.data.avatar_url:null};
     $('#meName').textContent=me.name;paintAva($('#meAva'),me.name,me.avatar);
     $('#auth').classList.remove('on');$('#app').classList.add('on');
+    await loadBlocks();
     listen();refresh();
   }
   function reset(msg){
     if(inbox){sb.removeChannel(inbox);inbox=null}if(pres){sb.removeChannel(pres);pres=null}
-    me=null;cur=null;chats=[];unread={};document.body.classList.remove('co');
+    me=null;cur=null;chats=[];unread={};blocked={};document.body.classList.remove('co');
     $('#cb').classList.remove('on');$('#none').style.display='';$('#pw').value='';$('#msgs').innerHTML='';$('#chats').innerHTML='';
     $('#modal').classList.remove('on');$('#app').classList.remove('on');$('#auth').classList.add('on');
     if(msg)toast(msg);
@@ -226,7 +246,7 @@ form input{flex:1;margin:0;border-radius:99px}
     chats.forEach(function(c){
       var b=el('button','item'+(cur&&cur.id===c.id?' on':''));
       var a=el('span','av',c.kind==='room'?'#':c.title[0].toUpperCase());if(c.kind==='dm'){a.style.background=hue(c.title);if(c.avatar_url)paintAva(a,c.title,c.avatar_url)}
-      var t=el('span','tx');t.appendChild(el('b','',(c.has_password?'\uD83D\uDD12 ':'')+c.title));t.appendChild(el('small','',c.last_body||'No messages yet'));
+      var t=el('span','tx');t.appendChild(el('b','',(c.has_password?'\uD83D\uDD12 ':'')+c.title));t.appendChild(el('small','',c.i_blocked?'Blocked':(c.last_body||'No messages yet')));
       var r=el('span','rt',fmt(c.last_at));if(unread[c.id])r.appendChild(el('i','ud'));
       b.appendChild(a);b.appendChild(t);b.appendChild(r);b.onclick=function(){openChat(c)};box.appendChild(b);
     });
@@ -235,7 +255,7 @@ form input{flex:1;margin:0;border-radius:99px}
     if(inbox)sb.removeChannel(inbox);
     inbox=sb.channel('inbox')
       .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},function(p){
-        var m=p.new;
+        var m=p.new;if(blocked[m.user_id])return;
         if(cur&&m.chat_id===cur.id)add(m);else if(m.user_id!==me.id)unread[m.chat_id]=1;
         clearTimeout(timer);timer=setTimeout(refresh,300);
       })
@@ -250,7 +270,9 @@ form input{flex:1;margin:0;border-radius:99px}
     $('#cTitle').textContent=(c.kind==='room'?'# ':'')+c.title;
     var a=$('#cAva');a.textContent=c.kind==='room'?'#':c.title[0].toUpperCase();a.style.background=c.kind==='dm'?hue(c.title):'';paintAva(a,c.kind==='room'?'#':c.title,c.kind==='dm'?c.avatar_url:null);
     $('#online').textContent=c.kind==='dm'?'Private chat':(c.has_password?'Password room':'Open room');
-    if(pres)sb.removeChannel(pres);
+    if(pres){sb.removeChannel(pres);pres=null}
+    paintBlock();
+    if(c.kind==='dm'&&c.i_blocked){load();draw();return}
     pres=sb.channel('pres:'+c.id,{config:{private:true,presence:{key:me.id}}})
       .on('presence',{event:'sync'},function(){var n=Object.keys(pres.presenceState()).length;$('#online').textContent=c.kind==='dm'?(n>1?'Online now':'Private chat'):n+' online'})
       .subscribe(function(s){if(s==='SUBSCRIBED')pres.track({n:me.name})});
@@ -265,12 +287,13 @@ form input{flex:1;margin:0;border-radius:99px}
     r.data.reverse().forEach(add);
   }
   function add(m){
-    if(seen[m.id])return;seen[m.id]=1;
+    if(seen[m.id]||blocked[m.user_id])return;seen[m.id]=1;
     var list=$('#msgs'),near=list.scrollHeight-list.scrollTop-list.clientHeight<140,mine=m.user_id===me.id;
     var t=new Date(m.created_at),grp=m.user_id===lastU&&t-lastT<120000;lastU=m.user_id;lastT=+t;
     var row=el('div','row'+(mine?' mine':'')+(grp?' grp':''));
-    if(!mine&&!grp&&cur.kind==='room'){var n=el('span','nm',m.username);n.style.color=hue(m.username);row.appendChild(n)}
-    var b=el('div','b');b.appendChild(el('span','',m.body));b.appendChild(el('span','tm',t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})));
+    var who={id:m.user_id,name:m.username,msg:m.id,body:m.body};
+    if(!mine&&!grp&&cur.kind==='room'){var n=el('button','nm',m.username);n.type='button';n.style.color=hue(m.username);n.title='Block or report '+m.username;n.onclick=function(){personMenu(who)};row.appendChild(n)}
+    var b=el('div','b'+(mine?'':' tap'));if(!mine){b.title='Tap to block or report';b.onclick=function(){if(!getSelection().toString())personMenu(who)}}b.appendChild(el('span','',m.body));b.appendChild(el('span','tm',t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})));
     row.appendChild(b);list.appendChild(row);if(near||mine)list.scrollTop=list.scrollHeight;
   }
   $('#form').onsubmit=async function(e){
@@ -278,7 +301,7 @@ form input{flex:1;margin:0;border-radius:99px}
     if(Date.now()-sentAt<500){toast('Slow down a little');return}
     sentAt=Date.now();i.value='';
     var r=await sb.from('messages').insert({chat_id:cur.id,body:body}).select().single();
-    if(r.error){i.value=body;toast('Could not send. Check your connection.');return}
+    if(r.error){i.value=body;toast(r.error.code==='42501'?'You can\u2019t send messages in this chat.':'Could not send. Check your connection.');return}
     add(r.data);refresh();i.focus();
   };
 
@@ -339,7 +362,7 @@ form input{flex:1;margin:0;border-radius:99px}
     var l=el('label','','Phone number'),ph=el('input');ph.type='tel';ph.placeholder='+237 6XX XXX XXX';ph.maxLength=20;ph.value=p.phone||'';l.appendChild(ph);c.appendChild(l);
     var go=el('button','btn','Save profile');c.appendChild(go);
     var r2=el('div','row2'),x=el('button','ghost','Cancel');x.onclick=close;r2.appendChild(x);c.appendChild(r2);
-    var all=el('button','ghost','Log out of all devices');all.style.cssText='width:100%;margin-top:16px';all.onclick=allOut;c.appendChild(all);
+    var all=el('button','ghost','Log out of all devices');all.style.cssText='width:100%;margin-top:16px';all.onclick=allOut;c.appendChild(all);blockedList(c);
     go.onclick=async function(){
       go.disabled=true;
       try{
@@ -359,6 +382,89 @@ form input{flex:1;margin:0;border-radius:99px}
       [],'Log out everywhere',async function(){await logout('global','Logged out on all devices')});
   }
   $('#prof').onclick=profileModal;$('#meAva').onclick=profileModal;
+
+  // ----- block and report -----
+  async function loadBlocks(){var r=await sb.from('blocks').select('blocked_id');blocked={};(r.data||[]).forEach(function(x){blocked[x.blocked_id]=1})}
+  function paintBlock(){
+    var e=$('#blk'),f=$('#form');e.innerHTML='';
+    if(cur&&cur.kind==='dm'&&cur.i_blocked){
+      e.appendChild(document.createTextNode('You blocked '+cur.title+'. Neither of you can send messages here.'));
+      var u=el('button','ghost','Unblock');u.onclick=function(){var p={id:cur.other_id,name:cur.title};unblock(p).then(function(){toast(p.name+' is unblocked')},function(x){toast(x.message)})};
+      e.appendChild(u);e.classList.add('on');f.style.display='none';
+    }else{e.classList.remove('on');f.style.display=''}
+  }
+  function afterBlockChange(){
+    chats.forEach(function(c){if(c.kind==='dm'&&c.other_id)c.i_blocked=!!blocked[c.other_id]});
+    if(cur){if(cur.kind==='dm'&&cur.other_id)cur.i_blocked=!!blocked[cur.other_id];openChat(cur)}
+    refresh();
+  }
+  async function doBlock(p){
+    var r=await sb.from('blocks').insert({blocked_id:p.id});
+    if(r.error&&r.error.code!=='23505')throw new Error('Could not block. Check your connection.');
+    blocked[p.id]=1;afterBlockChange();
+  }
+  async function unblock(p){
+    var r=await sb.from('blocks').delete().eq('blocked_id',p.id);
+    if(r.error)throw new Error('Could not unblock. Check your connection.');
+    delete blocked[p.id];afterBlockChange();
+  }
+  function confirmBlock(p){
+    modal('Block '+p.name+'?','They won\u2019t be able to message you in a private chat or start a new one with you, and you won\u2019t see their messages in rooms. Talk doesn\u2019t notify them. You can unblock them any time in your profile.',
+      [],'Block',async function(){await doBlock(p);toast(p.name+' is blocked')});
+  }
+  function personMenu(p){
+    if(!p.id||!me||p.id===me.id)return;
+    var m=$('#modal');m.innerHTML='';
+    var c=el('div','card');c.appendChild(el('h2','',p.name));
+    if(p.body)c.appendChild(el('p','quote',p.body));
+    var box=el('div','menu'),isB=!!blocked[p.id];
+    var bb=el('button','ghost'+(isB?'':' warn'),(isB?'Unblock ':'Block ')+p.name);
+    bb.onclick=function(){if(isB){unblock(p).then(function(){close();toast(p.name+' is unblocked')},function(x){toast(x.message)})}else confirmBlock(p)};
+    var rb=el('button','ghost warn',p.msg?'Report this message':'Report '+p.name);rb.onclick=function(){reportFlow(p)};
+    var x=el('button','ghost','Cancel');x.onclick=close;
+    box.appendChild(rb);box.appendChild(bb);box.appendChild(x);c.appendChild(box);
+    m.appendChild(c);m.classList.add('on');
+  }
+  function reportFlow(p){
+    var chat=cur;if(!chat)return;
+    var m=$('#modal');m.innerHTML='';
+    var c=el('div','card');c.appendChild(el('h2','','Report '+p.name));
+    c.appendChild(el('p','mute','Your report goes to the people who run Talk, not to '+p.name+'.'));
+    if(p.body){c.appendChild(el('label','',p.msg?'The message you\u2019re reporting':''));c.appendChild(el('p','quote',p.body))}
+    var l=el('label','','What happened?'),ta=el('textarea');ta.maxLength=500;ta.placeholder='For example: threats, harassment, spam or scams';l.appendChild(ta);c.appendChild(l);
+    var cb=null;
+    if(!blocked[p.id]){var cl=el('label','chk');cb=el('input');cb.type='checkbox';cl.appendChild(cb);cl.appendChild(document.createTextNode('Also block '+p.name));c.appendChild(cl)}
+    var go=el('button','btn','Send report');c.appendChild(go);
+    var r2=el('div','row2'),x=el('button','ghost','Cancel');x.onclick=close;r2.appendChild(x);c.appendChild(r2);
+    go.onclick=async function(){
+      var why=ta.value.trim();if(why.length<3){toast('Tell us briefly what happened');return}
+      go.disabled=true;
+      try{
+        var a={target:p.id,chat:chat.id,reason:why};if(p.msg)a.msg=p.msg;
+        await rpc('report_user',a);
+        var also=cb&&cb.checked;if(also)await doBlock(p);
+        close();toast('Report sent. Thank you.'+(also?' '+p.name+' is blocked.':''));
+      }catch(e){toast(e.message||'Could not send the report');go.disabled=false}
+    };
+    m.appendChild(c);m.classList.add('on');setTimeout(function(){ta.focus()},50);
+  }
+  $('#more').onclick=function(){
+    if(!cur)return;
+    if(cur.kind==='dm'){if(cur.other_id)personMenu({id:cur.other_id,name:cur.title});return}
+    modal('Block or report someone','In a room, tap a person\u2019s name or one of their messages to block or report them.',[],'Got it',async function(){});
+  };
+  function blockedList(c){
+    var w=el('div');w.id='pf-bl';w.appendChild(el('h3','','Blocked people'));
+    var list=el('div');w.appendChild(list);c.appendChild(w);
+    function empty(){if(!list.children.length)list.appendChild(el('p','mute','You haven\u2019t blocked anyone.'))}
+    rpc('my_blocks').then(function(rows){
+      (rows||[]).forEach(function(b){
+        var row=el('div','bl');row.appendChild(el('b','',b.username));
+        var u=el('button','ghost','Unblock');u.onclick=function(){u.disabled=true;unblock({id:b.user_id,name:b.username}).then(function(){row.remove();empty();toast(b.username+' is unblocked')},function(x){u.disabled=false;toast(x.message)})};
+        row.appendChild(u);list.appendChild(row);
+      });empty();
+    },function(){list.appendChild(el('p','mute','Could not load the list. Check your connection.'))});
+  }
 
   // ----- boot -----
   sb.auth.getSession().then(async function(r){
