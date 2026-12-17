@@ -272,6 +272,7 @@ html[data-theme=light] #rbar{background:rgba(255,255,255,.8)}
 #lb{position:fixed;inset:0;z-index:45;display:none;align-items:center;justify-content:center;background:rgba(4,6,16,.92);padding:20px;cursor:zoom-out}
 #lb.on{display:flex}
 #lb img{max-width:96vw;max-height:90vh;border-radius:14px}
+#chats .av.img,#cAva.img,.pf .av.img{cursor:zoom-in}
 #callBtn,#vidBtn{width:38px;height:38px;padding:0;display:grid;place-items:center;flex:none}
 #callBtn[hidden],#vidBtn[hidden]{display:none}
 @media (max-width:420px){header{gap:8px;padding:12px 10px}}
@@ -604,7 +605,7 @@ html[data-theme=light] .c4 i{background:#eef1ff}
   function paintAva(e,name,url){
     e.classList.remove('img');e.style.backgroundImage='';e.textContent=name?name[0].toUpperCase():'#';e._ava=url||'';
     if(!url)return;
-    avaSrc(url).then(function(u){if(!u||e._ava!==url)return;e.style.backgroundImage='url("'+u+'")';e.style.backgroundSize='cover';e.style.backgroundPosition='center';e.classList.add('img');e.textContent=''});
+    avaSrc(url).then(function(u){if(!u||e._ava!==url)return;e.style.backgroundImage='url("'+u+'")';e.style.backgroundSize='cover';e.style.backgroundPosition='center';e.classList.add('img');e.textContent='';e._big=u;e._who=name||''});
   }
   // ----- sessions: log out after 14 days away -----
   var IDLE=14*864e5,SEEN='talk_seen',bye=false;
@@ -1382,7 +1383,7 @@ html[data-theme=light] .c4 i{background:#eef1ff}
     if(!mHist){try{history.pushState({talkModal:1},'');mHist=true}catch(e){}}
   }
   // ----- privacy: who sees my status and my profile photo -----
-  var PV={contacts:'My contacts',except:'My contacts except\u2026',only:'Only share with\u2026',nobody:'Nobody'};
+  var PV={everyone:'Everyone',contacts:'My contacts',except:'Everyone except\u2026',only:'Only share with\u2026',nobody:'Nobody'};
   function privacySection(c){
     var box=el('div','pv');box.appendChild(el('h3','','Privacy'));c.appendChild(box);
     var rows={};
@@ -1392,10 +1393,10 @@ html[data-theme=light] .c4 i{background:#eef1ff}
     });
     loadPrivacy().then(function(pv){for(var k in rows)rows[k].textContent=pvLabel(pv[k])},function(){for(var k in rows)rows[k].textContent=''});
   }
-  function pvLabel(x){var n=x.mode==='except'||x.mode==='only'?x[x.mode].length:0;return x.mode==='except'?'My contacts except '+n:x.mode==='only'?'Only '+n+(n===1?' person':' people'):PV[x.mode]}
+  function pvLabel(x){var n=x.mode==='except'||x.mode==='only'?x[x.mode].length:0;return x.mode==='except'?'Everyone except '+n:x.mode==='only'?'Only '+n+(n===1?' person':' people'):PV[x.mode]}
   async function loadPrivacy(){
     var r=await sb.rpc('my_privacy');if(r.error)throw r.error;
-    var pv={status:{mode:'contacts',except:[],only:[]},photo:{mode:'contacts',except:[],only:[]}};
+    var pv={status:{mode:'everyone',except:[],only:[]},photo:{mode:'everyone',except:[],only:[]}};
     (r.data||[]).forEach(function(x){var o=pv[x.what];if(!o)return;if(x.mode)o.mode=x.mode;else if(x.list&&o[x.list])o[x.list].push(x.person_id)});
     return pv;
   }
@@ -1404,10 +1405,10 @@ html[data-theme=light] .c4 i{background:#eef1ff}
     try{pv=(await loadPrivacy())[what];var r=await sb.rpc('my_contacts');if(r.error)throw r.error;people=r.data||[]}catch(e){toast('Could not load your privacy settings. Check your connection.');return}
     var m=$('#modal');m.innerHTML='';
     var c=el('div','card');c.appendChild(el('h2','',title));
-    c.appendChild(el('p','mute',what==='status'?'Your contacts are people you share a chat with. Blocked people never see your status.':'Your contacts are people you share a chat with. People who can\u2019t see it see your first letter instead. Blocked people never see it.'));
+    c.appendChild(el('p','mute',what==='status'?'Everyone can see it unless you choose otherwise. Your contacts are people you share a chat with. Blocked people never see your status.':'Everyone can see it unless you choose otherwise. Your contacts are people you share a chat with. People who can\u2019t see it see your first letter instead. Blocked people never see it.'));
     var mode=pv.mode,picked={except:{},only:{}};pv.except.forEach(function(i){picked.except[i]=1});pv.only.forEach(function(i){picked.only[i]=1});
     var opts=el('div','pvo'),list=el('div','pvl');c.appendChild(opts);c.appendChild(list);
-    var modes=['contacts','except','only'];if(what==='photo')modes.push('nobody');
+    var modes=['everyone','contacts','except','only'];if(what==='photo')modes.push('nobody');
     function draw(){
       opts.innerHTML='';modes.forEach(function(k){
         var l=el('label','pvr'),i=el('input');i.type='radio';i.name='pvm';i.value=k;i.checked=k===mode;i.onchange=function(){mode=k;draw()};l.appendChild(i);l.appendChild(el('span','',PV[k]));opts.appendChild(l);
@@ -2009,6 +2010,12 @@ html[data-theme=light] .c4 i{background:#eef1ff}
   function openLb(url,alt){var b=$('#lb');b.innerHTML='';var i=new Image();i.src=url;i.alt=alt||'Photo';b.appendChild(i);b.classList.add('on')}
   function closeLb(){var b=$('#lb');if(b){b.classList.remove('on');b.innerHTML=''}}
   $('#lb').onclick=closeLb;
+  // tap someone's profile photo to see it big: in the chat list, the chat header and your own profile
+  document.addEventListener('click',function(e){
+    var a=e.target&&e.target.closest&&e.target.closest('.av.img');if(!a||!a._big)return;
+    if(!a.closest('#chats .item')&&a.id!=='cAva'&&!a.closest('.pf'))return;
+    e.preventDefault();e.stopPropagation();openLb(a._big,(a._who?a._who+'\u2019s':'Profile')+' photo');
+  },true);
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('#lb').classList.contains('on'))closeLb()});
 
   // "Sending photo…" line above the message box
