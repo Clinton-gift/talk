@@ -758,6 +758,9 @@ html[data-theme=light] .c4 i{background:#eef1ff}
     box.appendChild(seg);
     var wb=el('button','ghost pvb');wb.type='button';wb.appendChild(el('span','','Chat wallpaper'));wb.appendChild(el('small','',WPS[looks.wallpaper].n));
     wb.onclick=function(){wpPicker(null,profileModal)};box.appendChild(wb);
+    var sw=el('button','ghost pvb');sw.type='button';sw.id='msSnd';sw.appendChild(el('span','','Sound when I send a message'));var sv=el('small','',mSnd?'On':'Off');sw.appendChild(sv);
+    sw.setAttribute('aria-pressed',mSnd?'true':'false');
+    sw.onclick=function(){mSnd=!mSnd;try{localStorage.setItem('talk_msgsound',mSnd?'on':'off')}catch(e){}sv.textContent=mSnd?'On':'Off';sw.setAttribute('aria-pressed',mSnd?'true':'false');if(mSnd)msWhoosh()};box.appendChild(sw);
     c.appendChild(box);
   }
 
@@ -1176,11 +1179,11 @@ html[data-theme=light] .c4 i{background:#eef1ff}
   $('#stk').onclick=function(){if(!cur)return;trayOn(!$('#tray').classList.contains('on'))};
   var stkAt=0;
   async function sendSticker(k){
-    if(!cur||!STKS[k])return;if(Date.now()-stkAt<700){toast('Slow down a little');return}stkAt=Date.now();
+    if(!cur||!STKS[k])return;if(Date.now()-stkAt<700){toast('Slow down a little');return}stkAt=Date.now();msPrime();
     var chat=cur,row={chat_id:chat.id,kind:'sticker',body:k},rt=takeReply(chat);if(rt)row.reply_to=rt;typStop();
     var r=await sb.from('messages').insert(row).select().single();
     if(r.error){toast(r.error.code==='42501'?'You can\u2019t send messages in this chat.':'Could not send. Check your connection.');return}
-    if(cur&&cur.id===chat.id)add(r.data);refresh();
+    if(cur&&cur.id===chat.id)add(r.data);msWhoosh();refresh();
   }
 
   // ----- deleting messages -----
@@ -1262,13 +1265,13 @@ html[data-theme=light] .c4 i{background:#eef1ff}
     });
   }
   $('#form').onsubmit=async function(e){
-    e.preventDefault();var i=$('#msg'),body=i.value.trim();if(!body||!cur)return;
+    e.preventDefault();var i=$('#msg'),body=i.value.trim();if(!body||!cur)return;msPrime();
     if(Date.now()-sentAt<500){toast('Slow down a little');return}
     sentAt=Date.now();i.value='';tog();typStop();
     var rq=replyTo,row={chat_id:cur.id,body:body},rt=takeReply(cur);if(rt)row.reply_to=rt;
     var r=await sb.from('messages').insert(row).select().single();
     if(r.error){i.value=body;tog();if(rq&&cur&&rq.chat_id===cur.id)startReply(rq);toast(r.error.code==='42501'?'You can\u2019t send messages in this chat.':'Could not send. Check your connection.');return}
-    add(r.data);refresh();i.focus();
+    add(r.data);msWhoosh();refresh();i.focus();
   };
 
   // ----- modals -----
@@ -2037,7 +2040,7 @@ html[data-theme=light] .c4 i{background:#eef1ff}
     e.textContent=parts.join(' \u00B7 ');e.classList.toggle('on',parts.length>0);
   }
   // upload the file, then add the message; o: {chat, kind, blob, type, ext, body, ms}
-  async function sendFile(o){
+  async function sendFile(o){msPrime();
     var chat=o.chat,rto=takeReply(chat),label='Sending '+MK[o.kind].toLowerCase()+'\u2026',path=chat.id+'/'+me.id+'/'+uid()+'.'+o.ext;
     busy(chat,label,true);
     try{
@@ -2047,7 +2050,7 @@ html[data-theme=light] .c4 i{background:#eef1ff}
       var row={chat_id:chat.id,body:(o.body||MK[o.kind]).slice(0,1000),kind:o.kind,media_path:path};if(o.ms)row.duration_ms=o.ms;if(rto)row.reply_to=rto;
       var r=await sb.from('messages').insert(row).select().single();
       if(r.error){sb.storage.from('chat-media').remove([path]).then(function(){},function(){});throw new Error(r.error.code==='42501'?'You can\u2019t send messages in this chat.':'Could not send. Check your connection.')}
-      if(cur&&cur.id===chat.id)add(r.data);refresh();
+      if(cur&&cur.id===chat.id)add(r.data);msWhoosh();refresh();
     }finally{busy(chat,label,false)}
   }
 
@@ -2441,9 +2444,21 @@ html[data-theme=light] .c4 i{background:#eef1ff}
   function lCan(p,d){if(p===-1)return d===6?0:null;if(p>=56)return null;return p+d<=56?p+d:null}
   // ----- game sounds: made on the phone with Web Audio, no sound files. Off or on is kept on this device -----
   var gSnd=true,gAC=null;try{gSnd=localStorage.getItem('talk_gsound')!=='off'}catch(e){}
-  function gAudio(){
-    if(!gSnd)return null;
-    try{if(!gAC){var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;gAC=new A()}if(gAC.state==='suspended')gAC.resume();return gAC}catch(e){return null}
+  function acGet(){try{if(!gAC){var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;gAC=new A()}if(gAC.state==='suspended')gAC.resume();return gAC}catch(e){return null}}
+  function gAudio(){if(!gSnd)return null;return acGet()}
+  // ----- a soft whoosh when a message goes out: made on the phone, no sound file; it can be turned off in Profile -----
+  var mSnd=true;try{mSnd=localStorage.getItem('talk_msgsound')!=='off'}catch(e){}
+  function msPrime(){if(mSnd)acGet()}
+  function msWhoosh(){
+    if(!mSnd||document.visibilityState==='hidden')return;var ac=acGet();if(!ac)return;
+    try{
+      var t=ac.currentTime+0.01,d=0.32,n=Math.max(1,Math.floor(ac.sampleRate*d)),b=ac.createBuffer(1,n,ac.sampleRate),x=b.getChannelData(0);
+      for(var i=0;i<n;i++)x[i]=Math.random()*2-1;
+      var src=ac.createBufferSource();src.buffer=b;var f=ac.createBiquadFilter();f.type='bandpass';f.Q.value=0.9;
+      f.frequency.setValueAtTime(420,t);f.frequency.exponentialRampToValueAtTime(2600,t+d*0.75);
+      var g=ac.createGain();g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(0.2,t+0.06);g.gain.exponentialRampToValueAtTime(0.0001,t+d);
+      src.connect(f);f.connect(g);g.connect(ac.destination);src.start(t);src.stop(t+d+0.02);
+    }catch(e){}
   }
   function gTone(ac,f,t0,dur,type,vol,f2){
     var o=ac.createOscillator(),v=ac.createGain();o.type=type||'sine';o.frequency.setValueAtTime(f,t0);if(f2)o.frequency.exponentialRampToValueAtTime(f2,t0+dur);
