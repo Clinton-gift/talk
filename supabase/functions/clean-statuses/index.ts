@@ -1,5 +1,6 @@
-// clean-statuses: called by the database (pg_cron, every 30 minutes) when status files
-// no longer belong to a live status. Removes them through the Storage API so space is freed.
+// clean-statuses: called by the database (pg_cron) when status files no longer belong to a live
+// status, or chat files no longer belong to a message (deleted for everyone, or disappeared).
+// Removes them through the Storage API so space is freed.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 
 const SUPABASE_URL = Deno.env.get('SUPABASE_URL')!
@@ -32,14 +33,17 @@ Deno.serve(async (req) => {
   }
   if (!same(req.headers.get('x-clean-secret') ?? '', secret)) return json({ error: 'forbidden' }, 403)
 
-  const { data: names, error } = await db.rpc('status_files_to_remove')
-  if (error) return json({ error: 'list failed' }, 500)
-  const list = (names ?? []) as string[]
-  let removed = 0, failed = 0
-  for (let i = 0; i < list.length; i += 100) {
-    const part = list.slice(i, i + 100)
-    const r = await db.storage.from('statuses').remove(part)
-    if (r.error) failed += part.length; else removed += (r.data?.length ?? 0)
+  let found = 0, removed = 0, failed = 0
+  for (const [fn, bucket] of [['status_files_to_remove', 'statuses'], ['chat_media_to_remove', 'chat-media']]) {
+    const { data: names, error } = await db.rpc(fn)
+    if (error) { failed++; continue }
+    const list = (names ?? []) as string[]
+    found += list.length
+    for (let i = 0; i < list.length; i += 100) {
+      const part = list.slice(i, i + 100)
+      const r = await db.storage.from(bucket).remove(part)
+      if (r.error) failed += part.length; else removed += (r.data?.length ?? 0)
+    }
   }
-  return json({ found: list.length, removed, failed })
+  return json({ found, removed, failed })
 })

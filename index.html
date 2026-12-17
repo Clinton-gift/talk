@@ -202,6 +202,12 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
 @keyframes blink{50%{opacity:.25}}
 #recbar .rt2{flex:1;font-variant-numeric:tabular-nums}
 #recbar .ghost{flex:none}
+#mic{touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none}
+#rslide{display:none;flex:none;color:var(--dim);font-size:13px;white-space:nowrap;transition:transform .08s}
+#form.recording.hold>#mic{display:grid;order:2;transform:scale(1.22);background:var(--coral);box-shadow:0 0 0 8px rgba(255,107,107,.18)}
+#form.recording.hold #rdel,#form.recording.hold #rsend{display:none}
+#form.recording.hold #rslide{display:block}
+#form.recording.hold #recbar{order:1}
 #upl{display:none;padding:8px 16px;font-size:13px;color:var(--dim);border-top:1px solid var(--line);background:rgba(8,11,26,.75)}
 #upl.on{display:block}
 .b.mb{padding:5px;display:flex;flex-direction:column;gap:4px}
@@ -214,7 +220,8 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
 .vp{display:flex;align-items:center;gap:10px;min-width:210px;padding:6px 8px}
 .vp button{width:38px;height:38px;flex:none;border:0;border-radius:50%;cursor:pointer;display:grid;place-items:center;background:var(--teal);color:#05081a;font-size:15px;padding:0}
 .mine .vp button{background:#05081a;color:var(--teal)}
-.vp .vb{flex:1;height:4px;border-radius:99px;background:rgba(150,165,255,.3);overflow:hidden}
+.vp .vs{flex:1;padding:10px 0;cursor:pointer;touch-action:none}
+.vp .vb{display:block;height:4px;border-radius:99px;background:rgba(150,165,255,.3);overflow:hidden}
 .mine .vp .vb{background:rgba(5,8,26,.25)}
 .vp .vb i{display:block;height:100%;width:0;background:currentColor}
 .vp small{font-size:12px;font-variant-numeric:tabular-nums;opacity:.8;min-width:34px;text-align:right}
@@ -355,7 +362,7 @@ button.rxw{width:100%;border:0;border-top:1px solid var(--line);background:none;
       <div id="msgs" aria-live="polite"></div>
       <div id="blk"></div>
       <div id="upl" role="status"></div>
-      <form id="form" autocomplete="off"><button type="button" class="cbtn" id="att" aria-label="Send a photo or video"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-8 8"/></svg></button><input type="file" id="attf" accept="image/*,video/*" hidden><input id="msg" maxlength="1000" placeholder="Type a message" aria-label="Message"><button type="button" class="cbtn" id="mic" aria-label="Record a voice message"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#05081a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/></svg></button><div id="recbar"><span class="dot"></span><span class="rt2" id="rtime">0:00</span><button type="button" class="ghost" id="rdel">Delete</button><button type="button" class="cbtn" id="rsend" aria-label="Send voice message"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#05081a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button></div><button id="send" aria-label="Send"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#05081a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button></form>
+      <form id="form" autocomplete="off"><button type="button" class="cbtn" id="att" aria-label="Send a photo or video"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-8 8"/></svg></button><input type="file" id="attf" accept="image/*,video/*" hidden><input id="msg" maxlength="1000" placeholder="Type a message" aria-label="Message"><button type="button" class="cbtn" id="mic" aria-label="Record a voice message" title="Hold to record, let go to send. Or tap to start."><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#05081a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/></svg></button><div id="recbar"><span class="dot"></span><span class="rt2" id="rtime">0:00</span><span id="rslide">‹ Slide to cancel</span><button type="button" class="ghost" id="rdel">Delete</button><button type="button" class="cbtn" id="rsend" aria-label="Send voice message"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#05081a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button></div><button id="send" aria-label="Send"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#05081a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button></form>
     </div>
   </section>
 </div>
@@ -1611,8 +1618,14 @@ button.rxw{width:100%;border:0;border-top:1px solid var(--line);background:none;
     return ph;
   }
   function voiceEl(m){
-    var w=el('div','vp'),b=el('button','','\u25B6'),bar=el('span','vb'),fill=el('i'),t=el('small','',mmss(m.duration_ms||0)),a=null;
-    b.type='button';b.setAttribute('aria-label','Play voice message');bar.appendChild(fill);w.appendChild(b);w.appendChild(bar);w.appendChild(t);
+    var w=el('div','vp'),b=el('button','','\u25B6'),hit=el('span','vs'),bar=el('span','vb'),fill=el('i'),t=el('small','',mmss(m.duration_ms||0)),a=null;
+    b.type='button';b.setAttribute('aria-label','Play voice message');bar.appendChild(fill);hit.appendChild(bar);w.appendChild(b);w.appendChild(hit);w.appendChild(t);
+    var seekTo=null;
+    hit.onclick=function(e){
+      e.stopPropagation();var r=bar.getBoundingClientRect();if(!r.width)return;var f=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));
+      if(!a){seekTo=f;b.onclick(e);return}
+      var d=isFinite(a.duration)&&a.duration>0?a.duration:(m.duration_ms||1)/1000;a.currentTime=f*d;paint();if(a.paused)a.play().catch(noop);
+    };
     function paint(){if(!a)return;var d=isFinite(a.duration)&&a.duration>0?a.duration:(m.duration_ms||1)/1000;fill.style.width=Math.min(100,a.currentTime/d*100)+'%';t.textContent=mmss((a.paused&&!a.currentTime?d:a.currentTime)*1000)}
     b.onclick=async function(e){
       e.stopPropagation();
@@ -1621,6 +1634,7 @@ button.rxw{width:100%;border:0;border-top:1px solid var(--line);background:none;
         b.disabled=true;
         try{var url=await chatUrl(m.media_path)}catch(x){b.disabled=false;toast(x.message);return}
         a=document.createElement('audio');a.preload='auto';a.src=url;w.appendChild(a);
+        a.onloadedmetadata=function(){if(seekTo!=null){var d=isFinite(a.duration)&&a.duration>0?a.duration:(m.duration_ms||1)/1000;try{a.currentTime=seekTo*d}catch(x){}seekTo=null}};
         a.onplay=function(){if(playing&&playing!==a){try{playing.pause()}catch(x){}}playing=a;b.textContent='\u275A\u275A';b.setAttribute('aria-label','Pause voice message')};
         a.onpause=function(){b.textContent='\u25B6';b.setAttribute('aria-label','Play voice message')};
         a.ontimeupdate=paint;
@@ -1710,7 +1724,7 @@ button.rxw{width:100%;border:0;border-top:1px solid var(--line);background:none;
     m.appendChild(c);m.classList.add('on');
   }
 
-  // ----- voice messages: tap the microphone, tap send -----
+  // ----- voice messages: hold the microphone and let go to send (slide left to cancel), or tap it, then tap send -----
   function tog(){$('#form').classList.toggle('typing',!!$('#msg').value.trim())}
   $('#msg').addEventListener('input',tog);tog();
   function voiceType(){
@@ -1718,18 +1732,40 @@ button.rxw{width:100%;border:0;border-top:1px solid var(--line);background:none;
     var t=['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'];
     for(var i=0;i<t.length;i++)if(MediaRecorder.isTypeSupported(t[i]))return t[i];return '';
   }
-  function recUi(on){$('#form').classList.toggle('recording',on);$('#recbar').classList.remove('done');if(!on)$('#rtime').textContent='0:00'}
-  $('#mic').onclick=async function(){
+  function recUi(on,hold){var f=$('#form');f.classList.toggle('recording',on);f.classList.toggle('hold',!!(on&&hold));$('#recbar').classList.remove('done');$('#rslide').style.transform='';if(!on)$('#rtime').textContent='0:00'}
+  var press=null,noClick=false;
+  $('#mic').addEventListener('pointerdown',function(e){
+    noClick=false;if(e.button!==0||!cur||vrec||press)return;
+    var p={id:e.pointerId,x:e.clientX,held:false,up:false,cancel:false,tm:0};press=p;
+    try{$('#mic').setPointerCapture(e.pointerId)}catch(x){}
+    p.tm=setTimeout(function(){if(press!==p||p.up)return;p.held=true;noClick=true;if(navigator.vibrate)try{navigator.vibrate(20)}catch(x){}recStart(p)},220);
+  });
+  $('#mic').addEventListener('pointermove',function(e){
+    var p=press;if(!p||e.pointerId!==p.id||!p.held||p.cancel)return;
+    var dx=Math.min(0,e.clientX-p.x);$('#rslide').style.transform='translateX('+Math.max(-60,dx/2)+'px)';
+    if(dx<-90){p.cancel=true;press=null;recCancel();toast('Voice message cancelled')}
+  });
+  function pressEnd(e,ok){
+    var p=press;if(!p||e.pointerId!==p.id)return;press=null;p.up=true;clearTimeout(p.tm);
+    if(!p.held||p.cancel)return;
+    var r=vrec;if(!r||r.press!==p)return;
+    if(ok)recFinish(r);else recCancel();
+  }
+  $('#mic').addEventListener('pointerup',function(e){pressEnd(e,true)});
+  $('#mic').addEventListener('pointercancel',function(e){pressEnd(e,false)});
+  $('#mic').addEventListener('contextmenu',function(e){e.preventDefault()});
+  $('#mic').onclick=function(){if(noClick){noClick=false;return}recStart(null)};
+  async function recStart(p){
     if(!cur||vrec)return;
     if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){toast('This browser can\u2019t record voice messages.');return}
     var chat=cur,stream;
     try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
     catch(e){toast(e&&(e.name==='NotAllowedError'||e.name==='SecurityError')?'Talk needs your microphone. Allow it in your browser or phone settings.':'Could not use the microphone.');return}
-    if(cur!==chat||vrec){stream.getTracks().forEach(function(t){t.stop()});return}
+    if(cur!==chat||vrec||(p&&(p.up||p.cancel))){stream.getTracks().forEach(function(t){t.stop()});if(p&&p.up&&!p.cancel&&cur===chat&&!vrec)toast('Hold the microphone while you talk, then let go to send.');return}
     var type=voiceType(),mr;
     try{mr=type?new MediaRecorder(stream,{mimeType:type,audioBitsPerSecond:32000}):new MediaRecorder(stream)}
     catch(e){stream.getTracks().forEach(function(t){t.stop()});toast('This browser can\u2019t record voice messages.');return}
-    var r={mr:mr,stream:stream,parts:[],t0:Date.now(),ms:0,chat:chat,send:false,blob:null,timer:0};vrec=r;
+    var r={mr:mr,stream:stream,parts:[],t0:Date.now(),ms:0,chat:chat,send:false,blob:null,timer:0,press:p};vrec=r;
     mr.ondataavailable=function(e){if(e.data&&e.data.size)r.parts.push(e.data)};
     mr.onstop=function(){
       clearInterval(r.timer);r.stream.getTracks().forEach(function(t){t.stop()});
@@ -1739,10 +1775,10 @@ button.rxw{width:100%;border:0;border-top:1px solid var(--line);background:none;
     };
     r.timer=setInterval(function(){
       if(vrec!==r||r.blob)return;r.ms=Math.min(VOICEMAX*1000,Date.now()-r.t0);$('#rtime').textContent=mmss(r.ms)+' / '+mmss(VOICEMAX*1000);
-      if(r.ms>=VOICEMAX*1000&&mr.state==='recording'){toast('Voice messages can be up to 2 minutes.');mr.stop()}
+      if(r.ms>=VOICEMAX*1000&&mr.state==='recording'){toast('Voice messages can be up to 2 minutes.');if(r.press){r.send=true;if(press===r.press)press=null}mr.stop()}
     },250);
-    mr.start(1000);recUi(true);
-  };
+    mr.start(1000);recUi(true,!!p);
+  }
   function voiceSend(r){
     vrec=null;recUi(false);
     if(r.ms<800){toast('That was too short to send.');return}
@@ -1750,12 +1786,12 @@ button.rxw{width:100%;border:0;border-top:1px solid var(--line);background:none;
     var t=r.blob.type||'audio/webm';
     sendFile({chat:r.chat,kind:'voice',blob:r.blob,type:t,ext:/mp4|aac|m4a/.test(t)?'m4a':/ogg/.test(t)?'ogg':'webm',ms:Math.max(1,Math.min(VOICEMAX*1000,r.ms))}).catch(function(e){toast(e.message||'Could not send the voice message')});
   }
-  $('#rsend').onclick=function(){
-    var r=vrec;if(!r)return;
+  function recFinish(r){
     if(r.blob){voiceSend(r);return}
     r.ms=Math.min(VOICEMAX*1000,Date.now()-r.t0);r.send=true;
     try{r.mr.stop()}catch(e){voiceSend(r)}
-  };
+  }
+  $('#rsend').onclick=function(){if(vrec)recFinish(vrec)};
   function recCancel(){
     var r=vrec;if(!r)return;vrec=null;clearInterval(r.timer);
     try{if(r.mr.state!=='inactive')r.mr.stop()}catch(e){}
