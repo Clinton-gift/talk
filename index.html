@@ -1777,7 +1777,7 @@ button.rxw{width:100%;border:0;border-top:1px solid var(--line);background:none;
     chatUrl(m.media_path).then(function(url){
       var keep=nearBottom();
       if(m.kind==='image'){
-        var img=new Image();img.alt=captionOf(m)||'Photo from '+(m.username||'someone');img.loading='lazy';
+        var img=new Image();img.alt=captionOf(m)||'Photo from '+(m.username||'someone');img.decoding='async';
         img.onload=function(){if(!ph.parentNode)return;ph.replaceWith(img);if(keep)$('#msgs').scrollTop=$('#msgs').scrollHeight};
         img.onerror=function(){ph.textContent='This photo could not be loaded'};
         img.onclick=function(e){e.stopPropagation();openLb(url,img.alt)};img.src=url;
