@@ -180,22 +180,41 @@ form input{flex:1;margin:0;border-radius:99px}
   ['#nm','#email','#pw'].forEach(function(s){$(s).addEventListener('keydown',function(e){if(e.key==='Enter')authGo()})});
 
   function paintAva(e,name,url){e.classList.remove('img');e.style.backgroundImage='';e.textContent=name?name[0].toUpperCase():'#';if(url){e.style.backgroundImage='url("'+url+'")';e.classList.add('img');e.textContent=''}}
+  // ----- sessions: log out after 14 days away -----
+  var IDLE=14*864e5,SEEN='talk_seen',bye=false;
+  function stamp(){try{localStorage.setItem(SEEN,String(Date.now()))}catch(e){}}
+  function idle(){try{var t=+localStorage.getItem(SEEN);return t>0&&Date.now()-t>IDLE}catch(e){return false}}
   async function start(){
     var u=(await sb.auth.getUser()).data.user;if(!u)return;
+    stamp();
     var p=await sb.from('profiles').select('username,avatar_url').eq('id',u.id).maybeSingle();
     me={id:u.id,name:p.data?p.data.username:(u.email||'me').split('@')[0],avatar:p.data?p.data.avatar_url:null};
     $('#meName').textContent=me.name;paintAva($('#meAva'),me.name,me.avatar);
     $('#auth').classList.remove('on');$('#app').classList.add('on');
     listen();refresh();
   }
-  async function logout(){
-    await sb.auth.signOut();
+  function reset(msg){
     if(inbox){sb.removeChannel(inbox);inbox=null}if(pres){sb.removeChannel(pres);pres=null}
     me=null;cur=null;chats=[];unread={};document.body.classList.remove('co');
-    $('#cb').classList.remove('on');$('#none').style.display='';$('#pw').value='';
-    $('#app').classList.remove('on');$('#auth').classList.add('on');
+    $('#cb').classList.remove('on');$('#none').style.display='';$('#pw').value='';$('#msgs').innerHTML='';$('#chats').innerHTML='';
+    $('#modal').classList.remove('on');$('#app').classList.remove('on');$('#auth').classList.add('on');
+    if(msg)toast(msg);
   }
-  $('#out').onclick=logout;
+  // scope 'local' = this device only, 'global' = every device
+  async function logout(scope,msg){
+    bye=true;
+    try{var r=await sb.auth.signOut({scope:scope});if(r.error)throw r.error}
+    catch(e){bye=false;throw new Error(scope==='global'?'Could not log out everywhere. Check your connection.':'Could not log out. Check your connection.')}
+    bye=false;reset(msg);
+  }
+  $('#out').onclick=function(){logout('local').catch(function(e){toast(e.message)})};
+  // another device pressed "log out of all devices": this one drops out when its token runs out
+  sb.auth.onAuthStateChange(function(ev){if(ev==='SIGNED_OUT'&&me&&!bye)setTimeout(function(){if(me)reset('You were logged out. Log in again.')},0)});
+  document.addEventListener('visibilitychange',function(){
+    if(document.visibilityState!=='visible'||!me)return;
+    if(idle())logout('local','You were logged out because Talk wasn\u2019t opened for two weeks.').catch(function(){});else stamp();
+  });
+  setInterval(function(){if(me&&document.visibilityState==='visible')stamp()},36e5);
 
   // ----- chat list -----
   async function refresh(){
@@ -320,6 +339,7 @@ form input{flex:1;margin:0;border-radius:99px}
     var l=el('label','','Phone number'),ph=el('input');ph.type='tel';ph.placeholder='+237 6XX XXX XXX';ph.maxLength=20;ph.value=p.phone||'';l.appendChild(ph);c.appendChild(l);
     var go=el('button','btn','Save profile');c.appendChild(go);
     var r2=el('div','row2'),x=el('button','ghost','Cancel');x.onclick=close;r2.appendChild(x);c.appendChild(r2);
+    var all=el('button','ghost','Log out of all devices');all.style.cssText='width:100%;margin-top:16px';all.onclick=allOut;c.appendChild(all);
     go.onclick=async function(){
       go.disabled=true;
       try{
@@ -334,10 +354,18 @@ form input{flex:1;margin:0;border-radius:99px}
     };
     m.appendChild(c);m.classList.add('on');
   }
+  function allOut(){
+    modal('Log out of all devices','This logs you out of Talk on every phone and computer, this one too. Use it if a phone is lost or stolen. Other devices drop out within an hour.',
+      [],'Log out everywhere',async function(){await logout('global','Logged out on all devices')});
+  }
   $('#prof').onclick=profileModal;$('#meAva').onclick=profileModal;
 
   // ----- boot -----
-  sb.auth.getSession().then(function(r){if(r.data.session)start()});
+  sb.auth.getSession().then(async function(r){
+    if(!r.data.session)return;
+    if(idle()){try{await logout('local','You were logged out because Talk wasn\u2019t opened for two weeks.')}catch(e){}return}
+    start();
+  });
 })();
 </script>
 </body>
