@@ -1,0 +1,7 @@
+Animated emoji stickers in this folder come from Noto Emoji Animation by Google
+(https://googlefonts.github.io/noto-emoji-animation/), licensed under the
+Creative Commons Attribution 4.0 International license (CC BY 4.0):
+https://creativecommons.org/licenses/by/4.0/
+
+Changes made for Talk: resized to 160x160 (still pictures in t/ at 96x96),
+every other frame kept, and re-compressed as WebP.

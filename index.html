@@ -195,6 +195,24 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
 .cbtn{width:48px;height:48px;flex:none;border:0;border-radius:50%;cursor:pointer;display:grid;place-items:center;background:linear-gradient(135deg,var(--teal),var(--violet));padding:0}
 #att{background:rgba(124,92,255,.18);border:1px solid var(--line);color:var(--mist)}
 #att:hover{border-color:var(--teal)}
+#stk{background:rgba(124,92,255,.18);border:1px solid var(--line);color:var(--mist)}
+#stk:hover,#stk.on{border-color:var(--teal)}
+#tray{display:none;border-top:1px solid var(--line);background:rgba(8,11,26,.85);padding:10px 12px 6px}
+#tray.on{display:block}
+#tray .g{display:grid;grid-template-columns:repeat(auto-fill,minmax(64px,1fr));gap:6px;max-height:230px;overflow-y:auto}
+#tray .g button{border:0;background:none;padding:4px;border-radius:12px;cursor:pointer;aspect-ratio:1}
+#tray .g button:hover,#tray .g button:focus-visible{background:rgba(124,92,255,.2)}
+#tray .g img{width:100%;height:100%;object-fit:contain;display:block}
+#tray small{display:block;color:var(--dim);font-size:11px;margin-top:6px;text-align:center}
+#tray small a{color:inherit}
+html[data-theme=light] #tray{background:rgba(255,255,255,.9)}
+.b.stk,.mine .b.stk,#msgs.wp .b.stk,#msgs.wp .mine .b.stk{background:none;border:0;padding:0;box-shadow:none;color:var(--mist)}
+.b.stk img{width:140px;height:140px;display:block;object-fit:contain}
+.b.stk .tm{display:inline-block;margin-top:2px;padding:1px 7px;border-radius:9px;background:rgba(8,11,26,.55);color:#e9edff;opacity:.85}
+html[data-theme=light] .b.stk .tm{background:rgba(255,255,255,.85);color:#151b3d}
+.b.stk .rq{margin-bottom:6px}
+.mine .b.stk .rq{background:rgba(124,92,255,.14);border-left-color:var(--teal)}
+
 #form.typing #mic,#form:not(.typing) #send{display:none}
 #recbar{display:none;flex:1;align-items:center;gap:10px;min-width:0}
 #form.recording>*:not(#recbar){display:none}
@@ -385,8 +403,9 @@ button.rxw{width:100%;border:0;border-top:1px solid var(--line);background:none;
       <div id="msgs" aria-live="polite"></div>
       <div id="blk"></div>
       <div id="upl" role="status"></div>
+      <div id="tray" role="dialog" aria-label="Stickers"><div class="g" id="trayg"></div><small>Animated emoji by Google (Noto Emoji Animation), <a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC BY 4.0</a></small></div>
       <div id="rbar"><div class="rq"><b id="rbn"></b><span id="rbt"></span></div><button type="button" id="rbx" aria-label="Cancel reply">×</button></div>
-      <form id="form" autocomplete="off"><button type="button" class="cbtn" id="att" aria-label="Send a photo or video"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-8 8"/></svg></button><input type="file" id="attf" accept="image/*,video/*" hidden><input id="msg" maxlength="1000" placeholder="Type a message" aria-label="Message"><button type="button" class="cbtn" id="mic" aria-label="Record a voice message" title="Hold to record, let go to send. Or tap to start."><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#05081a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/></svg></button><div id="recbar"><span class="dot"></span><span class="rt2" id="rtime">0:00</span><span id="rslide">‹ Slide to cancel</span><button type="button" class="ghost" id="rdel">Delete</button><button type="button" class="cbtn" id="rsend" aria-label="Send voice message"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#05081a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button></div><button id="send" aria-label="Send"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#05081a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button></form>
+      <form id="form" autocomplete="off"><button type="button" class="cbtn" id="att" aria-label="Send a photo or video"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-8 8"/></svg></button><input type="file" id="attf" accept="image/*,video/*" hidden><button type="button" class="cbtn" id="stk" aria-label="Stickers" aria-expanded="false"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12V8a5 5 0 0 0-5-5H8a5 5 0 0 0-5 5v8a5 5 0 0 0 5 5h4l9-9z"/><path d="M21 12h-4a5 5 0 0 0-5 5v4"/><path d="M8.5 9.5h.01M14.5 9.5h.01"/><path d="M8.5 14a4 4 0 0 0 3 1.5"/></svg></button><input id="msg" maxlength="1000" placeholder="Type a message" aria-label="Message"><button type="button" class="cbtn" id="mic" aria-label="Record a voice message" title="Hold to record, let go to send. Or tap to start."><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#05081a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/></svg></button><div id="recbar"><span class="dot"></span><span class="rt2" id="rtime">0:00</span><span id="rslide">‹ Slide to cancel</span><button type="button" class="ghost" id="rdel">Delete</button><button type="button" class="cbtn" id="rsend" aria-label="Send voice message"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#05081a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button></div><button id="send" aria-label="Send"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#05081a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button></form>
     </div>
   </section>
 </div>
@@ -485,7 +504,7 @@ button.rxw{width:100%;border:0;border-top:1px solid var(--line);background:none;
     if(call){var kk=call;over(kk,'');call=null;paintCall()}
     swMe('');$('#nbar').classList.remove('on');rcpt={d:0,r:0};mine=[];setBadge(0);
     if(sv){svStop();sv.box.classList.remove('on');sv.box.innerHTML='';sv=null}feed=[];sgroups=[];smine=null;urls={};$('#st').innerHTML='';
-    recCancel();stopAudio();replyOff();qc={};murl={};closeLb();closeRx();rx={};rxIds={};chatWp={};looks.wallpaper='default';$('#msgs').style.background='';$('#msgs').classList.remove('wp');
+    recCancel();stopAudio();replyOff();trayOn(false);qc={};murl={};closeLb();closeRx();rx={};rxIds={};chatWp={};looks.wallpaper='default';$('#msgs').style.background='';$('#msgs').classList.remove('wp');
     if(inbox){sb.removeChannel(inbox);inbox=null}if(pres){sb.removeChannel(pres);pres=null}typDrop();
     me=null;cur=null;chats=[];unread={};blocked={};document.body.classList.remove('co');
     $('#cb').classList.remove('on');$('#none').style.display='';$('#pw').value='';$('#msgs').innerHTML='';$('#chats').innerHTML='';
@@ -851,7 +870,7 @@ button.rxw{width:100%;border:0;border-top:1px solid var(--line);background:none;
 
   // ----- open chat + messages -----
   function openChat(c){fabSet(false);
-    recCancel();stopAudio();closeRx();typStop();replyOff();cur=c;seen={};rx={};rxIds={};names={};if(c.kind==='dm'&&c.other_id)names[c.other_id]=c.title;lastU='';lastT=0;mine=[];topId=0;rcpt={d:0,r:0};
+    recCancel();stopAudio();closeRx();typStop();replyOff();trayOn(false);cur=c;seen={};rx={};rxIds={};names={};if(c.kind==='dm'&&c.other_id)names[c.other_id]=c.title;lastU='';lastT=0;mine=[];topId=0;rcpt={d:0,r:0};
     $('#msgs').innerHTML='';paintWp();$('#none').style.display='none';$('#cb').classList.add('on');document.body.classList.add('co');
     $('#cTitle').textContent=(c.kind==='room'?'# ':'')+c.title;
     var a=$('#cAva');a.textContent=c.kind==='room'?'#':c.title[0].toUpperCase();a.style.background=c.kind==='dm'?hue(c.title):'';paintAva(a,c.kind==='room'?'#':c.title,c.kind==='dm'?c.avatar_url:null);
@@ -864,7 +883,7 @@ button.rxw{width:100%;border:0;border-top:1px solid var(--line);background:none;
       .subscribe(function(s){if(s==='SUBSCRIBED')pres.track({n:me.name})});
     load();draw();setTimeout(function(){$('#msg').focus()},50);
   }
-  $('#back').onclick=function(){closeRx();recCancel();stopAudio();typStop();replyOff();document.body.classList.remove('co');cur=null;$('#cb').classList.remove('on');$('#none').style.display='';draw()};
+  $('#back').onclick=function(){closeRx();recCancel();stopAudio();typStop();replyOff();trayOn(false);document.body.classList.remove('co');cur=null;$('#cb').classList.remove('on');$('#none').style.display='';draw()};
   async function load(){
     if(!cur)return;var id=cur.id;
     var r=await sb.from('messages').select('*').eq('chat_id',id).order('created_at',{ascending:false}).limit(100);
@@ -894,9 +913,10 @@ button.rxw{width:100%;border:0;border-top:1px solid var(--line);background:none;
   // the inside of a bubble: text or media, time, and ticks on my own (not on a deleted one)
   function fillMsg(row,m){
     var b=row.querySelector('.b'),isMe=m.user_id===me.id,t=new Date(m.created_at);row._m=m;
-    b.innerHTML='';b.classList.remove('mb','del','callb','miss');
+    b.innerHTML='';b.classList.remove('mb','del','callb','miss','stk');
     if(m.deleted_at){b.classList.add('del');b.appendChild(el('span','','\uD83D\uDEAB '+(isMe?'You deleted this message':'This message was deleted')))}
     else if(m.kind==='call'){var cl=callInfo(m,isMe);b.classList.add('callb');if(cl.miss)b.classList.add('miss');b.appendChild(el('span','',cl.text));b.appendChild(el('small','cbk',cl.kind==='video'?'Tap to video call back':'Tap to call back'))}
+    else if(m.kind==='sticker'){b.classList.add('stk');b.appendChild(stickerImg(m.body))}
     else if(MK[m.kind]&&m.media_path){b.classList.add('mb');b.appendChild(mediaEl(m));var cp=captionOf(m);if(cp)b.appendChild(el('span','cap',cp))}else b.appendChild(el('span','',m.body));
     if(m.reply_to&&!m.deleted_at)b.insertBefore(quoteEl(m.reply_to),b.firstChild);
     var tm=el('span','tm',(m.expires_at?'\u23F1 ':'')+t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));if(m.expires_at)tm.title='Disappears '+new Date(m.expires_at).toLocaleString();
@@ -997,17 +1017,40 @@ button.rxw{width:100%;border:0;border-top:1px solid var(--line);background:none;
   }
   function repaintQuotes(id){var l=document.querySelectorAll('#msgs .rq[data-q="'+id+'"]');for(var k=0;k<l.length;k++)paintQuote(l[k])}
 
+  // ----- stickers: Google's animated Noto emoji (CC BY 4.0), kept in /stickers so no one else sees who opens them -----
+  var STK='1f600,1f602,1f923,1f605,1f609,1f60d,1f970,1f618,1f60e,1f929,1f973,1f917,1f914,1f92b,1f610,1f644,1f62c,1f633,1f97a,1f622,1f62d,1f621,1f631,1f92f,1f975,1f976,1f912,1f634,1f63b,1f648,1f480,1f47b,1f44d,1f44f,1f64f,1f44b,1f4aa,2764_fe0f,1f494,1f525,1f4af,2728,1f440,1f389,1f382,1f381,1f37b'.split(','),STKS={};STK.forEach(function(k){STKS[k]=1});
+  function stickerName(k){try{return String.fromCodePoint.apply(null,k.split('_').map(function(x){return parseInt(x,16)}))}catch(e){return ''}}
+  function stickerImg(k){
+    if(!STKS[k]){return el('span','','\u2728 Sticker')}
+    var i=new Image();i.decoding='async';i.src='/stickers/'+k+'.webp';i.alt=stickerName(k)+' sticker';i.width=140;i.height=140;i.draggable=false;return i;
+  }
+  function trayFill(){
+    var g=$('#trayg');if(g.children.length)return;
+    STK.forEach(function(k){var b=el('button');b.type='button';b.setAttribute('aria-label','Send '+stickerName(k)+' sticker');
+      var i=new Image();i.src='/stickers/t/'+k+'.webp';i.alt='';i.loading='lazy';b.appendChild(i);b.onclick=function(){sendSticker(k)};g.appendChild(b)});
+  }
+  function trayOn(on){$('#tray').classList.toggle('on',on);$('#stk').classList.toggle('on',on);$('#stk').setAttribute('aria-expanded',on?'true':'false');if(on){trayFill()}}
+  $('#stk').onclick=function(){if(!cur)return;trayOn(!$('#tray').classList.contains('on'))};
+  var stkAt=0;
+  async function sendSticker(k){
+    if(!cur||!STKS[k])return;if(Date.now()-stkAt<700){toast('Slow down a little');return}stkAt=Date.now();
+    var chat=cur,row={chat_id:chat.id,kind:'sticker',body:k},rt=takeReply(chat);if(rt)row.reply_to=rt;typStop();
+    var r=await sb.from('messages').insert(row).select().single();
+    if(r.error){toast(r.error.code==='42501'?'You can\u2019t send messages in this chat.':'Could not send. Check your connection.');return}
+    if(cur&&cur.id===chat.id)add(r.data);refresh();
+  }
+
   // ----- deleting messages -----
   function msgMenu(m){
     if(!me||!cur)return;var isMe=m.user_id===me.id;
     var md=$('#modal');md.innerHTML='';
     var isCall=m.kind==='call'&&!m.deleted_at;
     var c=el('div','card');c.appendChild(el('h2','',isCall?'Call':isMe?'Your message':m.username||'Message'));
-    if(!m.deleted_at)c.appendChild(el('p','quote',isCall?callInfo(m,isMe).text:MK[m.kind]&&m.media_path?(captionOf(m)||MK[m.kind]):m.body));
+    if(!m.deleted_at)c.appendChild(el('p','quote',isCall?callInfo(m,isMe).text:m.kind==='sticker'?'\u2728 Sticker':MK[m.kind]&&m.media_path?(captionOf(m)||MK[m.kind]):m.body));
     if(canReact(m)){var rr=el('div','rxm'),mm=myRx(+m.id);RX.forEach(function(e){var rb_=el('button',e===mm?'on':'',e);rb_.type='button';rb_.setAttribute('aria-label',(e===mm?'Remove ':'React with ')+e);rb_.onclick=function(){close();react(m,e)};rr.appendChild(rb_)});c.appendChild(rr)}
     var box=el('div','menu');
     if(canReply(m)){var rp=el('button','ghost','Reply');rp.onclick=function(){close();startReply(m)};box.appendChild(rp)}
-    if(!m.deleted_at&&!isCall&&!(MK[m.kind]&&m.media_path)&&navigator.clipboard){var cpy=el('button','ghost','Copy text');cpy.onclick=function(){navigator.clipboard.writeText(m.body||'').then(function(){close();toast('Copied')},function(){toast('Could not copy')})};box.appendChild(cpy)}
+    if(!m.deleted_at&&!isCall&&m.kind!=='sticker'&&!(MK[m.kind]&&m.media_path)&&navigator.clipboard){var cpy=el('button','ghost','Copy text');cpy.onclick=function(){navigator.clipboard.writeText(m.body||'').then(function(){close();toast('Copied')},function(){toast('Could not copy')})};box.appendChild(cpy)}
     if(isCall&&cur.kind==='dm'&&!cur.i_blocked){var ck=callInfo(m,isMe).kind;
       [['voice','Voice call'],['video','Video call']].forEach(function(o){var cb=el('button',o[0]===ck?'btn':'ghost',o[1]);cb.onclick=function(){close();startCall(o[0])};box.appendChild(cb)})}
     if(isMe&&!m.deleted_at&&!isCall){var all=el('button','ghost warn','Delete for everyone');all.onclick=function(){askDel(m,true)};box.appendChild(all)}
@@ -1186,7 +1229,7 @@ button.rxw{width:100%;border:0;border-top:1px solid var(--line);background:none;
     var l=el('label','','Phone number'),ph=el('input');ph.type='tel';ph.placeholder='+237 6XX XXX XXX';ph.maxLength=20;ph.value=p.phone||'';l.appendChild(ph);c.appendChild(l);
     var go=el('button','btn','Save profile');c.appendChild(go);
     var r2=el('div','row2'),x=el('button','ghost','Cancel');x.onclick=close;r2.appendChild(x);c.appendChild(r2);
-    var all=el('button','ghost','Log out of all devices');all.style.cssText='width:100%;margin-top:16px';all.onclick=allOut;appearanceSection(c);codeSection(c);notifySection(c);privacySection(c);c.appendChild(all);blockedList(c);
+    var all=el('button','ghost','Log out of all devices');all.style.cssText='width:100%;margin-top:16px';all.onclick=allOut;appearanceSection(c);codeSection(c);notifySection(c);privacySection(c);c.appendChild(all);blockedList(c);aboutSection(c);
     go.onclick=async function(){
       go.disabled=true;
       try{
@@ -1339,6 +1382,12 @@ button.rxw{width:100%;border:0;border-top:1px solid var(--line);background:none;
     var x=el('button','ghost','Cancel');x.onclick=close;box.appendChild(x);card.appendChild(box);
     md.appendChild(card);md.classList.add('on');
   };
+  function aboutSection(c){
+    var w=el('div');w.appendChild(el('h3','','About'));
+    var p=el('p','mute');p.style.fontSize='13px';p.appendChild(document.createTextNode('Stickers are animated emoji by Google (Noto Emoji Animation), used under the '));
+    var a=el('a','','CC BY 4.0 license');a.href='https://creativecommons.org/licenses/by/4.0/';a.target='_blank';a.rel='noopener';a.style.color='inherit';p.appendChild(a);
+    p.appendChild(document.createTextNode('. Talk shows them smaller than the originals.'));w.appendChild(p);c.appendChild(w);
+  }
   function blockedList(c){
     var w=el('div');w.id='pf-bl';w.appendChild(el('h3','','Blocked people'));
     var list=el('div');w.appendChild(list);c.appendChild(w);
@@ -1950,7 +1999,7 @@ button.rxw{width:100%;border:0;border-top:1px solid var(--line);background:none;
       if(vrec!==r||r.blob)return;r.ms=Math.min(VOICEMAX*1000,Date.now()-r.t0);typPing('v');$('#rtime').textContent=mmss(r.ms)+' / '+mmss(VOICEMAX*1000);
       if(r.ms>=VOICEMAX*1000&&mr.state==='recording'){toast('Voice messages can be up to 2 minutes.');if(r.press){r.send=true;if(press===r.press)press=null}mr.stop()}
     },250);
-    mr.start(1000);recUi(true,!!p);
+    mr.start(1000);recUi(true,!!p);trayOn(false);
   }
   function voiceSend(r){
     vrec=null;recUi(false);

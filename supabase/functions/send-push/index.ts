@@ -57,7 +57,14 @@ const LABELS: Record<string, [string, string]> = {
   voice: ['\u{1F3A4}', 'Voice message'],
   video: ['\u{1F3A5}', 'Video'],
 }
+const GAMES: Record<string, string> = { ttt: 'Tic-tac-toe', c4: 'Connect Four', ludo: 'Ludo', songo: 'Songo', word: 'the word game' }
 function alertText(kind: string | null | undefined, body: string): string {
+  if (kind === 'sticker') return '\u2728 Sticker'
+  if (kind === 'game') {
+    const [what, g] = String(body ?? '').split('|')
+    const name = GAMES[g] ?? 'a game'
+    return what === 'invite' ? '\u{1F3AE} Wants to play ' + name + '. Open Talk to accept.' : '\u{1F3AE} ' + name
+  }
   const l = LABELS[kind ?? '']
   if (!l) return body
   const cap = (body ?? '').trim()
