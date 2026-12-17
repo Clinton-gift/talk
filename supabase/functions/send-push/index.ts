@@ -37,6 +37,19 @@ const json = (o: unknown, status = 200) =>
   new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } })
 const cut = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + '\u2026' : s)
 
+// what the alert says: the text itself, or the kind of file with its caption, like "📷 Photo: at the beach"
+const LABELS: Record<string, [string, string]> = {
+  image: ['\u{1F4F7}', 'Photo'],
+  voice: ['\u{1F3A4}', 'Voice message'],
+  video: ['\u{1F3A5}', 'Video'],
+}
+function alertText(kind: string | null | undefined, body: string): string {
+  const l = LABELS[kind ?? '']
+  if (!l) return body
+  const cap = (body ?? '').trim()
+  return l[0] + ' ' + l[1] + (cap && cap !== l[1] ? ': ' + cap : '')
+}
+
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'method' }, 405)
   let c: Cfg
@@ -47,7 +60,7 @@ Deno.serve(async (req) => {
   try { id = Number((await req.json()).message_id) } catch (_) { return json({ error: 'bad body' }, 400) }
   if (!Number.isSafeInteger(id) || id <= 0) return json({ error: 'bad id' }, 400)
 
-  const { data: m } = await db.from('messages').select('id, chat_id, user_id, username, body, created_at').eq('id', id).maybeSingle()
+  const { data: m } = await db.from('messages').select('id, chat_id, user_id, username, body, kind, created_at').eq('id', id).maybeSingle()
   if (!m) return json({ error: 'no message' }, 404)
   // only fresh messages, so an old message can't be pushed again later
   if (Date.now() - new Date(m.created_at).getTime() > 120_000) return json({ skipped: 'old' })
@@ -69,7 +82,7 @@ Deno.serve(async (req) => {
   const isRoom = chat.kind === 'room'
   const payload = JSON.stringify({
     title: isRoom ? '# ' + (chat.name ?? 'Room') : (m.username ?? 'Talk'),
-    body: cut((isRoom ? (m.username ?? 'Someone') + ': ' : '') + m.body, 180),
+    body: cut((isRoom ? (m.username ?? 'Someone') + ': ' : '') + alertText(m.kind, m.body), 180),
     chat: m.chat_id,
     tag: 'chat-' + m.chat_id,
   })

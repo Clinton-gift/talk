@@ -167,6 +167,37 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
 #sv .foot form{flex:1;padding:0;border:0;background:none}
 #sv .sheet{position:absolute;left:50%;bottom:0;transform:translateX(-50%);width:min(520px,100%);max-height:60%;overflow:auto;background:#0e1330;border:1px solid var(--line);border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));z-index:2}
 #sv .sheet h3{margin:0 0 10px;font-size:16px}
+.cbtn{width:48px;height:48px;flex:none;border:0;border-radius:50%;cursor:pointer;display:grid;place-items:center;background:linear-gradient(135deg,var(--teal),var(--violet));padding:0}
+#att{background:rgba(124,92,255,.18);border:1px solid var(--line);color:var(--mist)}
+#att:hover{border-color:var(--teal)}
+#form.typing #mic,#form:not(.typing) #send{display:none}
+#recbar{display:none;flex:1;align-items:center;gap:10px;min-width:0}
+#form.recording>*:not(#recbar){display:none}
+#form.recording #recbar{display:flex}
+#recbar .dot{width:12px;height:12px;border-radius:50%;background:var(--coral);box-shadow:0 0 10px var(--coral);animation:blink 1s ease-in-out infinite;flex:none}
+#recbar.done .dot{animation:none;opacity:.5}
+@keyframes blink{50%{opacity:.25}}
+#recbar .rt2{flex:1;font-variant-numeric:tabular-nums}
+#recbar .ghost{flex:none}
+#upl{display:none;padding:8px 16px;font-size:13px;color:var(--dim);border-top:1px solid var(--line);background:rgba(8,11,26,.75)}
+#upl.on{display:block}
+.b.mb{padding:5px;display:flex;flex-direction:column;gap:4px}
+.b.mb .cap,.b.mb .tm{padding:0 8px}
+.b.mb .tm{padding-bottom:4px}
+.mph{min-width:200px;min-height:130px;border-radius:14px;background:rgba(8,11,26,.55);display:grid;place-items:center;color:var(--dim);font-size:13px;padding:10px;text-align:center}
+.mine .mph{background:rgba(5,8,26,.18);color:#05081a}
+.b.mb img,.b.mb video{display:block;max-width:min(280px,64vw);max-height:340px;border-radius:14px;background:#000}
+.b.mb img{cursor:zoom-in}
+.vp{display:flex;align-items:center;gap:10px;min-width:210px;padding:6px 8px}
+.vp button{width:38px;height:38px;flex:none;border:0;border-radius:50%;cursor:pointer;display:grid;place-items:center;background:var(--teal);color:#05081a;font-size:15px;padding:0}
+.mine .vp button{background:#05081a;color:var(--teal)}
+.vp .vb{flex:1;height:4px;border-radius:99px;background:rgba(150,165,255,.3);overflow:hidden}
+.mine .vp .vb{background:rgba(5,8,26,.25)}
+.vp .vb i{display:block;height:100%;width:0;background:currentColor}
+.vp small{font-size:12px;font-variant-numeric:tabular-nums;opacity:.8;min-width:34px;text-align:right}
+#lb{position:fixed;inset:0;z-index:45;display:none;align-items:center;justify-content:center;background:rgba(4,6,16,.92);padding:20px;cursor:zoom-out}
+#lb.on{display:flex}
+#lb img{max-width:96vw;max-height:90vh;border-radius:14px}
 @media (max-width:760px){#app.on{grid-template-columns:1fr}#pane{display:none}body.co #side{display:none}body.co #pane{display:flex}.back{display:grid}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 </style>
@@ -203,11 +234,13 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
       <header><button class="back" id="back" aria-label="Back to chats">&larr;</button><div class="av" id="cAva">#</div><div class="hd"><b id="cTitle"></b><span id="online"></span></div><button class="ghost" id="more" aria-label="Block or report">&#8943;</button></header>
       <div id="msgs" aria-live="polite"></div>
       <div id="blk"></div>
-      <form id="form" autocomplete="off"><input id="msg" maxlength="1000" placeholder="Type a message" aria-label="Message"><button id="send" aria-label="Send"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#05081a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button></form>
+      <div id="upl" role="status"></div>
+      <form id="form" autocomplete="off"><button type="button" class="cbtn" id="att" aria-label="Send a photo or video"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="5" width="18" height="14" rx="3"/><circle cx="9" cy="10" r="1.8"/><path d="m21 16-5-5-8 8"/></svg></button><input type="file" id="attf" accept="image/*,video/*" hidden><input id="msg" maxlength="1000" placeholder="Type a message" aria-label="Message"><button type="button" class="cbtn" id="mic" aria-label="Record a voice message"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#05081a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="12" rx="3"/><path d="M5 11a7 7 0 0 0 14 0"/><path d="M12 18v4"/></svg></button><div id="recbar"><span class="dot"></span><span class="rt2" id="rtime">0:00</span><button type="button" class="ghost" id="rdel">Delete</button><button type="button" class="cbtn" id="rsend" aria-label="Send voice message"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#05081a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button></div><button id="send" aria-label="Send"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#05081a" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2 11 13"/><path d="M22 2 15 22l-4-9-9-4z"/></svg></button></form>
     </div>
   </section>
 </div>
 <div id="modal"></div>
+<div id="lb" role="dialog" aria-label="Photo"></div>
 <div id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
@@ -276,6 +309,7 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
   function reset(msg){
     pushOff(false);$('#nbar').classList.remove('on');
     if(sv){svStop();sv.box.classList.remove('on');sv.box.innerHTML='';sv=null}feed=[];sgroups=[];smine=null;urls={};$('#st').innerHTML='';
+    recCancel();stopAudio();murl={};closeLb();
     if(inbox){sb.removeChannel(inbox);inbox=null}if(pres){sb.removeChannel(pres);pres=null}
     me=null;cur=null;chats=[];unread={};blocked={};document.body.classList.remove('co');
     $('#cb').classList.remove('on');$('#none').style.display='';$('#pw').value='';$('#msgs').innerHTML='';$('#chats').innerHTML='';
@@ -329,20 +363,20 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
 
   // ----- open chat + messages -----
   function openChat(c){
-    cur=c;delete unread[c.id];seen={};lastU='';lastT=0;
+    recCancel();stopAudio();cur=c;delete unread[c.id];seen={};lastU='';lastT=0;
     $('#msgs').innerHTML='';$('#none').style.display='none';$('#cb').classList.add('on');document.body.classList.add('co');
     $('#cTitle').textContent=(c.kind==='room'?'# ':'')+c.title;
     var a=$('#cAva');a.textContent=c.kind==='room'?'#':c.title[0].toUpperCase();a.style.background=c.kind==='dm'?hue(c.title):'';paintAva(a,c.kind==='room'?'#':c.title,c.kind==='dm'?c.avatar_url:null);
     $('#online').textContent=c.kind==='dm'?'Private chat':(c.has_password?'Password room':'Open room');
     if(pres){sb.removeChannel(pres);pres=null}
-    paintBlock();
+    paintBlock();paintBusy();
     if(c.kind==='dm'&&c.i_blocked){load();draw();return}
     pres=sb.channel('pres:'+c.id,{config:{private:true,presence:{key:me.id}}})
       .on('presence',{event:'sync'},function(){var n=Object.keys(pres.presenceState()).length;$('#online').textContent=c.kind==='dm'?(n>1?'Online now':'Private chat'):n+' online'})
       .subscribe(function(s){if(s==='SUBSCRIBED')pres.track({n:me.name})});
     load();draw();setTimeout(function(){$('#msg').focus()},50);
   }
-  $('#back').onclick=function(){document.body.classList.remove('co');cur=null;$('#cb').classList.remove('on');$('#none').style.display='';draw()};
+  $('#back').onclick=function(){recCancel();stopAudio();document.body.classList.remove('co');cur=null;$('#cb').classList.remove('on');$('#none').style.display='';draw()};
   async function load(){
     if(!cur)return;var id=cur.id;
     var r=await sb.from('messages').select('*').eq('chat_id',id).order('created_at',{ascending:false}).limit(100);
@@ -357,15 +391,17 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
     var row=el('div','row'+(mine?' mine':'')+(grp?' grp':''));
     var who={id:m.user_id,name:m.username,msg:m.id,body:m.body};
     if(!mine&&!grp&&cur.kind==='room'){var n=el('button','nm',m.username);n.type='button';n.style.color=hue(m.username);n.title='Block or report '+m.username;n.onclick=function(){personMenu(who)};row.appendChild(n)}
-    var b=el('div','b'+(mine?'':' tap'));if(!mine){b.title='Tap to block or report';b.onclick=function(){if(!getSelection().toString())personMenu(who)}}b.appendChild(el('span','',m.body));b.appendChild(el('span','tm',t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})));
+    var b=el('div','b'+(mine?'':' tap'));if(!mine){b.title='Tap to block or report';b.onclick=function(e){if(e.target.closest('img,video,audio,button,.vp'))return;if(!getSelection().toString())personMenu(who)}}
+    if(MK[m.kind]&&m.media_path){b.classList.add('mb');b.appendChild(mediaEl(m));var cp=captionOf(m);if(cp)b.appendChild(el('span','cap',cp))}else b.appendChild(el('span','',m.body));
+    b.appendChild(el('span','tm',t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})));
     row.appendChild(b);list.appendChild(row);if(near||mine)list.scrollTop=list.scrollHeight;
   }
   $('#form').onsubmit=async function(e){
     e.preventDefault();var i=$('#msg'),body=i.value.trim();if(!body||!cur)return;
     if(Date.now()-sentAt<500){toast('Slow down a little');return}
-    sentAt=Date.now();i.value='';
+    sentAt=Date.now();i.value='';tog();
     var r=await sb.from('messages').insert({chat_id:cur.id,body:body}).select().single();
-    if(r.error){i.value=body;toast(r.error.code==='42501'?'You can\u2019t send messages in this chat.':'Could not send. Check your connection.');return}
+    if(r.error){i.value=body;tog();toast(r.error.code==='42501'?'You can\u2019t send messages in this chat.':'Could not send. Check your connection.');return}
     add(r.data);refresh();i.focus();
   };
 
@@ -792,11 +828,12 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
     v.onloadedmetadata=function(){var d=v.duration;URL.revokeObjectURL(u);res({dur:isFinite(d)?d:0,w:v.videoWidth,h:v.videoHeight})};
     v.onerror=function(){URL.revokeObjectURL(u);rej(new Error('Talk can\u2019t read that video. Try another one.'))};v.src=u})}
   // Shrinks a video in the browser: redraws it at up to 960px and records it again, stopping at 30 seconds.
-  function shrinkVideo(file,ac,onp){return new Promise(function(res,rej){
+  // opt can change the limits: {max: seconds, fmax: bytes, size: longest side, vbps: bits per second}
+  function shrinkVideo(file,ac,onp,opt){opt=opt||{};var VMAX=opt.max||30,FMAX=opt.fmax||20*1024*1024,SIDE=opt.size||960,VBPS=opt.vbps||1500000;return new Promise(function(res,rej){
     var type=recType(),canCap=!!HTMLCanvasElement.prototype.captureStream;
     if(!type||!canCap){
       videoInfo(file).then(function(i){
-        if(i.dur>VMAX+.5)return rej(new Error('Pick a video of 30 seconds or less. This browser can\u2019t shorten videos.'));
+        if(i.dur>VMAX+.5)return rej(new Error('Pick a video of '+VMAX+' seconds or less. This browser can\u2019t shorten videos.'));
         if(file.size>FMAX)return rej(new Error('That video is too large. Pick a shorter one.'));
         res({blob:file,type:file.type||'video/mp4',ms:Math.max(1,Math.round((i.dur||VMAX)*1000))});
       },rej);return;
@@ -809,13 +846,13 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
     v.onerror=function(){fail(new Error('Talk can\u2019t read that video. Try another one.'))};
     v.onloadedmetadata=function(){
       var dur=isFinite(v.duration)&&v.duration>0?v.duration:VMAX,lim=Math.min(dur,VMAX);
-      var w=v.videoWidth||640,h=v.videoHeight||360,s=Math.min(1,960/Math.max(w,h)),cw=Math.max(2,Math.round(w*s/2)*2),ch=Math.max(2,Math.round(h*s/2)*2);
+      var w=v.videoWidth||640,h=v.videoHeight||360,s=Math.min(1,SIDE/Math.max(w,h)),cw=Math.max(2,Math.round(w*s/2)*2),ch=Math.max(2,Math.round(h*s/2)*2);
       var cv=document.createElement('canvas');cv.width=cw;cv.height=ch;var g=cv.getContext('2d');g.fillRect(0,0,cw,ch);
       stream=cv.captureStream(30);
       var withSound=false;
       if(ac){try{var src=ac.createMediaElementSource(v),dst=ac.createMediaStreamDestination();src.connect(dst);dst.stream.getAudioTracks().forEach(function(t){stream.addTrack(t)});withSound=true}catch(x){}}
       if(!withSound)v.muted=true;
-      try{rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:1500000,audioBitsPerSecond:64000})}catch(x){return fail(new Error('This browser can\u2019t prepare videos. Try Chrome or Safari.'))}
+      try{rec=new MediaRecorder(stream,{mimeType:type,videoBitsPerSecond:VBPS,audioBitsPerSecond:64000})}catch(x){return fail(new Error('This browser can\u2019t prepare videos. Try Chrome or Safari.'))}
       rec.ondataavailable=function(e){if(e.data&&e.data.size)parts.push(e.data)};
       rec.onstop=function(){
         if(failed)return;
@@ -922,6 +959,201 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
     };
     m.appendChild(c);m.classList.add('on');
   }
+
+  // ----- pictures, voice messages and short videos in chats -----
+  // Files go to the private 'chat-media' store at <chat>/<me>/<file>; only members of the chat can open them.
+  var MK={image:'Photo',voice:'Voice message',video:'Video'};
+  var CVMAX=10,CFMAX=10*1024*1024,VOICEMAX=120,murl={},mq=[],mqT=0,playing=null,vrec=null,busyN={};
+  function captionOf(m){var b=(m.body||'').trim();return b&&b!==MK[m.kind]?b:''}
+  function mmss(ms){var s=Math.max(0,Math.round(ms/1000));return Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}
+  // signed links, asked for in batches so a chat full of photos is one request
+  function chatUrl(path){
+    var c=murl[path];if(c&&c.until>Date.now())return c.p;
+    var e={};e.p=new Promise(function(res,rej){e.res=res;e.rej=rej});
+    murl[path]={p:e.p,until:Date.now()+3e6};mq.push({path:path,e:e});
+    clearTimeout(mqT);mqT=setTimeout(flushUrls,30);return e.p;
+  }
+  async function flushUrls(){
+    var q=mq.splice(0,100);if(mq.length)mqT=setTimeout(flushUrls,0);if(!q.length)return;
+    function bad(x){delete murl[x.path];x.e.rej(new Error('This file is no longer available'))}
+    try{
+      var r=await sb.storage.from('chat-media').createSignedUrls(q.map(function(x){return x.path}),3600);
+      if(r.error)throw r.error;var by={};(r.data||[]).forEach(function(d){if(d&&d.path)by[d.path]=d});
+      q.forEach(function(x){var d=by[x.path];if(d&&!d.error&&(d.signedUrl||d.signedURL))x.e.res(d.signedUrl||d.signedURL);else bad(x)});
+    }catch(err){q.forEach(bad)}
+  }
+  function nearBottom(){var l=$('#msgs');return l.scrollHeight-l.scrollTop-l.clientHeight<320}
+  function mediaEl(m){
+    if(m.kind==='voice')return voiceEl(m);
+    var ph=el('div','mph',m.kind==='image'?'Loading photo\u2026':'Loading video\u2026');
+    chatUrl(m.media_path).then(function(url){
+      var keep=nearBottom();
+      if(m.kind==='image'){
+        var img=new Image();img.alt=captionOf(m)||'Photo from '+(m.username||'someone');img.loading='lazy';
+        img.onload=function(){if(!ph.parentNode)return;ph.replaceWith(img);if(keep)$('#msgs').scrollTop=$('#msgs').scrollHeight};
+        img.onerror=function(){ph.textContent='This photo could not be loaded'};
+        img.onclick=function(e){e.stopPropagation();openLb(url,img.alt)};img.src=url;
+      }else{
+        var v=document.createElement('video');v.controls=true;v.playsInline=true;v.setAttribute('playsinline','');v.preload='metadata';
+        v.onloadedmetadata=function(){if(!ph.parentNode)return;ph.replaceWith(v);if(keep)$('#msgs').scrollTop=$('#msgs').scrollHeight};
+        v.onerror=function(){ph.textContent='This video can\u2019t be played on this device'};
+        v.onplay=function(){if(playing&&playing!==v){try{playing.pause()}catch(x){}}playing=v};v.src=url;
+      }
+    },function(e){ph.textContent=e.message});
+    return ph;
+  }
+  function voiceEl(m){
+    var w=el('div','vp'),b=el('button','','\u25B6'),bar=el('span','vb'),fill=el('i'),t=el('small','',mmss(m.duration_ms||0)),a=null;
+    b.type='button';b.setAttribute('aria-label','Play voice message');bar.appendChild(fill);w.appendChild(b);w.appendChild(bar);w.appendChild(t);
+    function paint(){if(!a)return;var d=isFinite(a.duration)&&a.duration>0?a.duration:(m.duration_ms||1)/1000;fill.style.width=Math.min(100,a.currentTime/d*100)+'%';t.textContent=mmss((a.paused&&!a.currentTime?d:a.currentTime)*1000)}
+    b.onclick=async function(e){
+      e.stopPropagation();
+      if(a&&!a.paused){a.pause();return}
+      if(!a){
+        b.disabled=true;
+        try{var url=await chatUrl(m.media_path)}catch(x){b.disabled=false;toast(x.message);return}
+        a=document.createElement('audio');a.preload='auto';a.src=url;w.appendChild(a);
+        a.onplay=function(){if(playing&&playing!==a){try{playing.pause()}catch(x){}}playing=a;b.textContent='\u275A\u275A';b.setAttribute('aria-label','Pause voice message')};
+        a.onpause=function(){b.textContent='\u25B6';b.setAttribute('aria-label','Play voice message')};
+        a.ontimeupdate=paint;
+        a.onended=function(){a.currentTime=0;fill.style.width='0';t.textContent=mmss(m.duration_ms||0)};
+        a.onerror=function(){b.disabled=false;toast('This voice message can\u2019t be played on this device')};
+        b.disabled=false;
+      }
+      a.play().catch(function(){toast('Could not play this voice message')});
+    };
+    return w;
+  }
+  function stopAudio(){if(playing){try{playing.pause()}catch(x){}playing=null}}
+  function openLb(url,alt){var b=$('#lb');b.innerHTML='';var i=new Image();i.src=url;i.alt=alt||'Photo';b.appendChild(i);b.classList.add('on')}
+  function closeLb(){var b=$('#lb');if(b){b.classList.remove('on');b.innerHTML=''}}
+  $('#lb').onclick=closeLb;
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&$('#lb').classList.contains('on'))closeLb()});
+
+  // "Sending photo…" line above the message box
+  function busy(chat,label,on){
+    var k=chat.id+'|'+label;busyN[k]=(busyN[k]||0)+(on?1:-1);if(busyN[k]<=0)delete busyN[k];paintBusy();
+  }
+  function paintBusy(){
+    var e=$('#upl'),parts=[];
+    Object.keys(busyN).forEach(function(k){var x=k.split('|');if(cur&&x[0]===cur.id)parts.push(x[1])});
+    e.textContent=parts.join(' \u00B7 ');e.classList.toggle('on',parts.length>0);
+  }
+  // upload the file, then add the message; o: {chat, kind, blob, type, ext, body, ms}
+  async function sendFile(o){
+    var chat=o.chat,label='Sending '+MK[o.kind].toLowerCase()+'\u2026',path=chat.id+'/'+me.id+'/'+uid()+'.'+o.ext;
+    busy(chat,label,true);
+    try{
+      var up=await sb.storage.from('chat-media').upload(path,o.blob,{contentType:o.type,upsert:false});
+      if(up.error){var em=String(up.error.message||'')+' '+(up.error.statusCode||'');
+        throw new Error(/size|large|maximum|413/i.test(em)?'That file is too large to send.':/mime|type/i.test(em)?'Talk can\u2019t send that kind of file.':/row-level|policy|403|unauthori/i.test(em)?'You can\u2019t send files in this chat.':'Could not send. Check your connection.')}
+      var row={chat_id:chat.id,body:(o.body||MK[o.kind]).slice(0,1000),kind:o.kind,media_path:path};if(o.ms)row.duration_ms=o.ms;
+      var r=await sb.from('messages').insert(row).select().single();
+      if(r.error){sb.storage.from('chat-media').remove([path]).then(function(){},function(){});throw new Error(r.error.code==='42501'?'You can\u2019t send messages in this chat.':'Could not send. Check your connection.')}
+      if(cur&&cur.id===chat.id)add(r.data);refresh();
+    }finally{busy(chat,label,false)}
+  }
+
+  // ----- photo or video from the + button -----
+  $('#att').onclick=function(){if(cur)$('#attf').click()};
+  $('#attf').onchange=function(){var f=this.files[0];this.value='';if(f&&cur)mediaModal(f,cur)};
+  async function mediaModal(f,chat){
+    var isImg=/^image\//.test(f.type),isVid=/^video\//.test(f.type);
+    if(!isImg&&!isVid){toast('Pick a photo or a video');return}
+    var info=null;
+    if(isVid){try{info=await videoInfo(f)}catch(e){toast(e.message);return}}
+    var m=$('#modal');m.innerHTML='';
+    var c=el('div','card');c.appendChild(el('h2','',isImg?'Send a photo':'Send a video'));
+    c.appendChild(el('p','mute','To '+(chat.kind==='room'?'# ':'')+chat.title));
+    var u=URL.createObjectURL(f),p=isImg?new Image():document.createElement('video');p.className='prev';p.src=u;
+    if(isVid){p.controls=true;p.playsInline=true;p.setAttribute('playsinline','');p.muted=true}
+    c.appendChild(p);
+    if(isVid)c.appendChild(el('p','mute',info.dur>CVMAX+.5?'This video is '+Math.round(info.dur)+' seconds. Only the first '+CVMAX+' seconds will be sent.':'Videos can be up to '+CVMAX+' seconds. Talk makes the file smaller before sending.'));
+    var l=el('label','','Caption (optional)'),cap=el('input');cap.maxLength=200;cap.placeholder='Add a caption';l.appendChild(cap);c.appendChild(l);
+    var go=el('button','btn',isImg?'Send photo':'Send video');c.appendChild(go);
+    var r2=el('div','row2'),x=el('button','ghost','Cancel');r2.appendChild(x);c.appendChild(r2);
+    function done(){URL.revokeObjectURL(u);close()}
+    x.onclick=done;
+    cap.addEventListener('keydown',function(e){if(e.key==='Enter'){e.preventDefault();go.click()}});
+    go.onclick=async function(){
+      var ac=null;
+      // phones only let a page capture a video's sound right after a tap
+      if(isVid){try{var AC=window.AudioContext||window.webkitAudioContext;if(AC){ac=new AC();ac.resume&&ac.resume()}}catch(e){ac=null}}
+      go.disabled=true;x.disabled=true;
+      try{
+        var o={chat:chat,body:cap.value.trim()};
+        if(isImg){go.textContent='Preparing photo\u2026';o.kind='image';o.blob=await shrinkImage(f);o.type='image/jpeg';o.ext='jpg'}
+        else{
+          go.textContent='Preparing video\u2026';o.kind='video';var out;
+          try{out=await shrinkVideo(f,ac,function(q){go.textContent='Preparing video\u2026 '+Math.round(q*100)+'%'},{max:CVMAX,fmax:CFMAX,size:720,vbps:1200000})}
+          catch(e){
+            // this browser couldn't make it smaller: a short, small video can still go as it is
+            if(info&&info.dur>0&&info.dur<=CVMAX+.5&&f.size<=CFMAX)out={blob:f,type:f.type||'video/mp4',ms:Math.round(info.dur*1000)};else throw e;
+          }
+          o.blob=out.blob;o.type=out.type.split(';')[0];o.ext=/webm/.test(o.type)?'webm':/quicktime/.test(o.type)?'mov':'mp4';o.ms=Math.max(1,Math.min(CVMAX*1000,out.ms));
+        }
+        done();
+        await sendFile(o);
+      }catch(e){
+        toast(e.message||'Could not send');
+        if($('#modal').classList.contains('on')){go.disabled=false;x.disabled=false;go.textContent=isImg?'Send photo':'Send video'}
+      }finally{if(ac)try{ac.close()}catch(e){}}
+    };
+    m.appendChild(c);m.classList.add('on');
+  }
+
+  // ----- voice messages: tap the microphone, tap send -----
+  function tog(){$('#form').classList.toggle('typing',!!$('#msg').value.trim())}
+  $('#msg').addEventListener('input',tog);tog();
+  function voiceType(){
+    if(!window.MediaRecorder||!MediaRecorder.isTypeSupported)return '';
+    var t=['audio/mp4;codecs=mp4a.40.2','audio/mp4','audio/webm;codecs=opus','audio/webm','audio/ogg;codecs=opus'];
+    for(var i=0;i<t.length;i++)if(MediaRecorder.isTypeSupported(t[i]))return t[i];return '';
+  }
+  function recUi(on){$('#form').classList.toggle('recording',on);$('#recbar').classList.remove('done');if(!on)$('#rtime').textContent='0:00'}
+  $('#mic').onclick=async function(){
+    if(!cur||vrec)return;
+    if(!navigator.mediaDevices||!navigator.mediaDevices.getUserMedia||!window.MediaRecorder){toast('This browser can\u2019t record voice messages.');return}
+    var chat=cur,stream;
+    try{stream=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true}})}
+    catch(e){toast(e&&(e.name==='NotAllowedError'||e.name==='SecurityError')?'Talk needs your microphone. Allow it in your browser or phone settings.':'Could not use the microphone.');return}
+    if(cur!==chat||vrec){stream.getTracks().forEach(function(t){t.stop()});return}
+    var type=voiceType(),mr;
+    try{mr=type?new MediaRecorder(stream,{mimeType:type,audioBitsPerSecond:32000}):new MediaRecorder(stream)}
+    catch(e){stream.getTracks().forEach(function(t){t.stop()});toast('This browser can\u2019t record voice messages.');return}
+    var r={mr:mr,stream:stream,parts:[],t0:Date.now(),ms:0,chat:chat,send:false,blob:null,timer:0};vrec=r;
+    mr.ondataavailable=function(e){if(e.data&&e.data.size)r.parts.push(e.data)};
+    mr.onstop=function(){
+      clearInterval(r.timer);r.stream.getTracks().forEach(function(t){t.stop()});
+      if(vrec!==r)return;
+      r.blob=new Blob(r.parts,{type:(mr.mimeType||type||'audio/webm').split(';')[0]});
+      if(r.send)voiceSend(r);else{$('#recbar').classList.add('done');$('#rtime').textContent=mmss(r.ms)+' \u00B7 ready to send'}
+    };
+    r.timer=setInterval(function(){
+      if(vrec!==r||r.blob)return;r.ms=Math.min(VOICEMAX*1000,Date.now()-r.t0);$('#rtime').textContent=mmss(r.ms)+' / '+mmss(VOICEMAX*1000);
+      if(r.ms>=VOICEMAX*1000&&mr.state==='recording'){toast('Voice messages can be up to 2 minutes.');mr.stop()}
+    },250);
+    mr.start(1000);recUi(true);
+  };
+  function voiceSend(r){
+    vrec=null;recUi(false);
+    if(r.ms<800){toast('That was too short to send.');return}
+    if(!r.blob||!r.blob.size){toast('Nothing was recorded. Check your microphone.');return}
+    var t=r.blob.type||'audio/webm';
+    sendFile({chat:r.chat,kind:'voice',blob:r.blob,type:t,ext:/mp4|aac|m4a/.test(t)?'m4a':/ogg/.test(t)?'ogg':'webm',ms:Math.max(1,Math.min(VOICEMAX*1000,r.ms))}).catch(function(e){toast(e.message||'Could not send the voice message')});
+  }
+  $('#rsend').onclick=function(){
+    var r=vrec;if(!r)return;
+    if(r.blob){voiceSend(r);return}
+    r.ms=Math.min(VOICEMAX*1000,Date.now()-r.t0);r.send=true;
+    try{r.mr.stop()}catch(e){voiceSend(r)}
+  };
+  function recCancel(){
+    var r=vrec;if(!r)return;vrec=null;clearInterval(r.timer);
+    try{if(r.mr.state!=='inactive')r.mr.stop()}catch(e){}
+    r.stream.getTracks().forEach(function(t){t.stop()});recUi(false);
+  }
+  $('#rdel').onclick=recCancel;
 
   // ----- boot -----
   sb.auth.getSession().then(async function(r){
