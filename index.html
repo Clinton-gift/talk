@@ -81,6 +81,10 @@ header{display:flex;align-items:center;gap:12px;padding:12px 16px;border-bottom:
 form{display:flex;gap:10px;padding:12px 14px calc(12px + env(safe-area-inset-bottom,0px));border-top:1px solid var(--line);background:rgba(8,11,26,.75)}
 form input{flex:1;margin:0;border-radius:99px}
 #send{width:48px;height:48px;border:0;border-radius:50%;cursor:pointer;display:grid;place-items:center;background:linear-gradient(135deg,var(--teal),var(--violet))}
+.av.img{background-size:cover;background-position:center}
+.pf{display:flex;flex-direction:column;align-items:center;gap:10px;margin:8px 0 4px}
+.pf .av{width:96px;height:96px;font-size:36px}
+#meAva{cursor:pointer}
 #modal{position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;padding:20px;background:rgba(4,6,16,.7);backdrop-filter:blur(6px)}
 #modal.on{display:flex}
 #modal h2{font-size:20px;margin-bottom:6px}
@@ -104,7 +108,7 @@ form input{flex:1;margin:0;border-radius:99px}
     <p class="mute">Chat in rooms or privately, live.</p>
     <div class="tabs"><button id="tin" class="on">Log in</button><button id="tup">Create account</button></div>
     <div id="nmw"><label>Your name<input id="nm" maxlength="24" autocomplete="nickname" placeholder="This is the name people see"></label></div>
-    <label>Email<input id="email" type="email" autocomplete="email" placeholder="you@example.com"></label>
+    <label>Email or phone number<input id="email" type="text" inputmode="email" autocomplete="username" placeholder="you@example.com or +237 6XX XXX XXX"></label>
     <label>Password<input id="pw" type="password" autocomplete="current-password" placeholder="At least 6 characters"></label>
     <button class="btn" id="go">Log in</button>
   </div>
@@ -112,7 +116,7 @@ form input{flex:1;margin:0;border-radius:99px}
 
 <div id="app" class="screen">
   <aside id="side">
-    <div class="me"><div class="av" id="meAva">T</div><b id="meName"></b><button class="ghost" id="out">Log out</button></div>
+    <div class="me"><div class="av" id="meAva">T</div><b id="meName"></b><button class="ghost" id="prof">Profile</button><button class="ghost" id="out">Log out</button></div>
     <div class="acts"><button id="aCreate">Create room</button><button id="aJoin">Join room</button><button id="aDm">Private chat</button></div>
     <div id="chats"></div>
   </aside>
@@ -144,9 +148,14 @@ form input{flex:1;margin:0;border-radius:99px}
   // ----- login / sign up -----
   function mode(m){$('#auth').dataset.mode=m;$('#tin').classList.toggle('on',m==='in');$('#tup').classList.toggle('on',m==='up');$('#go').textContent=m==='in'?'Log in':'Create account';$('#pw').autocomplete=m==='in'?'current-password':'new-password'}
   $('#tin').onclick=function(){mode('in')};$('#tup').onclick=function(){mode('up')};
+  var DOM='talk-omega-nine.vercel.app';
+  function digits(v){return v.replace(/[^0-9]/g,'')}
+  function toEmail(v){v=v.trim();return v.indexOf('@')>-1?v.toLowerCase():'p'+digits(v)+'@'+DOM}
   async function authGo(){
-    var up=$('#auth').dataset.mode==='up',email=$('#email').value.trim(),pw=$('#pw').value,name=$('#nm').value.trim(),b=$('#go');
-    if(!email||!pw){toast('Enter your email and password');return}
+    var up=$('#auth').dataset.mode==='up',idv=$('#email').value.trim(),pw=$('#pw').value,name=$('#nm').value.trim(),b=$('#go');
+    if(!idv||!pw){toast('Enter your email or phone number and your password');return}
+    var isPhone=idv.indexOf('@')<0;
+    if(isPhone&&(digits(idv).length<8||digits(idv).length>15)){toast('Enter a valid phone number with country code, e.g. +237 6XX XXX XXX');return}
     b.disabled=true;
     try{
       if(up){
@@ -154,24 +163,28 @@ form input{flex:1;margin:0;border-radius:99px}
         if(pw.length<6){toast('Use a password with at least 6 characters');return}
         var a=await sb.rpc('name_available',{n:name});
         if(a.data===false){toast('That name is already taken');return}
-        var s=await sb.auth.signUp({email:email,password:pw,options:{data:{name:name}}});
+        var meta={name:name};if(isPhone)meta.phone='+'+digits(idv);
+        var s=await sb.auth.signUp({email:toEmail(idv),password:pw,options:{data:meta}});
         if(s.error){toast(s.error.message);return}
-        if(!s.data.session){var l=await sb.auth.signInWithPassword({email:email,password:pw});if(l.error){toast('Account created. Confirm your email, then log in.');return}}
-      }else{
-        var r=await sb.auth.signInWithPassword({email:email,password:pw});
-        if(r.error){toast(r.error.message);return}
+        if(s.data.session)await sb.auth.signOut({scope:'local'});
+        mode('in');$('#nm').value='';
+        toast('Account created. Press Log in to continue.');
+        return;
       }
+      var r=await sb.auth.signInWithPassword({email:toEmail(idv),password:pw});
+      if(r.error){toast(r.error.message==='Invalid login credentials'?'Wrong email, phone number or password':r.error.message);return}
       await start();
     }finally{b.disabled=false}
   }
   $('#go').onclick=authGo;
   ['#nm','#email','#pw'].forEach(function(s){$(s).addEventListener('keydown',function(e){if(e.key==='Enter')authGo()})});
 
+  function paintAva(e,name,url){e.classList.remove('img');e.style.backgroundImage='';e.textContent=name?name[0].toUpperCase():'#';if(url){e.style.backgroundImage='url("'+url+'")';e.classList.add('img');e.textContent=''}}
   async function start(){
     var u=(await sb.auth.getUser()).data.user;if(!u)return;
-    var p=await sb.from('profiles').select('username').eq('id',u.id).maybeSingle();
-    me={id:u.id,name:p.data?p.data.username:(u.email||'me').split('@')[0]};
-    $('#meName').textContent=me.name;$('#meAva').textContent=me.name[0].toUpperCase();
+    var p=await sb.from('profiles').select('username,avatar_url').eq('id',u.id).maybeSingle();
+    me={id:u.id,name:p.data?p.data.username:(u.email||'me').split('@')[0],avatar:p.data?p.data.avatar_url:null};
+    $('#meName').textContent=me.name;paintAva($('#meAva'),me.name,me.avatar);
     $('#auth').classList.remove('on');$('#app').classList.add('on');
     listen();refresh();
   }
@@ -193,7 +206,7 @@ form input{flex:1;margin:0;border-radius:99px}
     if(!chats.length){box.appendChild(el('p','mute','No chats yet. Create a room, join one with its name, or start a private chat.'));return}
     chats.forEach(function(c){
       var b=el('button','item'+(cur&&cur.id===c.id?' on':''));
-      var a=el('span','av',c.kind==='room'?'#':c.title[0].toUpperCase());if(c.kind==='dm')a.style.background=hue(c.title);
+      var a=el('span','av',c.kind==='room'?'#':c.title[0].toUpperCase());if(c.kind==='dm'){a.style.background=hue(c.title);if(c.avatar_url)paintAva(a,c.title,c.avatar_url)}
       var t=el('span','tx');t.appendChild(el('b','',(c.has_password?'\uD83D\uDD12 ':'')+c.title));t.appendChild(el('small','',c.last_body||'No messages yet'));
       var r=el('span','rt',fmt(c.last_at));if(unread[c.id])r.appendChild(el('i','ud'));
       b.appendChild(a);b.appendChild(t);b.appendChild(r);b.onclick=function(){openChat(c)};box.appendChild(b);
@@ -216,7 +229,7 @@ form input{flex:1;margin:0;border-radius:99px}
     cur=c;delete unread[c.id];seen={};lastU='';lastT=0;
     $('#msgs').innerHTML='';$('#none').style.display='none';$('#cb').classList.add('on');document.body.classList.add('co');
     $('#cTitle').textContent=(c.kind==='room'?'# ':'')+c.title;
-    var a=$('#cAva');a.textContent=c.kind==='room'?'#':c.title[0].toUpperCase();a.style.background=c.kind==='dm'?hue(c.title):'';
+    var a=$('#cAva');a.textContent=c.kind==='room'?'#':c.title[0].toUpperCase();a.style.background=c.kind==='dm'?hue(c.title):'';paintAva(a,c.kind==='room'?'#':c.title,c.kind==='dm'?c.avatar_url:null);
     $('#online').textContent=c.kind==='dm'?'Private chat':(c.has_password?'Password room':'Open room');
     if(pres)sb.removeChannel(pres);
     pres=sb.channel('pres:'+c.id,{config:{presence:{key:me.id}}})
@@ -293,6 +306,35 @@ form input{flex:1;margin:0;border-radius:99px}
       'Start chat',async function(v){var id=await rpc('start_dm',{target_name:v.n,secret:v.c});goTo(id)},
       {l:'Set my code',fn:setCode});
   };
+
+  function squash(file){return new Promise(function(res,rej){var img=new Image(),u=URL.createObjectURL(file);img.onload=function(){var z=256,c=document.createElement('canvas');c.width=c.height=z;var m=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,z,z);URL.revokeObjectURL(u);c.toBlob(function(b){b?res(b):rej(new Error('Could not read that image'))},'image/jpeg',.85)};img.onerror=function(){rej(new Error('That file is not a valid image'))};img.src=u})}
+  async function profileModal(){
+    var d=await rpc('my_profile'),p=(d&&d[0])||{},blob=null;
+    var m=$('#modal');m.innerHTML='';
+    var c=el('div','card');c.appendChild(el('h2','','My profile'));c.appendChild(el('p','mute','Your name is '+me.name+'. Add a photo and a phone number.'));
+    var box=el('div','pf'),av=el('div','av');paintAva(av,me.name,p.avatar_url||null);box.appendChild(av);
+    var f=el('input');f.type='file';f.accept='image/*';f.style.display='none';
+    var pick=el('button','ghost','Change photo');pick.onclick=function(){f.click()};
+    f.onchange=async function(){if(!f.files[0])return;try{blob=await squash(f.files[0]);paintAva(av,me.name,URL.createObjectURL(blob))}catch(e){toast(e.message)}};
+    box.appendChild(pick);box.appendChild(f);c.appendChild(box);
+    var l=el('label','','Phone number'),ph=el('input');ph.type='tel';ph.placeholder='+237 6XX XXX XXX';ph.maxLength=20;ph.value=p.phone||'';l.appendChild(ph);c.appendChild(l);
+    var go=el('button','btn','Save profile');c.appendChild(go);
+    var r2=el('div','row2'),x=el('button','ghost','Cancel');x.onclick=close;r2.appendChild(x);c.appendChild(r2);
+    go.onclick=async function(){
+      go.disabled=true;
+      try{
+        var raw=ph.value.trim(),dg=digits(raw),phone=null;
+        if(raw){if(dg.length<8||dg.length>15)throw new Error('Enter a valid phone number with country code');phone='+'+dg}
+        var upd={phone:phone};
+        if(blob){var path=me.id+'/'+Date.now()+'.jpg',up=await sb.storage.from('avatars').upload(path,blob,{contentType:'image/jpeg'});if(up.error)throw up.error;upd.avatar_url=sb.storage.from('avatars').getPublicUrl(path).data.publicUrl}
+        var r=await sb.from('profiles').update(upd).eq('id',me.id);if(r.error)throw r.error;
+        if(upd.avatar_url){me.avatar=upd.avatar_url;paintAva($('#meAva'),me.name,me.avatar)}
+        toast('Profile saved');close();
+      }catch(e){toast(e.message||'Could not save');go.disabled=false}
+    };
+    m.appendChild(c);m.classList.add('on');
+  }
+  $('#prof').onclick=profileModal;$('#meAva').onclick=profileModal;
 
   // ----- boot -----
   sb.auth.getSession().then(function(r){if(r.data.session)start()});
