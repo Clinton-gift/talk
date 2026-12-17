@@ -5,6 +5,14 @@
 <title>Talk | Chat in real time</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <meta name="description" content="Talk: create an account, join password rooms and chat privately in real time.">
+<link rel="manifest" href="/manifest.webmanifest">
+<link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
+<link rel="icon" type="image/png" href="/icons/icon-192.png">
+<meta name="theme-color" content="#080b1a">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Talk">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Unbounded:wght@600;700&family=Manrope:wght@400;500;700&display=swap" rel="stylesheet">
@@ -108,6 +116,13 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
 .bl{display:flex;align-items:center;gap:10px;padding:8px 0;border-top:1px solid var(--line)}
 .bl b{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #pf-bl h3{font-size:14px;margin:18px 0 6px}
+#nbar{display:none;margin:0 14px 8px;padding:10px 12px;border:1px solid var(--line);border-radius:16px;background:rgba(46,230,197,.08);font-size:13px;color:var(--dim)}
+#nbar.on{display:flex;align-items:center;gap:8px}
+#nbar span{flex:1}
+#nbar .ghost{padding:7px 11px;font-size:13px;flex:none}
+#nbar .x{border:0;padding:4px 6px}
+#pf-nt h3{font-size:14px;margin:18px 0 6px}
+#pf-nt p{margin:0 0 8px}
 #toast{position:fixed;left:50%;bottom:90px;transform:translateX(-50%) translateY(20px);max-width:90vw;text-align:center;background:#2a1530;border:1px solid var(--coral);padding:10px 18px;border-radius:18px;opacity:0;transition:.3s;z-index:50;pointer-events:none}
 #toast.on{opacity:1;transform:translateX(-50%)}
 @media (max-width:760px){#app.on{grid-template-columns:1fr}#pane{display:none}body.co #side{display:none}body.co #pane{display:flex}.back{display:grid}}
@@ -136,6 +151,7 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
   <aside id="side">
     <div class="me"><div class="av" id="meAva">T</div><b id="meName"></b><button class="ghost" id="prof">Profile</button><button class="ghost" id="out">Log out</button></div>
     <div class="acts"><button id="aCreate">Create room</button><button id="aJoin">Join room</button><button id="aDm">Private chat</button></div>
+    <div id="nbar" role="status"></div>
     <div id="chats"></div>
   </aside>
   <section id="pane">
@@ -212,8 +228,10 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
     $('#auth').classList.remove('on');$('#app').classList.add('on');
     await loadBlocks();
     listen();refresh();
+    pushSync();
   }
   function reset(msg){
+    pushOff(false);$('#nbar').classList.remove('on');
     if(inbox){sb.removeChannel(inbox);inbox=null}if(pres){sb.removeChannel(pres);pres=null}
     me=null;cur=null;chats=[];unread={};blocked={};document.body.classList.remove('co');
     $('#cb').classList.remove('on');$('#none').style.display='';$('#pw').value='';$('#msgs').innerHTML='';$('#chats').innerHTML='';
@@ -223,6 +241,7 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
   // scope 'local' = this device only, 'global' = every device
   async function logout(scope,msg){
     bye=true;
+    await Promise.race([pushOff(true),new Promise(function(r){setTimeout(r,2500)})]);
     try{var r=await sb.auth.signOut({scope:scope});if(r.error)throw r.error}
     catch(e){bye=false;throw new Error(scope==='global'?'Could not log out everywhere. Check your connection.':'Could not log out. Check your connection.')}
     bye=false;reset(msg);
@@ -239,6 +258,7 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
   // ----- chat list -----
   async function refresh(){
     var r=await sb.rpc('my_chats');if(r.error)return;chats=r.data||[];draw();
+    if(wantChat){var w=chats.filter(function(x){return x.id===wantChat})[0];wantChat=null;if(w)openChat(w)}
   }
   function draw(){
     var box=$('#chats');box.innerHTML='';
@@ -362,7 +382,7 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
     var l=el('label','','Phone number'),ph=el('input');ph.type='tel';ph.placeholder='+237 6XX XXX XXX';ph.maxLength=20;ph.value=p.phone||'';l.appendChild(ph);c.appendChild(l);
     var go=el('button','btn','Save profile');c.appendChild(go);
     var r2=el('div','row2'),x=el('button','ghost','Cancel');x.onclick=close;r2.appendChild(x);c.appendChild(r2);
-    var all=el('button','ghost','Log out of all devices');all.style.cssText='width:100%;margin-top:16px';all.onclick=allOut;c.appendChild(all);blockedList(c);
+    var all=el('button','ghost','Log out of all devices');all.style.cssText='width:100%;margin-top:16px';all.onclick=allOut;notifySection(c);c.appendChild(all);blockedList(c);
     go.onclick=async function(){
       go.disabled=true;
       try{
@@ -464,6 +484,83 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
         row.appendChild(u);list.appendChild(row);
       });empty();
     },function(){list.appendChild(el('p','mute','Could not load the list. Check your connection.'))});
+  }
+
+  // ----- notifications (Web Push) -----
+  var VAPID='BG-a97Ce-zwddRZB3gwmGFkje68sa4LKAUXfXoOYbD_PBG2c39wtmWbiHF7VnMnwqWNzmOG9qAZk8IpEeP0IJU8';
+  var IOS=/iP(hone|ad|od)/.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  var HOME=(window.matchMedia&&matchMedia('(display-mode: standalone)').matches)||navigator.standalone===true;
+  var CAN='serviceWorker' in navigator&&'PushManager' in window&&'Notification' in window;
+  var OFF='talk_push_off',BARX='talk_nbar_x',swReg=null,wantChat=null;
+  function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
+  try{wantChat=new URLSearchParams(location.search).get('chat');if(wantChat)history.replaceState(null,'',location.pathname)}catch(e){}
+  if('serviceWorker' in navigator){
+    navigator.serviceWorker.register('/sw.js').then(function(r){swReg=r}).catch(function(){});
+    navigator.serviceWorker.addEventListener('message',function(e){
+      var d=e.data||{};
+      if(d.type==='open-chat'&&d.chat){if(me)goTo(d.chat);else wantChat=d.chat}
+      if(d.type==='push-renew'&&me)pushSync();
+    });
+  }
+  function keyBytes(k){k=k.replace(/-/g,'+').replace(/_/g,'/');var b=atob(k+'==='.slice((k.length+3)%4)),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
+  function swr(){return swReg?Promise.resolve(swReg):navigator.serviceWorker.ready}
+  // 'home' = iPhone, open in Safari, needs Add to Home Screen; 'old' = iOS too old; 'no' = browser can't; 'denied'; 'on'; 'off'
+  async function pushState(){
+    if(!CAN)return IOS?(HOME?'old':'home'):'no';
+    if(Notification.permission==='denied')return 'denied';
+    if(Notification.permission!=='granted')return 'off';
+    try{var r=await swr(),s=await r.pushManager.getSubscription();return s?'on':'off'}catch(e){return 'off'}
+  }
+  async function saveSub(s){var j=s.toJSON();await rpc('save_push',{endpoint:j.endpoint,p256dh:j.keys.p256dh,auth:j.keys.auth})}
+  async function pushOn(){
+    if(!CAN)throw new Error(IOS&&!HOME?'Add Talk to your Home Screen first, then open it from there.':'This browser can\u2019t show Talk notifications.');
+    var p=await Notification.requestPermission();
+    if(p!=='granted')throw new Error(p==='denied'?'Notifications are blocked for Talk. You can allow them in your phone\u2019s Settings.':'Notifications weren\u2019t turned on.');
+    var r=await swr(),s=await r.pushManager.getSubscription();
+    if(!s)s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes(VAPID)});
+    await saveSub(s);ls(OFF,null);paintBar();
+  }
+  // forget=true also removes this device from the account (needs to be logged in)
+  async function pushOff(forget){
+    if(!CAN)return;
+    try{var r=await swr(),s=await r.pushManager.getSubscription();if(!s)return;
+      if(forget){try{await rpc('forget_push',{endpoint:s.endpoint})}catch(e){}}
+      await s.unsubscribe()}catch(e){}
+  }
+  // after log in: if this device already allowed alerts, make sure they reach this account
+  async function pushSync(){
+    try{
+      if(CAN&&Notification.permission==='granted'&&ls(OFF)!=='1'){
+        var r=await swr(),s=await r.pushManager.getSubscription();
+        if(!s)s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes(VAPID)});
+        await saveSub(s);
+      }
+    }catch(e){}
+    paintBar();
+  }
+  async function paintBar(){
+    var b=$('#nbar'),st=await pushState();b.innerHTML='';b.classList.remove('on');
+    if(!me||ls(BARX)==='1'||(st!=='off'&&st!=='home'))return;
+    if(st==='off'&&ls(OFF)==='1')return;
+    b.appendChild(el('span','',st==='home'?'For message alerts on iPhone, add Talk to your Home Screen: tap Share, then Add to Home Screen.':'Get an alert on this device when a message arrives.'));
+    if(st==='off'){var on=el('button','ghost','Turn on');on.onclick=function(){on.disabled=true;pushOn().then(function(){toast('Notifications are on for this device')},function(e){on.disabled=false;toast(e.message)})};b.appendChild(on)}
+    var x=el('button','ghost x','\u2715');x.setAttribute('aria-label','Hide');x.onclick=function(){ls(BARX,'1');b.classList.remove('on')};b.appendChild(x);
+    b.classList.add('on');
+  }
+  function notifySection(c){
+    var w=el('div');w.id='pf-nt';w.appendChild(el('h3','','Notifications'));
+    var p=el('p','mute','Checking\u2026'),btn=el('button','ghost');btn.style.width='100%';btn.style.display='none';
+    w.appendChild(p);w.appendChild(btn);c.appendChild(w);
+    function show(){pushState().then(function(st){
+      btn.style.display='none';btn.disabled=false;
+      if(st==='home')p.textContent='On iPhone, alerts work once Talk is on your Home Screen. In Safari, tap Share, then Add to Home Screen. Open Talk from the new icon, log in, and turn alerts on here.';
+      else if(st==='old')p.textContent='Alerts need iOS 16.4 or later. Update your iPhone in Settings > General > Software Update.';
+      else if(st==='no')p.textContent='This browser can\u2019t show Talk notifications.';
+      else if(st==='denied')p.textContent='Notifications are blocked for Talk on this device. Turn them on in your phone\u2019s Settings > Notifications > Talk.';
+      else if(st==='on'){p.textContent='On. This device gets an alert when a new message arrives.';btn.textContent='Turn off on this device';btn.style.display='';btn.onclick=function(){btn.disabled=true;ls(OFF,'1');pushOff(true).then(function(){toast('Notifications are off for this device');show();paintBar()})}}
+      else{p.textContent='Off. Turn on to get an alert on this device when a new message arrives.';btn.textContent='Turn on notifications';btn.style.display='';btn.onclick=function(){btn.disabled=true;pushOn().then(function(){toast('Notifications are on for this device');show()},function(e){toast(e.message);show()})}}
+    })}
+    show();
   }
 
   // ----- boot -----
