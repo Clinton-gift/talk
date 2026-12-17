@@ -1,5 +1,6 @@
-// send-push: called by the database after each new message. Sends a Web Push alert
-// to every other member of the chat, except people who blocked the sender.
+// send-push: called by the database after each new message, and when a call starts ringing
+// or is missed. Sends a Web Push alert to the other people in the chat, never to someone
+// who blocked the sender or caller.
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import webpush from 'npm:web-push@3.6.7'
 
@@ -50,16 +51,71 @@ function alertText(kind: string | null | undefined, body: string): string {
   return l[0] + ' ' + l[1] + (cap && cap !== l[1] ? ': ' + cap : '')
 }
 
+type Sub = { endpoint: string; p256dh: string; auth: string }
+async function sendAll(subs: Sub[], payload: string, opts: { TTL: number; urgency: 'high' | 'normal'; topic: string }) {
+  let sent = 0, removed = 0, failed = 0
+  await Promise.all(subs.map(async (s) => {
+    if (!PUSH_HOST.test(s.endpoint)) return
+    try {
+      await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, opts)
+      sent++
+    } catch (e) {
+      const code = (e as { statusCode?: number }).statusCode
+      if (code === 404 || code === 410) {
+        // device turned alerts off, or the subscription is no longer valid
+        await db.from('push_subscriptions').delete().eq('endpoint', s.endpoint)
+        removed++
+      } else {
+        failed++
+        console.error('push failed', code ?? '', String((e as { body?: string }).body ?? e).slice(0, 200))
+      }
+    }
+  }))
+  return { sent, removed, failed }
+}
+
+const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i
+
+// "Incoming voice call" while it rings; "Missed voice call" (same tag, so it replaces the ring alert)
+async function callAlert(callId: string, event: string) {
+  if (!UUID.test(callId) || (event !== 'ring' && event !== 'missed')) return json({ error: 'bad call' }, 400)
+  const { data: c } = await db.from('calls').select('id, chat_id, caller_id, callee_id, kind, status, created_at, ended_at').eq('id', callId).maybeSingle()
+  if (!c) return json({ error: 'no call' }, 404)
+  const now = Date.now()
+  if (event === 'ring' && (c.status !== 'ringing' || now - new Date(c.created_at).getTime() > 60_000)) return json({ skipped: 'not ringing' })
+  if (event === 'missed' && (!['missed', 'cancelled'].includes(c.status) || !c.ended_at || now - new Date(c.ended_at).getTime() > 120_000)) return json({ skipped: 'old' })
+  const { data: blocks } = await db.from('blocks').select('blocker_id')
+    .or(`and(blocker_id.eq.${c.caller_id},blocked_id.eq.${c.callee_id}),and(blocker_id.eq.${c.callee_id},blocked_id.eq.${c.caller_id})`)
+  if (blocks?.length) return json({ sent: 0, blocked: 1 })
+  const [{ data: who }, { data: subs }] = await Promise.all([
+    db.from('profiles').select('username').eq('id', c.caller_id).maybeSingle(),
+    db.from('push_subscriptions').select('endpoint, p256dh, auth').eq('user_id', c.callee_id),
+  ])
+  const what = c.kind === 'video' ? 'video call' : 'voice call'
+  const ring = event === 'ring'
+  const payload = JSON.stringify({
+    title: who?.username ?? 'Talk',
+    body: '\u{1F4DE} ' + (ring ? 'Incoming ' + what : 'Missed ' + what),
+    chat: c.chat_id,
+    call: ring ? c.id : null,
+    tag: 'call-' + c.id,
+    ring,
+  })
+  const r = await sendAll(subs ?? [], payload, { TTL: ring ? 45 : 86400, urgency: 'high', topic: ('k' + c.id.replace(/-/g, '')).slice(0, 32) })
+  return json({ ...r, recipients: 1 })
+}
+
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'method' }, 405)
   let c: Cfg
   try { c = await config() } catch (_) { return json({ error: 'not configured' }, 500) }
   if (!same(req.headers.get('x-push-secret') ?? '', c.hook_secret)) return json({ error: 'forbidden' }, 403)
 
-  let id: number
-  try { id = Number((await req.json()).message_id) } catch (_) { return json({ error: 'bad body' }, 400) }
+  let body: { message_id?: unknown; call_id?: unknown; event?: unknown }
+  try { body = await req.json() } catch (_) { return json({ error: 'bad body' }, 400) }
+  if (body && typeof body.call_id === 'string') return callAlert(body.call_id, String(body.event ?? ''))
+  const id = Number(body?.message_id)
   if (!Number.isSafeInteger(id) || id <= 0) return json({ error: 'bad id' }, 400)
-
   const { data: m } = await db.from('messages').select('id, chat_id, user_id, username, body, kind, created_at').eq('id', id).maybeSingle()
   if (!m) return json({ error: 'no message' }, 404)
   // only fresh messages, so an old message can't be pushed again later
@@ -87,23 +143,6 @@ Deno.serve(async (req) => {
     tag: 'chat-' + m.chat_id,
   })
 
-  let sent = 0, removed = 0, failed = 0
-  await Promise.all((subs ?? []).map(async (s: { endpoint: string; p256dh: string; auth: string }) => {
-    if (!PUSH_HOST.test(s.endpoint)) return
-    try {
-      await webpush.sendNotification({ endpoint: s.endpoint, keys: { p256dh: s.p256dh, auth: s.auth } }, payload, { TTL: 86400, urgency: 'high', topic: ('c' + m.chat_id.replace(/-/g, '')).slice(0, 32) })
-      sent++
-    } catch (e) {
-      const code = (e as { statusCode?: number }).statusCode
-      if (code === 404 || code === 410) {
-        // device turned alerts off, or the subscription is no longer valid
-        await db.from('push_subscriptions').delete().eq('endpoint', s.endpoint)
-        removed++
-      } else {
-        failed++
-        console.error('push failed', code ?? '', String((e as { body?: string }).body ?? e).slice(0, 200))
-      }
-    }
-  }))
+  const { sent, removed, failed } = await sendAll(subs ?? [], payload, { TTL: 86400, urgency: 'high', topic: ('c' + m.chat_id.replace(/-/g, '')).slice(0, 32) })
   return json({ sent, removed, failed, recipients: ids.length, blocked: skip.size })
 })
