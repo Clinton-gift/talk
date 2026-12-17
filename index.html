@@ -68,6 +68,19 @@ input::placeholder{color:#6d77a8}
 .tx small{color:var(--dim)}
 .rt{font-size:11px;color:var(--dim);display:flex;flex-direction:column;align-items:flex-end;gap:6px}
 .ud{width:10px;height:10px;border-radius:50%;background:var(--teal);box-shadow:0 0 8px var(--teal)}
+.un{min-width:20px;height:20px;padding:0 6px;border-radius:10px;background:#25d366;color:#05220f;font-size:11px;font-weight:700;line-height:20px;text-align:center;box-shadow:0 0 8px rgba(37,211,102,.55)}
+.item.new small{color:var(--mist)}
+.pv{margin-top:16px}.pv h3{margin:0 0 6px;font-size:15px}.pvb{width:100%;display:flex;justify-content:space-between;align-items:center;gap:8px;margin-top:6px;text-align:left}.pvb small{white-space:nowrap}.pvo{display:grid;gap:6px;margin:8px 0}.pvr,.pvp{display:flex;align-items:center;gap:10px;font-weight:500;cursor:pointer}.pvr input,.pvp input{width:auto;margin:0}.pvl{max-height:240px;overflow:auto;display:grid;gap:8px;margin-bottom:10px}
+.tk{display:inline-flex;vertical-align:-2px;margin-left:4px;color:rgba(5,8,26,.55)}
+.tk.seen{color:#0a4bd6}
+.b.del>span:first-child{font-style:italic;opacity:.75}
+.mine .b.del{background:rgba(46,230,197,.18);color:var(--mist)}
+.mine .b.del .tm{color:var(--dim)}
+.tk svg{display:block}
+#boot{align-items:center;justify-content:center;flex-direction:column;gap:14px}
+#boot .bl{width:64px;height:64px;border-radius:18px;background:url(/icons/icon-192.png) center/cover;box-shadow:0 8px 30px rgba(124,92,255,.45);animation:pulse 1.4s ease-in-out infinite}
+#boot p{margin:0;color:var(--dim);font-size:13px}
+@keyframes pulse{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(.92);opacity:.75}}
 #pane{display:flex;flex-direction:column;min-height:0;min-width:0}
 #none{margin:auto;text-align:center;color:var(--dim);padding:20px}
 #cb{display:none;flex-direction:column;flex:1;min-height:0;padding-top:env(safe-area-inset-top,0px)}
@@ -238,7 +251,8 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
 <body>
 <div class="bg" aria-hidden="true"><i></i><i></i><i></i></div>
 
-<main id="auth" class="screen on" data-mode="in">
+<div id="boot" class="screen on" role="status" aria-live="polite"><div class="bl" aria-hidden="true"></div><p>Opening Talk…</p></div>
+<main id="auth" class="screen" data-mode="in">
   <div class="card">
     <div class="logo">
       <svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2ee6c5"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><path d="M6 10a6 6 0 0 1 6-6h24a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6H22l-10 9v-9a6 6 0 0 1-6-6z" fill="url(#g)"/><circle cx="16" cy="19" r="2.6" fill="#05081a"/><circle cx="24" cy="19" r="2.6" fill="#05081a"/><circle cx="32" cy="19" r="2.6" fill="#05081a"/></svg>
@@ -264,7 +278,7 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
   <section id="pane">
     <div id="none"><h2>Pick a chat</h2><p>Choose a conversation on the left, or create a room, join one or start a private chat.</p></div>
     <div id="cb">
-      <header><button class="back" id="back" aria-label="Back to chats">&larr;</button><div class="av" id="cAva">#</div><div class="hd"><b id="cTitle"></b><span id="online"></span></div><button class="ghost" id="callBtn" aria-label="Voice call" title="Voice call" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button><button class="ghost" id="vidBtn" aria-label="Video call" title="Video call" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></button><button class="ghost" id="more" aria-label="Block or report">&#8943;</button></header>
+      <header><button class="back" id="back" aria-label="Back to chats">&larr;</button><div class="av" id="cAva">#</div><div class="hd"><b id="cTitle"></b><span id="online"></span></div><button class="ghost" id="callBtn" aria-label="Voice call" title="Voice call" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button><button class="ghost" id="vidBtn" aria-label="Video call" title="Video call" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></button><button class="ghost" id="more" aria-label="Chat options">&#8943;</button></header>
       <div id="msgs" aria-live="polite"></div>
       <div id="blk"></div>
       <div id="upl" role="status"></div>
@@ -325,37 +339,57 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
   $('#go').onclick=authGo;
   ['#nm','#email','#pw'].forEach(function(s){$(s).addEventListener('keydown',function(e){if(e.key==='Enter')authGo()})});
 
-  function paintAva(e,name,url){e.classList.remove('img');e.style.backgroundImage='';e.textContent=name?name[0].toUpperCase():'#';if(url){e.style.backgroundImage='url("'+url+'")';e.classList.add('img');e.textContent=''}}
+  // profile photos are private files: get a short-lived link for each one we may see
+  var avaC={};
+  function avaSrc(url){
+    var m=/\/object\/(?:public|sign|authenticated)\/avatars\/([^?#]+)/.exec(url||'');if(!m)return Promise.resolve(url);
+    var path=decodeURIComponent(m[1]),c=avaC[path];if(c&&c.t>Date.now())return c.p;
+    var pr=sb.storage.from('avatars').createSignedUrl(path,3600).then(function(r){if(r.error||!r.data)throw r.error;return r.data.signedUrl}).catch(function(){delete avaC[path];return null});
+    avaC[path]={p:pr,t:Date.now()+3e6};return pr;
+  }
+  function paintAva(e,name,url){
+    e.classList.remove('img');e.style.backgroundImage='';e.textContent=name?name[0].toUpperCase():'#';e._ava=url||'';
+    if(!url)return;
+    avaSrc(url).then(function(u){if(!u||e._ava!==url)return;e.style.backgroundImage='url("'+u+'")';e.classList.add('img');e.textContent=''});
+  }
   // ----- sessions: log out after 14 days away -----
   var IDLE=14*864e5,SEEN='talk_seen',bye=false;
   function stamp(){try{localStorage.setItem(SEEN,String(Date.now()))}catch(e){}}
   function idle(){try{var t=+localStorage.getItem(SEEN);return t>0&&Date.now()-t>IDLE}catch(e){return false}}
-  async function start(){
-    var u=(await sb.auth.getUser()).data.user;if(!u)return;
+  async function start(su){
+    var u=null;try{u=(await sb.auth.getUser()).data.user}catch(e){}
+    if(!u&&su){var gs=await sb.auth.getSession();if(gs.data.session)u=gs.data.session.user}
+    if(!u){showAuth();return}
     stamp();
-    var p=await sb.from('profiles').select('username,avatar_url').eq('id',u.id).maybeSingle();
-    me={id:u.id,name:p.data?p.data.username:(u.email||'me').split('@')[0],avatar:p.data?p.data.avatar_url:null};
+    var p=await sb.rpc('my_profile'),pd=p.data&&p.data[0];
+    me={id:u.id,name:pd&&pd.username?pd.username:(u.email||'me').split('@')[0],avatar:pd?pd.avatar_url:null};
     $('#meName').textContent=me.name;paintAva($('#meAva'),me.name,me.avatar);
-    $('#auth').classList.remove('on');$('#app').classList.add('on');
+    $('#boot').classList.remove('on');$('#auth').classList.remove('on');$('#app').classList.add('on');
+    swMe(me.id);
     await loadBlocks();
     listen();refresh();loadStatus();
     pushSync();
+    rpc('mark_all_delivered').catch(noop);
   }
+  function showAuth(){$('#boot').classList.remove('on');$('#app').classList.remove('on');$('#auth').classList.add('on')}
+  // tell the alert handler who is logged in here, so a logged-out phone never shows message text
+  function swMe(id){try{if(window.caches)caches.open('talk-state').then(function(c){return c.put('/__talk_me',new Response(id||''))}).catch(noop)}catch(e){}}
   function reset(msg){
     if(call){var kk=call;over(kk,'');call=null;paintCall()}
-    pushOff(false);$('#nbar').classList.remove('on');
+    swMe('');$('#nbar').classList.remove('on');rcpt={d:0,r:0};mine=[];setBadge(0);
     if(sv){svStop();sv.box.classList.remove('on');sv.box.innerHTML='';sv=null}feed=[];sgroups=[];smine=null;urls={};$('#st').innerHTML='';
     recCancel();stopAudio();murl={};closeLb();
     if(inbox){sb.removeChannel(inbox);inbox=null}if(pres){sb.removeChannel(pres);pres=null}
     me=null;cur=null;chats=[];unread={};blocked={};document.body.classList.remove('co');
     $('#cb').classList.remove('on');$('#none').style.display='';$('#pw').value='';$('#msgs').innerHTML='';$('#chats').innerHTML='';
-    $('#modal').classList.remove('on');$('#app').classList.remove('on');$('#auth').classList.add('on');
+    $('#modal').classList.remove('on');showAuth();
     if(msg)toast(msg);
   }
   // scope 'local' = this device only, 'global' = every device
   async function logout(scope,msg){
     bye=true;
     if(call)hangup(call,null,'');
+    if(scope==='global'&&me){try{await Promise.race([sb.from('push_subscriptions').delete().eq('user_id',me.id),new Promise(function(r){setTimeout(r,2500)})])}catch(e){}}
     await Promise.race([pushOff(true),new Promise(function(r){setTimeout(r,2500)})]);
     try{var r=await sb.auth.signOut({scope:scope});if(r.error)throw r.error}
     catch(e){bye=false;throw new Error(scope==='global'?'Could not log out everywhere. Check your connection.':'Could not log out. Check your connection.')}
@@ -366,43 +400,85 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
   sb.auth.onAuthStateChange(function(ev){if(ev==='SIGNED_OUT'&&me&&!bye)setTimeout(function(){if(me)reset('You were logged out. Log in again.')},0)});
   document.addEventListener('visibilitychange',function(){
     if(document.visibilityState!=='visible'||!me)return;
-    if(idle())logout('local','You were logged out because Talk wasn\u2019t opened for two weeks.').catch(function(){});else stamp();
+    if(idle()){logout('local','You were logged out because Talk wasn\u2019t opened for two weeks.').catch(function(){});return}
+    stamp();
+    if(Date.now()-lastSync>6e4){lastSync=Date.now();pushSync()}
+    if(cur)seenUpTo(cur.id,topId);
+    refresh();
   });
   setInterval(function(){if(me&&document.visibilityState==='visible')stamp()},36e5);
 
   // ----- chat list -----
   async function refresh(){
-    var r=await sb.rpc('my_chats');if(r.error)return;chats=r.data||[];draw();
+    var both=await Promise.all([sb.rpc('my_chats'),sb.rpc('chat_unread')]),r=both[0],u=both[1];if(r.error)return;chats=r.data||[];
+    if(!u.error){unread={};(u.data||[]).forEach(function(x){if(x.n>0)unread[x.chat_id]=x.n})}
+    draw();
     if(wantChat){var w=chats.filter(function(x){return x.id===wantChat})[0];wantChat=null;if(w)openChat(w)}
   }
   function draw(){
     var box=$('#chats');box.innerHTML='';
     if(!chats.length){box.appendChild(el('p','mute','No chats yet. Create a room, join one with its name, or start a private chat.'));return}
     chats.forEach(function(c){
-      var b=el('button','item'+(cur&&cur.id===c.id?' on':''));
+      var n=newIn(c.id),b=el('button','item'+(cur&&cur.id===c.id?' on':'')+(n?' new':''));
       var a=el('span','av',c.kind==='room'?'#':c.title[0].toUpperCase());if(c.kind==='dm'){a.style.background=hue(c.title);if(c.avatar_url)paintAva(a,c.title,c.avatar_url)}
       var t=el('span','tx');t.appendChild(el('b','',(c.has_password?'\uD83D\uDD12 ':'')+c.title));t.appendChild(el('small','',c.i_blocked?'Blocked':(c.last_body||'No messages yet')));
-      var r=el('span','rt',fmt(c.last_at));if(unread[c.id])r.appendChild(el('i','ud'));
+      var r=el('span','rt',fmt(c.last_at));if(n){var bd=el('i','un',n>99?'99+':String(n));bd.setAttribute('aria-label',n+(n===1?' new message':' new messages'));r.appendChild(bd)}
       b.appendChild(a);b.appendChild(t);b.appendChild(r);b.onclick=function(){openChat(c)};box.appendChild(b);
     });
+    var tot=0;chats.forEach(function(c){tot+=newIn(c.id)});setBadge(tot);
   }
+  // new messages in a chat, not counting the one open on screen
+  function newIn(id){return cur&&cur.id===id&&document.visibilityState==='visible'?0:(unread[id]||0)}
+  function setBadge(n){try{if(navigator.setAppBadge){if(n>0)navigator.setAppBadge(n).catch(noop);else navigator.clearAppBadge().catch(noop)}}catch(e){}}
+
+  // ----- delivered / seen marks -----
+  // what I tell the server: a message reached this device (delivered), or I had its chat open (seen)
+  var markQ={},markT=null,rcpt={d:0,r:0},mine=[],topId=0,rcT=null,lastSync=Date.now();
+  function markChat(cid,id,read){
+    if(!cid||!id)return;var q=markQ[cid]||(markQ[cid]={id:0,read:false});
+    if(id>q.id)q.id=id;if(read)q.read=true;
+    clearTimeout(markT);markT=setTimeout(flushMarks,400);
+  }
+  function flushMarks(){var q=markQ;markQ={};Object.keys(q).forEach(function(cid){rpc('mark_chat',{cid:cid,upto:q[cid].id,as_read:q[cid].read}).catch(noop)})}
+  function seenUpTo(cid,id){if(!id||document.visibilityState!=='visible')return;markChat(cid,id,true);if(unread[cid]){delete unread[cid];draw()}}
+  // what the others in the open chat have received and seen, for the ticks on my messages
+  async function loadReceipts(){
+    if(!cur)return;var id=cur.id,r=await sb.rpc('chat_receipts',{cid:id});
+    if(r.error||!cur||cur.id!==id)return;var x=(r.data||[])[0];
+    rcpt={d:x&&x.delivered_id?+x.delivered_id:0,r:x&&x.read_id?+x.read_id:0};paintTicks();
+  }
+  var TK1='<svg width="14" height="11" viewBox="0 0 14 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 6l3 3 6-7.5"/></svg>';
+  var TK2='<svg width="18" height="11" viewBox="0 0 18 11" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M1.5 6l3 3 6-7.5"/><path d="M8 8.5l.5.5 6-7.5"/></svg>';
+  function tickFor(id){return id<=rcpt.r?'seen':id<=rcpt.d?'delivered':'sent'}
+  function paintTick(t,id){
+    var st=tickFor(id);if(t.dataset.st===st)return;t.dataset.st=st;
+    t.className='tk'+(st==='seen'?' seen':'');t.innerHTML=st==='sent'?TK1:TK2;
+    t.setAttribute('aria-label',st==='seen'?'Seen':st==='delivered'?'Delivered':'Sent');t.title=t.getAttribute('aria-label');
+  }
+  function paintTicks(){mine.forEach(function(x){paintTick(x.t,x.id)})}
   function listen(){
     if(inbox)sb.removeChannel(inbox);
     inbox=sb.channel('inbox')
       .on('postgres_changes',{event:'INSERT',schema:'public',table:'messages'},function(p){
         var m=p.new;if(blocked[m.user_id])return;
-        if(cur&&m.chat_id===cur.id)add(m);else if(m.user_id!==me.id)unread[m.chat_id]=1;
+        if(cur&&m.chat_id===cur.id){add(m);if(m.user_id!==me.id){if(document.visibilityState==='visible')seenUpTo(m.chat_id,m.id);else markChat(m.chat_id,m.id,false)}}
+        else if(m.user_id!==me.id){unread[m.chat_id]=(unread[m.chat_id]||0)+1;markChat(m.chat_id,m.id,false)}
         clearTimeout(timer);timer=setTimeout(refresh,300);
       })
+      .on('postgres_changes',{event:'UPDATE',schema:'public',table:'messages'},function(p){var m=p.new||{};if(m.deleted_at){changed(m);clearTimeout(timer);timer=setTimeout(refresh,300)}})
       .on('postgres_changes',{event:'INSERT',schema:'public',table:'chat_members',filter:'user_id=eq.'+me.id},function(){refresh()})
       .on('postgres_changes',{event:'INSERT',schema:'public',table:'calls',filter:'callee_id=eq.'+me.id},function(){checkIncoming()})
       .on('postgres_changes',{event:'UPDATE',schema:'public',table:'calls'},function(p){callChanged(p.new)})
+      .on('postgres_changes',{event:'*',schema:'public',table:'chat_reads'},function(p){
+        var x=p.new||{};if(!cur||x.chat_id!==cur.id||x.user_id===me.id)return;
+        clearTimeout(rcT);rcT=setTimeout(loadReceipts,250);
+      })
       .subscribe(function(st){if(st!=='SUBSCRIBED')return;if(cur)load();if(call)callSync().catch(noop);else checkIncoming()});
   }
 
   // ----- open chat + messages -----
   function openChat(c){
-    recCancel();stopAudio();cur=c;delete unread[c.id];seen={};lastU='';lastT=0;
+    recCancel();stopAudio();cur=c;seen={};lastU='';lastT=0;mine=[];topId=0;rcpt={d:0,r:0};
     $('#msgs').innerHTML='';$('#none').style.display='none';$('#cb').classList.add('on');document.body.classList.add('co');
     $('#cTitle').textContent=(c.kind==='room'?'# ':'')+c.title;
     var a=$('#cAva');a.textContent=c.kind==='room'?'#':c.title[0].toUpperCase();a.style.background=c.kind==='dm'?hue(c.title):'';paintAva(a,c.kind==='room'?'#':c.title,c.kind==='dm'?c.avatar_url:null);
@@ -422,18 +498,75 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
     if(r.error){toast('Could not load messages');return}
     if(!cur||cur.id!==id)return;
     r.data.reverse().forEach(add);
+    if(topId)seenUpTo(id,topId);else if(unread[id]){delete unread[id];draw()}
+    loadReceipts();
   }
   function add(m){
     if(seen[m.id]||blocked[m.user_id])return;seen[m.id]=1;
-    var list=$('#msgs'),near=list.scrollHeight-list.scrollTop-list.clientHeight<140,mine=m.user_id===me.id;
+    var list=$('#msgs'),near=list.scrollHeight-list.scrollTop-list.clientHeight<140,isMe=m.user_id===me.id;if(!isMe&&+m.id>topId)topId=+m.id;
     var t=new Date(m.created_at),grp=m.user_id===lastU&&t-lastT<120000;lastU=m.user_id;lastT=+t;
-    var row=el('div','row'+(mine?' mine':'')+(grp?' grp':''));
+    var row=el('div','row'+(isMe?' mine':'')+(grp?' grp':''));row.dataset.id=m.id;
     var who={id:m.user_id,name:m.username,msg:m.id,body:m.body};
-    if(!mine&&!grp&&cur.kind==='room'){var n=el('button','nm',m.username);n.type='button';n.style.color=hue(m.username);n.title='Block or report '+m.username;n.onclick=function(){personMenu(who)};row.appendChild(n)}
-    var b=el('div','b'+(mine?'':' tap'));if(!mine){b.title='Tap to block or report';b.onclick=function(e){if(e.target.closest('img,video,audio,button,.vp'))return;if(!getSelection().toString())personMenu(who)}}
-    if(MK[m.kind]&&m.media_path){b.classList.add('mb');b.appendChild(mediaEl(m));var cp=captionOf(m);if(cp)b.appendChild(el('span','cap',cp))}else b.appendChild(el('span','',m.body));
-    b.appendChild(el('span','tm',t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'})));
-    row.appendChild(b);list.appendChild(row);if(near||mine)list.scrollTop=list.scrollHeight;
+    if(!isMe&&!grp&&cur.kind==='room'){var n=el('button','nm',m.username);n.type='button';n.style.color=hue(m.username);n.title='Block or report '+m.username;n.onclick=function(){personMenu(who)};row.appendChild(n)}
+    var b=el('div','b tap');b.title='Tap for options';
+    function opts(e){if(e.target.closest('img,video,audio,button,.vp'))return;if(getSelection().toString())return;if(e.type==='contextmenu')e.preventDefault();msgMenu(row._m||m)}
+    b.onclick=opts;b.addEventListener('contextmenu',opts);
+    row.appendChild(b);fillMsg(row,m);list.appendChild(row);if(near||isMe)list.scrollTop=list.scrollHeight;
+  }
+  // the inside of a bubble: text or media, time, and ticks on my own (not on a deleted one)
+  function fillMsg(row,m){
+    var b=row.querySelector('.b'),isMe=m.user_id===me.id,t=new Date(m.created_at);row._m=m;
+    b.innerHTML='';b.classList.remove('mb','del');
+    if(m.deleted_at){b.classList.add('del');b.appendChild(el('span','','\uD83D\uDEAB '+(isMe?'You deleted this message':'This message was deleted')))}
+    else if(MK[m.kind]&&m.media_path){b.classList.add('mb');b.appendChild(mediaEl(m));var cp=captionOf(m);if(cp)b.appendChild(el('span','cap',cp))}else b.appendChild(el('span','',m.body));
+    var tm=el('span','tm',t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));
+    mine=mine.filter(function(x){return x.id!==+m.id});
+    if(isMe&&!m.deleted_at){var tk=el('span','tk');tm.appendChild(tk);mine.push({id:+m.id,t:tk});paintTick(tk,+m.id)}
+    b.appendChild(tm);
+  }
+  function rowOf(id){return $('#msgs').querySelector('.row[data-id="'+id+'"]')}
+  // a message changed (deleted for everyone): redraw its bubble
+  function changed(m){if(!cur||m.chat_id!==cur.id)return;var r=rowOf(m.id);if(r)fillMsg(r,m)}
+  function dropRow(id){var r=rowOf(id);if(r)r.remove();mine=mine.filter(function(x){return x.id!==+id})}
+
+  // ----- deleting messages -----
+  function msgMenu(m){
+    if(!me||!cur)return;var isMe=m.user_id===me.id;
+    var md=$('#modal');md.innerHTML='';
+    var c=el('div','card');c.appendChild(el('h2','',isMe?'Your message':m.username||'Message'));
+    if(!m.deleted_at)c.appendChild(el('p','quote',MK[m.kind]&&m.media_path?(captionOf(m)||MK[m.kind]):m.body));
+    var box=el('div','menu');
+    if(isMe&&!m.deleted_at){var all=el('button','ghost warn','Delete for everyone');all.onclick=function(){askDel(m,true)};box.appendChild(all)}
+    var mineOnly=el('button','ghost warn','Delete for me');mineOnly.onclick=function(){askDel(m,false)};box.appendChild(mineOnly);
+    if(!isMe&&!m.deleted_at){var rb=el('button','ghost','Block or report '+(m.username||'this person'));rb.onclick=function(){personMenu({id:m.user_id,name:m.username,msg:m.id,body:m.body})};box.appendChild(rb)}
+    var x=el('button','ghost','Cancel');x.onclick=close;box.appendChild(x);c.appendChild(box);
+    md.appendChild(c);md.classList.add('on');
+  }
+  function askDel(m,everyone){
+    modal(everyone?'Delete for everyone?':'Delete for you?',
+      everyone?'Everyone in this chat will see \u201cThis message was deleted\u201d instead. Photos, voice messages and videos are removed too. This can\u2019t be undone. People who already got an alert may have seen it.'
+              :'This message disappears for you only. Others in the chat still see it. This can\u2019t be undone.',
+      [],'Delete',async function(){
+        if(everyone){
+          var r=await sb.rpc('delete_message',{mid:m.id});
+          if(r.error)throw new Error(r.error.code==='42501'?'You can only delete your own messages for everyone.':'Could not delete. Check your connection.');
+          if(r.data)sb.storage.from('chat-media').remove([r.data]).then(noop,noop);
+          var d={};for(var k in m)d[k]=m[k];d.deleted_at=new Date().toISOString();d.kind='text';d.media_path=null;d.body='This message was deleted';changed(d);
+        }else{
+          var h=await sb.rpc('hide_messages',{ids:[m.id]});
+          if(h.error)throw new Error('Could not delete. Check your connection.');
+          dropRow(m.id);
+        }
+        refresh();toast('Message deleted');
+      });
+  }
+  function askClear(){
+    var c=cur;if(!c)return;
+    modal('Clear this chat?','All messages in this chat disappear for you. Others still see them. This can\u2019t be undone.',[],'Clear chat',async function(){
+      var r=await sb.rpc('clear_chat',{cid:c.id});if(r.error)throw new Error('Could not clear the chat. Check your connection.');
+      if(cur&&cur.id===c.id){$('#msgs').innerHTML='';mine=[];seen={};lastU='';lastT=0}
+      delete unread[c.id];refresh();toast('Chat cleared');
+    });
   }
   $('#form').onsubmit=async function(e){
     e.preventDefault();var i=$('#msg'),body=i.value.trim();if(!body||!cur)return;
@@ -501,7 +634,7 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
     var l=el('label','','Phone number'),ph=el('input');ph.type='tel';ph.placeholder='+237 6XX XXX XXX';ph.maxLength=20;ph.value=p.phone||'';l.appendChild(ph);c.appendChild(l);
     var go=el('button','btn','Save profile');c.appendChild(go);
     var r2=el('div','row2'),x=el('button','ghost','Cancel');x.onclick=close;r2.appendChild(x);c.appendChild(r2);
-    var all=el('button','ghost','Log out of all devices');all.style.cssText='width:100%;margin-top:16px';all.onclick=allOut;notifySection(c);c.appendChild(all);blockedList(c);
+    var all=el('button','ghost','Log out of all devices');all.style.cssText='width:100%;margin-top:16px';all.onclick=allOut;notifySection(c);privacySection(c);c.appendChild(all);blockedList(c);
     go.onclick=async function(){
       go.disabled=true;
       try{
@@ -513,6 +646,58 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
         if(upd.avatar_url){me.avatar=upd.avatar_url;paintAva($('#meAva'),me.name,me.avatar)}
         toast('Profile saved');close();
       }catch(e){toast(e.message||'Could not save');go.disabled=false}
+    };
+    m.appendChild(c);m.classList.add('on');
+  }
+  // ----- privacy: who sees my status and my profile photo -----
+  var PV={contacts:'My contacts',except:'My contacts except\u2026',only:'Only share with\u2026',nobody:'Nobody'};
+  function privacySection(c){
+    var box=el('div','pv');box.appendChild(el('h3','','Privacy'));c.appendChild(box);
+    var rows={};
+    [['status','Who can see my status'],['photo','Who can see my profile photo']].forEach(function(x){
+      var b=el('button','ghost pvb');b.dataset.what=x[0];b.appendChild(el('span','',x[1]));var v=el('small','mute','\u2026');b.appendChild(v);rows[x[0]]=v;
+      b.onclick=function(){privacyPick(x[0],x[1])};box.appendChild(b);
+    });
+    loadPrivacy().then(function(pv){for(var k in rows)rows[k].textContent=pvLabel(pv[k])},function(){for(var k in rows)rows[k].textContent=''});
+  }
+  function pvLabel(x){var n=x.mode==='except'||x.mode==='only'?x[x.mode].length:0;return x.mode==='except'?'My contacts except '+n:x.mode==='only'?'Only '+n+(n===1?' person':' people'):PV[x.mode]}
+  async function loadPrivacy(){
+    var r=await sb.rpc('my_privacy');if(r.error)throw r.error;
+    var pv={status:{mode:'contacts',except:[],only:[]},photo:{mode:'contacts',except:[],only:[]}};
+    (r.data||[]).forEach(function(x){var o=pv[x.what];if(!o)return;if(x.mode)o.mode=x.mode;else if(x.list&&o[x.list])o[x.list].push(x.person_id)});
+    return pv;
+  }
+  async function privacyPick(what,title){
+    var pv,people;
+    try{pv=(await loadPrivacy())[what];var r=await sb.rpc('my_contacts');if(r.error)throw r.error;people=r.data||[]}catch(e){toast('Could not load your privacy settings. Check your connection.');return}
+    var m=$('#modal');m.innerHTML='';
+    var c=el('div','card');c.appendChild(el('h2','',title));
+    c.appendChild(el('p','mute',what==='status'?'Your contacts are people you share a chat with. Blocked people never see your status.':'Your contacts are people you share a chat with. People who can\u2019t see it see your first letter instead. Blocked people never see it.'));
+    var mode=pv.mode,picked={except:{},only:{}};pv.except.forEach(function(i){picked.except[i]=1});pv.only.forEach(function(i){picked.only[i]=1});
+    var opts=el('div','pvo'),list=el('div','pvl');c.appendChild(opts);c.appendChild(list);
+    var modes=['contacts','except','only'];if(what==='photo')modes.push('nobody');
+    function draw(){
+      opts.innerHTML='';modes.forEach(function(k){
+        var l=el('label','pvr'),i=el('input');i.type='radio';i.name='pvm';i.value=k;i.checked=k===mode;i.onchange=function(){mode=k;draw()};l.appendChild(i);l.appendChild(el('span','',PV[k]));opts.appendChild(l);
+      });
+      list.innerHTML='';
+      if(mode!=='except'&&mode!=='only')return;
+      list.appendChild(el('p','mute',mode==='except'?'Tick the people who should not see it.':'Tick the only people who can see it.'));
+      if(!people.length){list.appendChild(el('p','mute','You don\u2019t share a chat with anyone yet.'));return}
+      people.forEach(function(p){
+        var l=el('label','pvp'),i=el('input');i.type='checkbox';i.checked=!!picked[mode][p.id];i.onchange=function(){if(i.checked)picked[mode][p.id]=1;else delete picked[mode][p.id]};
+        l.appendChild(i);l.appendChild(el('span','',p.username||'Someone'));list.appendChild(l);
+      });
+    }
+    draw();
+    var go=el('button','btn','Save');c.appendChild(go);
+    var r2=el('div','row2'),x=el('button','ghost','Cancel');x.onclick=profileModal;r2.appendChild(x);c.appendChild(r2);
+    go.onclick=async function(){
+      go.disabled=true;
+      var ids=mode==='except'||mode==='only'?Object.keys(picked[mode]):[];
+      var r=await sb.rpc('set_privacy',{what:what,mode:mode,people:ids});
+      if(r.error){toast('Could not save. Check your connection.');go.disabled=false;return}
+      toast('Saved');profileModal();
     };
     m.appendChild(c);m.classList.add('on');
   }
@@ -590,9 +775,14 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
     m.appendChild(c);m.classList.add('on');setTimeout(function(){ta.focus()},50);
   }
   $('#more').onclick=function(){
-    if(!cur)return;
-    if(cur.kind==='dm'){if(cur.other_id)personMenu({id:cur.other_id,name:cur.title});return}
-    modal('Block or report someone','In a room, tap a person\u2019s name or one of their messages to block or report them.',[],'Got it',async function(){});
+    if(!cur)return;var c=cur,md=$('#modal');md.innerHTML='';
+    var card=el('div','card');card.appendChild(el('h2','',(c.kind==='room'?'# ':'')+c.title));
+    var box=el('div','menu');
+    var cl=el('button','ghost warn','Clear chat');cl.onclick=askClear;box.appendChild(cl);
+    if(c.kind==='dm'&&c.other_id){var br=el('button','ghost','Block or report '+c.title);br.onclick=function(){personMenu({id:c.other_id,name:c.title})};box.appendChild(br)}
+    else if(c.kind==='room')card.appendChild(el('p','mute','To block or report someone, tap their name or one of their messages.'));
+    var x=el('button','ghost','Cancel');x.onclick=close;box.appendChild(x);card.appendChild(box);
+    md.appendChild(card);md.classList.add('on');
   };
   function blockedList(c){
     var w=el('div');w.id='pf-bl';w.appendChild(el('h3','','Blocked people'));
@@ -626,6 +816,7 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
   }
   function keyBytes(k){k=k.replace(/-/g,'+').replace(/_/g,'/');var b=atob(k+'==='.slice((k.length+3)%4)),a=new Uint8Array(b.length);for(var i=0;i<b.length;i++)a[i]=b.charCodeAt(i);return a}
   function swr(){return swReg?Promise.resolve(swReg):navigator.serviceWorker.ready}
+  function sameKey(s){try{var k=s.options&&s.options.applicationServerKey;if(!k)return true;var a=new Uint8Array(k),b=keyBytes(VAPID);if(a.length!==b.length)return false;for(var i=0;i<a.length;i++)if(a[i]!==b[i])return false;return true}catch(e){return true}}
   // 'home' = iPhone, open in Safari, needs Add to Home Screen; 'old' = iOS too old; 'no' = browser can't; 'denied'; 'on'; 'off'
   async function pushState(){
     if(!CAN)return IOS?(HOME?'old':'home'):'no';
@@ -654,6 +845,7 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
     try{
       if(CAN&&Notification.permission==='granted'&&ls(OFF)!=='1'){
         var r=await swr(),s=await r.pushManager.getSubscription();
+        if(s&&!sameKey(s)){try{await s.unsubscribe()}catch(e){}s=null}
         if(!s)s=await r.pushManager.subscribe({userVisibleOnly:true,applicationServerKey:keyBytes(VAPID)});
         await saveSub(s);
       }
@@ -1586,10 +1778,10 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
 
   // ----- boot -----
   sb.auth.getSession().then(async function(r){
-    if(!r.data.session)return;
-    if(idle()){try{await logout('local','You were logged out because Talk wasn\u2019t opened for two weeks.')}catch(e){}return}
-    start();
-  });
+    if(!r.data.session){swMe('');showAuth();return}
+    if(idle()){try{await logout('local','You were logged out because Talk wasn\u2019t opened for two weeks.')}catch(e){}showAuth();return}
+    try{await start(true)}catch(e){if(!me)showAuth()}
+  },function(){showAuth()});
 })();
 </script>
 </body>

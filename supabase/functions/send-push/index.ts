@@ -1,6 +1,9 @@
 // send-push: called by the database after each new message, and when a call starts ringing
 // or is missed. Sends a Web Push alert to the other people in the chat, never to someone
-// who blocked the sender or caller.
+// who blocked the sender or caller. A ringing call is sent again every few seconds until it is
+// answered, declined or cancelled. A phone that got a message alert reports back (signed), which
+// marks the message as delivered for the sender's ticks.
+declare const EdgeRuntime: { waitUntil(p: Promise<unknown>): void } | undefined
 import { createClient } from 'npm:@supabase/supabase-js@2'
 import webpush from 'npm:web-push@3.6.7'
 
@@ -37,6 +40,16 @@ function same(a: string, b: string): boolean {
 const json = (o: unknown, status = 200) =>
   new Response(JSON.stringify(o), { status, headers: { 'Content-Type': 'application/json' } })
 const cut = (s: string, n: number) => (s.length > n ? s.slice(0, n - 1) + '\u2026' : s)
+const later = (p: Promise<unknown>) => { if (typeof EdgeRuntime !== 'undefined' && EdgeRuntime?.waitUntil) EdgeRuntime.waitUntil(p); else p.catch(() => {}) }
+const sleep = (ms: number) => new Promise((r) => setTimeout(r, ms))
+
+// a short signature, so only the phone the alert went to can report it as delivered
+let hkey: CryptoKey | null = null
+async function sign(text: string): Promise<string> {
+  if (!hkey) hkey = await crypto.subtle.importKey('raw', new TextEncoder().encode((await config()).hook_secret), { name: 'HMAC', hash: 'SHA-256' }, false, ['sign'])
+  const b = new Uint8Array(await crypto.subtle.sign('HMAC', hkey, new TextEncoder().encode('ack:' + text)))
+  return btoa(String.fromCharCode(...b.slice(0, 24))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '')
+}
 
 // what the alert says: the text itself, or the kind of file with its caption, like "📷 Photo: at the beach"
 const LABELS: Record<string, [string, string]> = {
@@ -99,20 +112,50 @@ async function callAlert(callId: string, event: string) {
     chat: c.chat_id,
     call: ring ? c.id : null,
     tag: 'call-' + c.id,
+    to: c.callee_id,
     ring,
   })
-  const r = await sendAll(subs ?? [], payload, { TTL: ring ? 45 : 86400, urgency: 'high', topic: ('k' + c.id.replace(/-/g, '')).slice(0, 32) })
+  const topic = ('k' + c.id.replace(/-/g, '')).slice(0, 32)
+  const r = await sendAll(subs ?? [], payload, { TTL: ring ? 45 : 86400, urgency: 'high', topic })
+  // keep ringing: send the alert again every few seconds while the call still rings (about 45 seconds at most)
+  if (ring && subs?.length) later(ringAgain(c.id, c.callee_id, payload, topic, new Date(c.created_at).getTime()))
   return json({ ...r, recipients: 1 })
+}
+
+const RING_EVERY = 5_000, RING_FOR = 45_000
+async function ringAgain(callId: string, callee: string, payload: string, topic: string, started: number) {
+  for (let n = 1; ; n++) {
+    await sleep(RING_EVERY)
+    if (Date.now() - started > RING_FOR) return
+    const { data: c } = await db.from('calls').select('status').eq('id', callId).maybeSingle()
+    if (!c || c.status !== 'ringing') return
+    const { data: subs } = await db.from('push_subscriptions').select('endpoint, p256dh, auth').eq('user_id', callee)
+    if (!subs?.length) return
+    await sendAll(subs, payload.replace(/}$/, ',"n":' + n + '}'), { TTL: 10, urgency: 'high', topic })
+  }
+}
+
+// a phone says a message alert arrived: mark it delivered (only with a valid signature, only fresh messages)
+async function ack(a: { m?: unknown; u?: unknown; c?: unknown; t?: unknown }) {
+  const m = Number(a?.m), u = String(a?.u ?? ''), c = String(a?.c ?? ''), t = String(a?.t ?? '')
+  if (!Number.isSafeInteger(m) || m <= 0 || !UUID.test(u) || !UUID.test(c) || !t) return json({ error: 'bad ack' }, 400)
+  if (!same(t, await sign(m + '.' + u + '.' + c))) return json({ error: 'forbidden' }, 403)
+  const { data: row } = await db.from('messages').select('created_at').eq('id', m).eq('chat_id', c).maybeSingle()
+  if (!row || Date.now() - new Date(row.created_at).getTime() > 7 * 864e5) return json({ skipped: 'old' })
+  const { error } = await db.rpc('mark_delivered_for', { uid: u, cid: c, upto: m })
+  if (error) return json({ error: 'failed' }, 500)
+  return json({ ok: true })
 }
 
 Deno.serve(async (req) => {
   if (req.method !== 'POST') return json({ error: 'method' }, 405)
   let c: Cfg
   try { c = await config() } catch (_) { return json({ error: 'not configured' }, 500) }
+  let body: { message_id?: unknown; call_id?: unknown; event?: unknown; ack?: { m?: unknown; u?: unknown; c?: unknown; t?: unknown } }
+  try { body = JSON.parse(await req.text()) } catch (_) { return json({ error: 'bad body' }, 400) }
+  // sent by a phone's alert handler; checked by its signature instead of the database secret
+  if (body && body.ack && typeof body.ack === 'object') return ack(body.ack)
   if (!same(req.headers.get('x-push-secret') ?? '', c.hook_secret)) return json({ error: 'forbidden' }, 403)
-
-  let body: { message_id?: unknown; call_id?: unknown; event?: unknown }
-  try { body = await req.json() } catch (_) { return json({ error: 'bad body' }, 400) }
   if (body && typeof body.call_id === 'string') return callAlert(body.call_id, String(body.event ?? ''))
   const id = Number(body?.message_id)
   if (!Number.isSafeInteger(id) || id <= 0) return json({ error: 'bad id' }, 400)
@@ -136,13 +179,21 @@ Deno.serve(async (req) => {
 
   const { data: subs } = await db.from('push_subscriptions').select('endpoint, user_id, p256dh, auth').in('user_id', ids)
   const isRoom = chat.kind === 'room'
-  const payload = JSON.stringify({
+  const base = {
     title: isRoom ? '# ' + (chat.name ?? 'Room') : (m.username ?? 'Talk'),
     body: cut((isRoom ? (m.username ?? 'Someone') + ': ' : '') + alertText(m.kind, m.body), 180),
     chat: m.chat_id,
     tag: 'chat-' + m.chat_id,
-  })
-
-  const { sent, removed, failed } = await sendAll(subs ?? [], payload, { TTL: 86400, urgency: 'high', topic: ('c' + m.chat_id.replace(/-/g, '')).slice(0, 32) })
+  }
+  // one alert per person, each carrying that person's id and a signed "it arrived" receipt
+  const byUser = new Map<string, Sub[]>()
+  for (const s of (subs ?? []) as (Sub & { user_id: string })[]) byUser.set(s.user_id, [...(byUser.get(s.user_id) ?? []), s])
+  const opts = { TTL: 86400, urgency: 'high' as const, topic: ('c' + m.chat_id.replace(/-/g, '')).slice(0, 32) }
+  let sent = 0, removed = 0, failed = 0
+  await Promise.all([...byUser.entries()].map(async ([uid, list]) => {
+    const payload = JSON.stringify({ ...base, to: uid, ack: { m: m.id, u: uid, c: m.chat_id, t: await sign(m.id + '.' + uid + '.' + m.chat_id) } })
+    const r = await sendAll(list, payload, opts)
+    sent += r.sent; removed += r.removed; failed += r.failed
+  }))
   return json({ sent, removed, failed, recipients: ids.length, blocked: skip.size })
 })
