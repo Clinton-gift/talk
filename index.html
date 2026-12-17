@@ -429,7 +429,19 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
   }
   // new messages in a chat, not counting the one open on screen
   function newIn(id){return cur&&cur.id===id&&document.visibilityState==='visible'?0:(unread[id]||0)}
-  function setBadge(n){try{if(navigator.setAppBadge){if(n>0)navigator.setAppBadge(n).catch(noop);else navigator.clearAppBadge().catch(noop)}}catch(e){}}
+  function setBadge(n){
+    try{if(navigator.setAppBadge){if(n>0)navigator.setAppBadge(n).catch(noop);else navigator.clearAppBadge().catch(noop)}}catch(e){}
+    if(document.visibilityState!=='visible')return;
+    // take down alerts for chats that have nothing unread any more, so the phone's icon count goes too
+    var open=cur&&document.visibilityState==='visible'?cur.id:null;
+    clearNotes(function(c){return c===open||!(unread[c]>0)});
+  }
+  function clearNotes(drop){
+    if(!('serviceWorker' in navigator)||!navigator.serviceWorker.controller)return;
+    swr().then(function(r){return r.getNotifications()}).then(function(l){
+      l.forEach(function(n){var t=n.tag||'';if(t.indexOf('chat-')===0&&drop(t.slice(5)))n.close()});
+    }).catch(noop);
+  }
 
   // ----- delivered / seen marks -----
   // what I tell the server: a message reached this device (delivered), or I had its chat open (seen)
@@ -499,6 +511,7 @@ textarea{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1
     if(!cur||cur.id!==id)return;
     r.data.reverse().forEach(add);
     if(topId)seenUpTo(id,topId);else if(unread[id]){delete unread[id];draw()}
+    clearNotes(function(c){return c===id});
     loadReceipts();
   }
   function add(m){
