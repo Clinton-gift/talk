@@ -122,6 +122,9 @@ form input{flex:1;margin:0;border-radius:99px}
 #modal.on{display:flex}
 #modal .card{max-height:calc(100dvh - 40px);overflow-y:auto}
 #modal h2{font-size:20px;margin-bottom:6px}
+#modal .mtop{position:sticky;top:-30px;z-index:3;display:flex;align-items:center;gap:12px;margin:-30px -26px 12px;padding:16px 18px;background:var(--solid);border-bottom:1px solid var(--line);border-radius:26px 26px 0 0}
+#modal .mtop h2{margin:0}
+#modal .mtop .back{display:grid;flex:none}
 .row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
 .row2 .btn{margin:0}
 #more{width:38px;height:38px;padding:0;font-size:20px;line-height:1;flex:none}
@@ -442,6 +445,15 @@ html[data-theme=light] .c4 i{background:#eef1ff}
 .lud svg{width:100%;height:100%;display:block}
 .lud .tk{cursor:default}
 .lud .tk.mv{cursor:pointer}
+.lud{position:relative}
+.ldice{position:absolute;width:8.667%;height:8.667%;perspective:360px;pointer-events:none;z-index:2}
+.ldice[hidden]{display:none}
+.lshd{position:absolute;inset:10%;border-radius:24%;background:rgba(0,0,0,.6);filter:blur(3px)}
+.lcube{position:absolute;inset:0;transform-style:preserve-3d}
+.lcore{position:absolute;inset:4%;background:#e3ded2;border-radius:12%;transform:translateZ(0)}
+.lf{position:absolute;inset:0;border-radius:14%;background:radial-gradient(circle at 30% 25%,#ffffff 0,#f6f2ea 45%,#d9d3c5 100%);box-shadow:inset 0 0 0 1px rgba(0,0,0,.14),inset -2px -3px 5px rgba(0,0,0,.16),inset 2px 2px 3px rgba(255,255,255,.95);backface-visibility:hidden;-webkit-backface-visibility:hidden}
+.lf i{position:absolute;width:19%;height:19%;border-radius:50%;transform:translate(-50%,-50%);background:radial-gradient(circle at 40% 35%,#46507e,#0d1230 70%);box-shadow:0 1px 0 rgba(255,255,255,.8)}
+.lf.one i{width:27%;height:27%;background:radial-gradient(circle at 40% 35%,#ff7b83,#b3121e 70%)}
 .die{display:flex;align-items:center;gap:12px;min-height:56px}
 .die svg{width:60px;height:60px;filter:drop-shadow(0 5px 6px rgba(0,0,0,.35))}
 .die svg.roll{animation:droll .18s linear infinite}
@@ -1250,7 +1262,10 @@ html[data-theme=light] .c4 i{background:#eef1ff}
   };
 
   // ----- modals -----
-  function close(){$('#modal').classList.remove('on')}
+  // Profile opens as a screen of its own: the back arrow, or the phone's back gesture, closes it
+  var mHist=false;
+  function close(){if(mHist){mHist=false;try{history.back()}catch(e){}}$('#modal').classList.remove('on')}
+  window.addEventListener('popstate',function(){if(mHist){mHist=false;$('#modal').classList.remove('on')}});
   function modal(title,note,fields,btn,fn,alt){
     var m=$('#modal');m.innerHTML='';
     var c=el('div','card');c.appendChild(el('h2','',title));if(note)c.appendChild(el('p','mute',note));
@@ -1341,7 +1356,7 @@ html[data-theme=light] .c4 i{background:#eef1ff}
   async function profileModal(){
     var d=await rpc('my_profile'),p=(d&&d[0])||{},blob=null;
     var m=$('#modal');m.innerHTML='';
-    var c=el('div','card');c.appendChild(el('h2','','My profile'));c.appendChild(el('p','mute','Your name is '+me.name+'. Add a photo and a phone number.'));
+    var c=el('div','card'),top=el('div','mtop'),bk=el('button','back','\u2190');bk.type='button';bk.setAttribute('aria-label','Back');bk.onclick=close;top.appendChild(bk);top.appendChild(el('h2','','My profile'));c.appendChild(top);c.appendChild(el('p','mute','Your name is '+me.name+'. Add a photo and a phone number.'));
     var box=el('div','pf'),av=el('div','av');paintAva(av,me.name,p.avatar_url||null);box.appendChild(av);
     var f=el('input');f.type='file';f.accept='image/*';f.style.display='none';
     var pick=el('button','ghost','Change photo');pick.onclick=function(){f.click()};
@@ -1364,6 +1379,7 @@ html[data-theme=light] .c4 i{background:#eef1ff}
       }catch(e){toast(e.message||'Could not save');go.disabled=false}
     };
     m.appendChild(c);m.classList.add('on');
+    if(!mHist){try{history.pushState({talkModal:1},'');mHist=true}catch(e){}}
   }
   // ----- privacy: who sees my status and my profile photo -----
   var PV={contacts:'My contacts',except:'My contacts except\u2026',only:'Only share with\u2026',nobody:'Nobody'};
@@ -2428,6 +2444,7 @@ html[data-theme=light] .c4 i{background:#eef1ff}
     var ac=gAudio();if(!ac)return;var t=ac.currentTime+0.01,i;
     try{
     if(k==='dice'){for(i=0;i<8;i++)gNoise(ac,t+i*0.065+Math.random()*0.025,0.045,0.55,1600+Math.random()*2200);gNoise(ac,t+0.58,0.07,0.7,1100)}
+    else if(k==='bump'){gNoise(ac,t,0.05,0.75,700+Math.random()*500);gTone(ac,150,t,0.07,'sine',0.2,80)}
     else if(k==='step'){gTone(ac,560,t,0.08,'triangle',0.2,400);gNoise(ac,t,0.025,0.3,3200)}
     else if(k==='out'){gTone(ac,330,t,0.16,'triangle',0.22,700);gNoise(ac,t,0.04,0.3,2400)}
     else if(k==='cap'){gTone(ac,760,t,0.32,'sawtooth',0.09,120);gNoise(ac,t,0.18,0.45,800);gTone(ac,196,t+0.18,0.3,'square',0.06)}
@@ -2466,7 +2483,7 @@ html[data-theme=light] .c4 i{background:#eef1ff}
   // a piece walks one square at a time: a 3 is three hops
   function lAnim(g,os){
     var lm=g.state.lm,path=[],p;if(+lm.f<0)path=[-1,0];else for(p=+lm.f;p<=+lm.to;p++)path.push(p);
-    if(gAn)clearInterval(gAn.timer);gRoll=null;
+    if(gAn)clearInterval(gAn.timer);if(gRoll)lRollStop(gRoll);
     var a=gAn={gid:g.id,s:+lm.s,t:+lm.t,c:+(g.state.c||[])[lm.s],prevT:JSON.parse(JSON.stringify(os.t)),path:path,i:0,base:0,lm:lm,end:null};
     a.timer=setInterval(function(){
       if(gAn!==a){clearInterval(a.timer);return}
@@ -2485,17 +2502,78 @@ html[data-theme=light] .c4 i{background:#eef1ff}
     e.style.transform='translate('+(p1[0]-p0[0]).toFixed(3)+'px,'+(p1[1]-p0[1]).toFixed(3)+'px)';
     var pawn=e.querySelector('.pawn');if(pawn){pawn.classList.remove('hop');try{e.getBoundingClientRect()}catch(x){}pawn.classList.add('hop')}
   }
-  // the dice tumble for a moment before showing the number; my own roll starts tumbling as soon as I tap
-  function lRoll(gid,local){
-    if(gRoll&&gRoll.gid===gid&&gRoll.local&&!local){gRoll.local=false;var r0=gRoll;clearTimeout(r0.end);r0.end=setTimeout(function(){lRollEnd(r0)},Math.max(250,650-(Date.now()-r0.at)));return}
-    if(gRoll){clearInterval(gRoll.spin);clearTimeout(gRoll.end)}
-    gPlay('dice');
-    var r=gRoll={gid:gid,local:!!local,at:Date.now(),face:1+Math.floor(Math.random()*6)};
-    r.spin=setInterval(function(){if(gRoll!==r){clearInterval(r.spin);return}r.face=1+(r.face+Math.floor(Math.random()*4))%6;var d=document.querySelector('#gFt .die svg');if(d&&d.parentNode)d.parentNode.replaceChild(gDie(r.face,true),d)},90);
-    if(!local)r.end=setTimeout(function(){lRollEnd(r)},650);
+  // the dice is thrown onto the board: it flies in from the roller's corner, tumbles, bounces and lands showing the number.
+  // My own throw starts as soon as I tap; it only settles once the number has come back
+  var LDA=640,LDB=520,lRest={},lDieE=null,LFR={1:[0,0],6:[0,180],3:[0,-90],4:[0,90],2:[-90,0],5:[90,0]};
+  function lNow(){return window.performance&&performance.now?performance.now():Date.now()}
+  var lRaf=window.requestAnimationFrame?function(f){return window.requestAnimationFrame(f)}:function(f){return setTimeout(f,16)};
+  function lDieEl(){
+    if(lDieE)return lDieE;
+    var w=el('div','ldice'),sh=el('div','lshd'),cb=el('div','lcube');
+    var F=[[1,''],[6,'rotateY(180deg) '],[3,'rotateY(90deg) '],[4,'rotateY(-90deg) '],[2,'rotateX(90deg) '],[5,'rotateX(-90deg) ']];
+    var P={1:[[50,50]],2:[[27,27],[73,73]],3:[[26,26],[50,50],[74,74]],4:[[27,27],[73,27],[27,73],[73,73]],5:[[26,26],[74,26],[50,50],[26,74],[74,74]],6:[[29,24],[71,24],[29,50],[71,50],[29,76],[71,76]]};
+    cb.appendChild(el('div','lcore'));
+    F.forEach(function(f){var d=el('div','lf'+(f[0]===1?' one':''));d.dataset.n=f[0];d.style.transform=f[1]+'translateZ(var(--h))';P[f[0]].forEach(function(q){var p=el('i');p.style.left=q[0]+'%';p.style.top=q[1]+'%';d.appendChild(p)});cb.appendChild(d)});
+    w.appendChild(sh);w.appendChild(cb);w.setAttribute('aria-hidden','true');lDieE=w;return w;
   }
-  function lRollEnd(r){clearInterval(r.spin);clearTimeout(r.end);if(gRoll===r){gRoll=null;if(gOpen===r.gid)gDraw()}}
-  function gStopFx(){if(gAn){clearInterval(gAn.timer);gAn=null}if(gRoll){clearInterval(gRoll.spin);clearTimeout(gRoll.end);gRoll=null}}
+  function lDieSet(x,y,h,ax,ay,az){
+    var w=lDieE;if(!w)return;w.hidden=false;var box=w.parentNode,W=(box&&box.clientWidth)||320,sz=W*1.3/15;
+    w.style.setProperty('--h',(sz/2).toFixed(1)+'px');
+    w.style.left=((x-.65)/15*100).toFixed(3)+'%';w.style.top=((y-.65)/15*100).toFixed(3)+'%';
+    w.dataset.face=w.dataset.face||'';
+    w.querySelector('.lcube').style.transform='scale('+(1+h*.4).toFixed(3)+') rotateZ('+az.toFixed(1)+'deg) rotateX('+ax.toFixed(1)+'deg) rotateY('+ay.toFixed(1)+'deg)';
+    var sh=w.querySelector('.lshd');sh.style.transform='translate('+(h*sz*.5).toFixed(1)+'px,'+(h*sz*.7).toFixed(1)+'px) scale('+(1+h*.3).toFixed(3)+')';sh.style.opacity=Math.max(.12,.5-h*.25).toFixed(2);
+  }
+  function lRoll(gid,local){
+    var g=G[gid],st=(g&&g.state)||{};
+    if(gRoll&&gRoll.gid===gid&&gRoll.local&&!local){gRoll.local=false;gRoll.d=+st.d||1;return}
+    if(gRoll)lRollStop(gRoll);
+    gPlay('dice');
+    var by=local?gSeat(g):(st.by!=null?+st.by:+g.turn),c=+((st.c||[])[by]);if(!(c>=0&&c<4))c=0;
+    function sg(){return Math.random()<.5?-1:1}
+    var rm=false;try{rm=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches}catch(e){}
+    var r=gRoll={gid:gid,local:!!local,at:lNow(),d:local?null:(+st.d||1),S:[[1.1,1.1],[13.9,1.1],[13.9,13.9],[1.1,13.9]][c],E:[7.5+(Math.random()-.5)*.3,7.5+(Math.random()-.5)*.3],
+      a:[Math.random()*360,Math.random()*360,Math.random()*360],w:[sg()*(.9+Math.random()*.5),sg()*(.7+Math.random()*.5),sg()*(.25+Math.random()*.3)],tb:null,bump:0,
+      A:rm?220:LDA,B:rm?160:LDB,bend:(Math.random()-.5)*2.2};
+    if(local)r.safe=setTimeout(function(){if(gRoll===r&&r.d==null)lRollEnd(r)},6000);
+    if(gOpen===gid)gDraw();
+    lRaf(function(){lFrame(r)});
+  }
+  function lFrame(r){
+    if(gRoll!==r)return;
+    var t=lNow()-r.at,S=r.S,E=r.E,p,h,ang,i;
+    function at(p){var x=S[0]+(E[0]-S[0])*p,y=S[1]+(E[1]-S[1])*p,k=Math.sin(Math.PI*p)*r.bend,dx=E[0]-S[0],dy=E[1]-S[1],L=Math.sqrt(dx*dx+dy*dy)||1;return [x-dy/L*k,y+dx/L*k]}
+    if(r.tb==null&&(t<r.A||r.d==null)){
+      if(t<r.A){var u=t/r.A;p=.86*(1-(1-u)*(1-u));h=u<.58?1.05*Math.sin(Math.PI*u/.58):.42*Math.sin(Math.PI*(u-.58)/.42);if(u>=.58&&r.bump<1){r.bump=1;gPlay('bump')}}
+      else{p=.86;h=.1*Math.abs(Math.sin((t-r.A)/105))}
+      ang=[r.a[0]+r.w[0]*t,r.a[1]+r.w[1]*t,r.a[2]+r.w[2]*t];r.last=ang;
+    }else{
+      if(r.tb==null){
+        r.tb=t;if(r.bump<2){r.bump=2;gPlay('bump')}
+        var as=r.last||[r.a[0]+r.w[0]*t,r.a[1]+r.w[1]*t,r.a[2]+r.w[2]*t],f=LFR[r.d]||[0,0];r.as=as;r.tg=[];
+        for(i=0;i<2;i++){var want=as[i]+r.w[i]*r.B/3;r.tg.push(f[i]+360*Math.round((want-f[i])/360))}
+        r.tg.push(as[2]+r.w[2]*r.B/3);
+      }
+      var v=Math.min(1,(t-r.tb)/r.B),e=1-Math.pow(1-v,3);p=.86+.14*(1-(1-v)*(1-v));
+      h=v<.42?.24*Math.sin(Math.PI*v/.42):v<.66?.06*Math.sin(Math.PI*(v-.42)/.24):0;
+      if(v>=.42&&r.bump<3){r.bump=3;gPlay('bump')}
+      ang=[0,1,2].map(function(k){return r.as[k]+(r.tg[k]-r.as[k])*e});
+      if(v>=1){var q=at(1);lRest[r.gid]={x:q[0],y:q[1],az:r.tg[2],d:r.d};lDieSet(q[0],q[1],0,r.tg[0],r.tg[1],r.tg[2]);lRollEnd(r);return}
+    }
+    var q2=at(p);lDieSet(q2[0],q2[1],Math.max(0,h),ang[0],ang[1],ang[2]);
+    lRaf(function(){lFrame(r)});
+  }
+  // stop a throw: if the number is known the dice lands on it at once
+  function lRollStop(r){clearTimeout(r.safe);if(r.d!=null&&!lRest[r.gid]||r.d!=null&&lRest[r.gid].at!==r.at){var q=r.E;lRest[r.gid]={x:q[0],y:q[1],az:(r.last||r.a)[2],d:r.d,at:r.at}}if(gRoll===r)gRoll=null}
+  function lRollEnd(r){var was=gRoll===r;lRollStop(r);if(was&&gOpen===r.gid)gDraw()}
+  function gStopFx(){if(gAn){clearInterval(gAn.timer);gAn=null}if(gRoll)lRollStop(gRoll)}
+  // where the dice rests between throws
+  function lDiePaint(g,box,rl){
+    var w=lDieEl();box.appendChild(w);if(rl)return;
+    var d=+((g.state||{}).d)||0;if(!d){w.hidden=true;return}
+    var o=lRest[g.id];if(!o||o.d!==d)o={x:7.5,y:7.5,az:14,d:d};
+    var f=LFR[d];lDieSet(o.x,o.y,0,f[0],f[1],o.az);w.dataset.face=d;
+  }
   function gDie(d,rolling){
     var s=svgEl('svg',{viewBox:'0 0 10 10','class':rolling?'roll':''}),df=svgEl('defs',{}),lg=svgEl('linearGradient',{id:'dieg',x1:0,y1:0,x2:1,y2:1});
     lg.appendChild(svgEl('stop',{offset:0,'stop-color':'#ffffff'}));lg.appendChild(svgEl('stop',{offset:1,'stop-color':'#d9deeb'}));df.appendChild(lg);s.appendChild(df);
@@ -2557,10 +2635,10 @@ html[data-theme=light] .c4 i{background:#eef1ff}
       if(mv){gg.setAttribute('tabindex','0');gg.onclick=function(){gSend({a:'move',t:o.k})};gg.onkeydown=function(e){if(e.key==='Enter'||e.key===' '){e.preventDefault();gSend({a:'move',t:o.k})}}}
       s.appendChild(gg);
     });
-    box.appendChild(s);bd.appendChild(box);
+    box.appendChild(s);bd.appendChild(box);lDiePaint(g,box,rl);
     var dr=el('div','die'),txt;
-    if(rl){dr.appendChild(gDie(rl.face,true));txt='Rolling\u2026'}
-    else{if(d)dr.appendChild(gDie(d));
+    if(rl){txt='Rolling\u2026'}
+    else{
       var by=st.by!=null?gName(g,+st.by):'';txt=d?(by==='You'?'You rolled '+d:by+' rolled '+d):'No one has rolled yet';
       if(!an){if(st.note==='three sixes')txt+='. Three 6s in a row, so the turn passes.';else if(st.note==='no move')txt+='. No piece could move.';else if(st.lm&&st.lm.cap)txt+='. A piece was sent back to base!'}}
     dr.appendChild(el('span','',txt));ft.appendChild(dr);
@@ -2568,7 +2646,7 @@ html[data-theme=light] .c4 i{background:#eef1ff}
     if(my&&!st.r&&!rl&&!an){var gid0=g.id;ft.appendChild(gBtn('btn','Roll the dice',function(){lRoll(gid0,true);gSend({a:'roll'})}))}
     clearTimeout(gAutoT);
     if(mine&&legal.length){var mt2=tk[seat],first=+mt2[legal[0]],same=legal.every(function(k){return +mt2[k]===first});
-      if(legal.length===1||same){var pick=legal[0],gid=g.id;gAutoT=setTimeout(function(){var g2=G[gid];if(gOpen===gid&&g2&&g2.state&&g2.state.r&&g2.turn===seat&&!gBusy&&!gAn&&!gRoll)gSend({a:'move',t:pick})},700)}}
+      if(legal.length===1||same){var pick=legal[0],gid=g.id;gAutoT=setTimeout(function(){var g2=G[gid];if(gOpen===gid&&g2&&g2.state&&g2.state.r&&g2.turn===seat&&!gBusy&&!gAn&&!gRoll)gSend({a:'move',t:pick})},550)}}
   }
   // ----- reactions in a game: a tap sends a face that floats up on everyone's game screen -----
   var GRX=['\uD83D\uDE02','\uD83E\uDD23','\uD83D\uDE1C','\uD83D\uDE0F','\uD83D\uDE0E','\uD83D\uDD25','\uD83D\uDC4F','\uD83D\uDE2D','\uD83D\uDE31','\uD83D\uDC80','\uD83D\uDE48','\uD83C\uDF89'],gRxLast=0;
