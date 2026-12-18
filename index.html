@@ -12,6 +12,7 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-title" content="Talk">
+<script>window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e;if(window.__bipCb)window.__bipCb()});</script>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <script>(function(){try{var t=localStorage.getItem('talk_theme')||'system',d=t==='system'?(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t;document.documentElement.dataset.theme=d;if(d==='light')document.querySelector('meta[name=theme-color]').setAttribute('content','#eef1ff')}catch(e){}})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -488,6 +489,18 @@ html[data-theme=light] .c4 i{background:#eef1ff}
 #gVoice .gvb.off{background:var(--coral);border-color:var(--coral);color:#fff}
 #gVoice .gvb.end{width:48px;padding:0;justify-content:center;background:#e5484d;border-color:#e5484d;color:#fff}
 #gVoice .gvt{font-size:13px;color:var(--dim);line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#inst{position:fixed;left:50%;bottom:0;transform:translate(-50%,110%);width:min(520px,100%);z-index:35;background:var(--solid);border:1px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 40px rgba(0,0,0,.4);transition:transform .35s cubic-bezier(.2,.8,.3,1)}
+#inst.on{transform:translate(-50%,0)}
+#inst[hidden]{display:none}
+#inst .ih{display:flex;gap:14px;align-items:center}
+#inst .ih img{width:56px;height:56px;border-radius:14px;flex:none;box-shadow:0 4px 14px rgba(0,0,0,.3)}
+#inst .ih b{display:block;font-size:17px}
+#inst .ih span{font-size:14px;color:var(--dim)}
+#inst .is{margin:14px 0 0;padding-left:22px;font-size:14px;line-height:1.5}
+#inst .is li{margin:4px 0}
+#inst .is svg{vertical-align:-3px;color:var(--teal)}
+#inst .ib{display:flex;gap:10px;margin-top:16px}
+#inst .ib button{flex:1}
 #gamesBtn{width:38px;height:38px;padding:0;display:grid;place-items:center;flex:none;border-radius:50%}
 .gseg{display:flex;gap:8px;margin-top:6px}
 .gseg button{flex:1;padding:11px 8px;border-radius:14px;border:1px solid var(--line);background:none;color:var(--mist);font:inherit;font-weight:700;cursor:pointer}
@@ -1559,6 +1572,45 @@ html[data-theme=light] .c4 i{background:#eef1ff}
   var OFF='talk_push_off',BARX='talk_nbar_x',swReg=null,wantChat=null;
   function ls(k,v){try{if(v===undefined)return localStorage.getItem(k);if(v===null)localStorage.removeItem(k);else localStorage.setItem(k,v)}catch(e){return null}}
   try{wantChat=new URLSearchParams(location.search).get('chat');if(wantChat)history.replaceState(null,'',location.pathname)}catch(e){}
+  // ----- install offer: opened in a phone's browser, Talk offers to go on the Home Screen. "Not now" waits a week -----
+  var INSTX='talk_inst_x';
+  function instMobile(){return IOS||/Android/i.test(navigator.userAgent)}
+  function instShow(){
+    var b=$('#inst');if(!b||HOME||!instMobile())return;
+    var x=+ls(INSTX)||0;if(Date.now()-x<7*864e5)return;
+    var bip=window.__bip,ios=IOS,ua=navigator.userAgent;
+    if(!ios&&!bip&&!/Android/i.test(ua))return;
+    b.innerHTML='';
+    var top=el('div','ih'),ic=new Image();ic.src='/icons/icon-192.png';ic.alt='';top.appendChild(ic);
+    var tx=el('div');tx.appendChild(el('b','','Get the Talk app'));tx.appendChild(el('span','','Open Talk from your Home Screen like any app, with message alerts.'));top.appendChild(tx);b.appendChild(top);
+    var steps=null;
+    if(!bip){
+      steps=el('ol','is');
+      var share='<svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 3v13M7 8l5-5 5 5"/><path d="M5 12v7a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2v-7"/></svg>';
+      var a1=el('li'),a2=el('li');
+      if(ios){
+        var safari=!/CriOS|FxiOS|EdgiOS|OPiOS/.test(ua);
+        a1.innerHTML='Tap the Share button '+share+(safari?' at the bottom of Safari.':' in your browser.');
+        a2.innerHTML='Scroll down and tap <b>Add to Home Screen</b>, then <b>Add</b>.';
+      }else{
+        a1.innerHTML='Tap your browser\u2019s menu <b>\u22EE</b> at the top right.';
+        a2.innerHTML='Tap <b>Install app</b> or <b>Add to Home screen</b>.';
+      }
+      steps.appendChild(a1);steps.appendChild(a2);b.appendChild(steps);
+    }
+    var row=el('div','ib');
+    var no=el('button','ghost','Not now');no.type='button';no.onclick=function(){ls(INSTX,String(Date.now()));instHide()};
+    if(bip){var go=el('button','btn','Install');go.type='button';go.onclick=async function(){
+      var e=window.__bip;if(!e){instHide();return}window.__bip=null;
+      try{e.prompt();var c=await e.userChoice;if(c&&c.outcome!=='accepted')ls(INSTX,String(Date.now()))}catch(er){}
+      instHide()};row.appendChild(no);row.appendChild(go)}
+    else{var ok2=el('button','btn','Got it');ok2.type='button';ok2.onclick=function(){ls(INSTX,String(Date.now()));instHide()};row.appendChild(no);row.appendChild(ok2)}
+    b.appendChild(row);b.hidden=false;requestAnimationFrame(function(){b.classList.add('on')});
+  }
+  function instHide(){var b=$('#inst');if(!b)return;b.classList.remove('on');b.hidden=true}
+  window.__bipCb=function(){if(!$('#inst').hidden||HOME)return;setTimeout(instShow,800)};
+  window.addEventListener('appinstalled',function(){window.__bip=null;instHide()});
+  setTimeout(instShow,2500);
   if('serviceWorker' in navigator){
     navigator.serviceWorker.register('/sw.js').then(function(r){swReg=r}).catch(function(){});
     navigator.serviceWorker.addEventListener('message',function(e){
@@ -3385,5 +3437,6 @@ html[data-theme=light] .c4 i{background:#eef1ff}
   },function(){showAuth()});
 })();
 </script>
+<div id="inst" role="dialog" aria-label="Install Talk" hidden></div>
 </body>
 </html>
