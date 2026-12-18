@@ -231,6 +231,7 @@
   'Fire beats ice, ice beats lightning, lightning beats fire.':'Le feu bat la glace, la glace bat la foudre, la foudre bat le feu.',
   'Fire beats ice, ice beats lightning, lightning beats fire. A shield needs a round to recharge.':'Le feu bat la glace, la glace bat la foudre, la foudre bat le feu. Un bouclier doit se recharger pendant un tour.',
   'Each of you picks a wizard. Then, every round, you both pick a spell in secret, and the two spells are shown together.\nFire beats ice, ice beats lightning, lightning beats fire. The winning spell takes 3 health.\nThe same spell on both sides: you each lose 1.\nA shield blocks any attack and bounces 1 back to the attacker. It needs a round to recharge, so you can’t use it twice in a row. Two shields: nothing happens.\nYou each start with 12 health. The first to reach 0 loses. After 25 rounds, the wizard with more health wins.':'Chacun choisit un sorcier. Ensuite, à chaque tour, vous choisissez tous les deux un sort en secret, et les deux sorts sont révélés ensemble.\nLe feu bat la glace, la glace bat la foudre, la foudre bat le feu. Le sort gagnant enlève 3 points de vie.\nLe même sort des deux côtés : chacun perd 1.\nUn bouclier bloque toute attaque et renvoie 1 à l’attaquant. Il doit se recharger pendant un tour, donc vous ne pouvez pas l’utiliser deux fois de suite. Deux boucliers : il ne se passe rien.\nChacun commence avec 12 points de vie. Le premier à 0 perd. Après 25 tours, le sorcier qui a le plus de vie gagne.',
+  'Racing':'Course','Three laps on a little track, first home wins':'Trois tours sur un petit circuit, le premier arrivé gagne','the race':'la course','The race':'La course','Three laps against a computer car':'Trois tours contre une voiture de l’ordinateur','Steer left':'Tourner à gauche','Steer right':'Tourner à droite','Steer with':'Diriger avec','Buttons':'Boutons','Tilt':'Inclinaison','Use your power-up':'Utiliser votre bonus','Use your speed boost':'Utiliser votre turbo','Drop your oil slick':'Lâcher votre flaque d’huile','Power-up: drive over a box to get one':'Bonus : roulez sur une boîte pour en avoir un','The race track':'Le circuit','I’m ready':'Je suis prêt','Tap Ready when you’re set':'Touchez « Je suis prêt » quand vous l’êtes','Waiting for the drivers to get ready':'On attend que les pilotes soient prêts','Get ready…':'Préparez-vous…','The race is on':'La course est lancée','Race on! First to finish 3 laps wins':'C’est parti ! Le premier à finir 3 tours gagne','You finished! Checking who was first…':'Arrivé ! On vérifie qui est premier…','Three laps against the computer. Drive over the ? boxes for a boost or an oil slick.':'Trois tours contre l’ordinateur. Roulez sur les boîtes ? pour un turbo ou une flaque d’huile.','Drive over the ? boxes for a speed boost or an oil slick, then tap the middle button to use it.':'Roulez sur les boîtes ? pour un turbo ou une flaque d’huile, puis touchez le bouton du milieu pour l’utiliser.','Talk needs motion access to steer by tilting. You can use the buttons instead.':'Talk a besoin d’accéder aux mouvements pour diriger en inclinant. Vous pouvez utiliser les boutons.','Tilt steering isn’t available here. Use the buttons.':'Diriger en inclinant n’est pas possible ici. Utilisez les boutons.','Tilt steering isn’t working on this phone. Use the buttons.':'Diriger en inclinant ne marche pas sur ce téléphone. Utilisez les boutons.','Could not reach Talk to record your finish. Check your connection.':'Impossible de joindre Talk pour noter votre arrivée. Vérifiez votre connexion.','How to play Racing':'Comment jouer à la course',
   'Three in a row wins':'Trois alignés gagnent','You pick a word, they guess it':'Vous choisissez un mot, l’autre le devine',
   'Take turns putting your mark in a square. Three in a row, across, down or corner to corner, wins. A full board with no line is a draw.':'Chacun à son tour pose sa marque dans une case. Trois alignés, en ligne, en colonne ou en diagonale, gagnent. Une grille pleine sans ligne est un match nul.',
   'Take turns dropping a disc into a column. It falls to the lowest free space. Four of your discs in a line, across, down or diagonally, wins. A full board is a draw.':'Chacun à son tour fait tomber un jeton dans une colonne. Il tombe dans la case libre la plus basse. Quatre de vos jetons alignés, en ligne, en colonne ou en diagonale, gagnent. Une grille pleine est un match nul.',
@@ -393,12 +394,12 @@
     [/^(.+) didn’t guess “(.+)”\. (.+) wins\.$/,'$1 n’a pas trouvé « $2 ». $3 gagne.'],
     [/^(.+) ended in a draw( \(\d+–\d+\))?$/,function(m,g,s){return (g==='Songo'?'Le Songo':g==='Tic-tac-toe'?'Le morpion':g==='Connect Four'?'Le Puissance 4':g==='Ludo'?'Le Ludo':game(g))+' s’est terminé par un match nul'+(s||'')}],
     [/^Songo ended in a draw (\(\d+–\d+\))$/,'Le Songo s’est terminé par un match nul $1'],
-    [/^(.+) won (tic-tac-toe|Connect Four|Ludo|Songo|the word game|Tic-tac-toe|Word game)( \(\d+–\d+\))?$/,function(m,a,g,s){return (a==='You'?'Vous avez gagné ':a+' a gagné ')+wonG(g)+(s||'')}],
-    [/^(.+) left (tic-tac-toe|Connect Four|Ludo|Songo|the word game)\.(?: (.+) wins\.)?$/,function(m,a,g,w){return a+' a quitté '+wonG(g)+'.'+(w?' '+w+' gagne.':'')}],
+    [/^(.+) won (tic-tac-toe|Connect Four|Ludo|Songo|the word game|Tic-tac-toe|Word game|the race)( \(\d+–\d+\))?$/,function(m,a,g,s){return (a==='You'?'Vous avez gagné ':a+' a gagné ')+wonG(g)+(s||'')}],
+    [/^(.+) left (tic-tac-toe|Connect Four|Ludo|Songo|the word game|the race)\.(?: (.+) wins\.)?$/,function(m,a,g,w){return a+' a quitté '+wonG(g)+'.'+(w?' '+w+' gagne.':'')}],
     [/^(Ludo|Songo|Connect Four|Tic-tac-toe|Word game|tic-tac-toe|the word game)$/,function(m,g){return game(g)}],
     [/^Wants to play (.+)\. Open Talk to accept\.$/,function(m,g){return 'Veut jouer à '+wonG(g)+'. Ouvrez Talk pour accepter.'}]
   ];
-  function wonG(g){return ({'tic-tac-toe':'au morpion','Tic-tac-toe':'au morpion','Connect Four':'au Puissance 4','Ludo':'au Ludo','Songo':'au Songo','the word game':'au jeu de mots','Word game':'au jeu de mots'})[g]||g}
+  function wonG(g){return ({'tic-tac-toe':'au morpion','Tic-tac-toe':'au morpion','Connect Four':'au Puissance 4','Ludo':'au Ludo','Songo':'au Songo','the word game':'au jeu de mots','Word game':'au jeu de mots','the race':'la course'})[g]||g}
   function tail(r){if(!r)return '';if(r==='. Three 6s in a row, so the turn passes.')return '. Trois 6 de suite, le tour passe.';if(r==='. No piece could move.')return '. Aucun pion ne pouvait bouger.';if(r==='. A piece was sent back to base!')return '. Un pion est renvoyé à sa base !';return r}
   // a line Talk wrote, in the chosen language
   function tr(s){
@@ -1034,6 +1035,20 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
 #inst .ib{display:flex;gap:10px;margin-top:16px}
 #inst .ib button{flex:1}
 #gamesBtn{width:38px;height:38px;padding:0;display:grid;place-items:center;flex:none;border-radius:50%}
+/*RACE-CSS*/
+.rwrap{width:100%;display:flex;justify-content:center}
+.rwrap canvas{border-radius:22px;box-shadow:0 10px 40px rgba(0,0,0,.45);touch-action:none;user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;display:block}
+.rctls{width:100%;max-width:440px;display:flex;flex-direction:column;align-items:center;gap:10px}
+.rctl{display:flex;gap:12px;width:100%;justify-content:center;touch-action:none;user-select:none;-webkit-user-select:none}
+.rctl button{flex:1;max-width:130px;height:74px;border-radius:22px;border:1px solid var(--line);background:var(--card);color:var(--mist);display:grid;place-items:center;cursor:pointer;touch-action:none;-webkit-tap-highlight-color:transparent;-webkit-touch-callout:none}
+.rctl button.on{background:rgba(46,230,197,.22);border-color:var(--teal);transform:scale(.97)}
+.rctl .ri{flex:none;width:74px;border-radius:50%;color:var(--dim)}
+.rctl .ri:disabled{opacity:.45;cursor:default}
+.rctl .ri.has{color:#05081a;background:linear-gradient(135deg,#9b82ff,var(--teal));border-color:transparent;animation:rcGlow 1s ease-in-out infinite alternate}
+@keyframes rcGlow{from{box-shadow:0 0 0 0 rgba(46,230,197,.5)}to{box-shadow:0 0 18px 4px rgba(124,92,255,.55)}}
+.rmode{display:flex;align-items:center;gap:10px;font-size:13.5px;color:var(--dim)}
+.rmode .gseg{margin:0}.rmode .gseg button{padding:7px 14px;font-size:13.5px}
+/*RACE-CSS-END*/
 .gseg{display:flex;gap:8px;margin-top:6px}
 .gseg button{flex:1;padding:11px 8px;border-radius:14px;border:1px solid var(--line);background:none;color:var(--mist);font:inherit;font-weight:700;cursor:pointer}
 .gseg button.on{background:var(--teal);border-color:var(--teal);color:#05081a}
@@ -1574,6 +1589,7 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
       typCh[id]=sb.channel('typ:'+id,{config:{private:true,broadcast:{self:false}}})
         .on('broadcast',{event:'typing'},function(e){typHeard(id,e&&e.payload)})
         .on('broadcast',{event:'game_rx'},function(e){gRxHeard(id,e&&e.payload)})
+        .on('broadcast',{event:'race'},function(e){rcHeard(id,e&&e.payload)})
         .on('broadcast',{event:'gv'},function(e){gvLine(id,e&&e.payload)})
         .subscribe();
     });
@@ -2942,13 +2958,14 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
   // ----- games: an invite card in the chat; the game opens for both players only once the other person accepts -----
   // The database keeps each game's board and checks every move (only players, only on their turn).
   var G={},gWant={},gT=null,gOpen=null,gBusy=false,gAutoT=null;
-  var GN={ttt:'Tic-tac-toe',c4:'Connect Four',ludo:'Ludo',songo:'Songo',word:'Word game'};
+  var GN={race:'Racing',ttt:'Tic-tac-toe',c4:'Connect Four',ludo:'Ludo',songo:'Songo',word:'Word game'};
   // Connect Four and Songo are no longer offered; old games of those kinds can still be looked at
   var GOFF={c4:1,songo:1};
-  var GD={ttt:'Three in a row wins',c4:'Drop discs, four in a row wins',ludo:'Race your four pieces home',songo:'The seed game from Cameroon',word:'You pick a word, they guess it'};
+  var GD={race:'Three laps on a little track, first home wins',ttt:'Three in a row wins',c4:'Drop discs, four in a row wins',ludo:'Race your four pieces home',songo:'The seed game from Cameroon',word:'You pick a word, they guess it'};
   var GI={
     ttt:'<path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>',
     c4:'<rect x="3" y="4" width="18" height="16" rx="3"/><circle cx="8" cy="9" r="1.6"/><circle cx="12" cy="9" r="1.6"/><circle cx="16" cy="9" r="1.6"/><circle cx="8" cy="15" r="1.6"/><circle cx="12" cy="15" r="1.6"/><circle cx="16" cy="15" r="1.6"/>',
+    race:'<path d="M5 16.5 6.6 11a2 2 0 0 1 1.9-1.4h7a2 2 0 0 1 1.9 1.4l1.6 5.5"/><rect x="3.5" y="16" width="17" height="4" rx="1.6"/><path d="M8.5 9.6 9.5 6h5l1 3.6"/>',
     ludo:'<rect x="4" y="4" width="16" height="16" rx="4"/><circle cx="9" cy="9" r="1.2"/><circle cx="15" cy="15" r="1.2"/><circle cx="12" cy="12" r="1.2"/>',
     songo:'<rect x="2.5" y="6" width="19" height="12" rx="6"/><circle cx="7" cy="10" r="1.4"/><circle cx="12" cy="10" r="1.4"/><circle cx="17" cy="10" r="1.4"/><circle cx="7" cy="14.5" r="1.4"/><circle cx="12" cy="14.5" r="1.4"/><circle cx="17" cy="14.5" r="1.4"/>',
     word:'<path d="M4 18 8.5 6 13 18M5.6 14h5.8"/><path d="M15 10.5a2.5 2.5 0 1 1 5 0V18M20 14.5c-3 0-5 .6-5 2 0 1 .8 1.5 2 1.5 1.8 0 3-1.3 3-3.5"/>'
@@ -2958,6 +2975,7 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
     c4:'Take turns dropping a disc into a column. It falls to the lowest free space. Four of your discs in a line, across, down or diagonally, wins. A full board is a draw.',
     ludo:'Roll the dice, then move one of your pieces that many squares.\nYou need a 6 to bring a piece out of its base.\nLanding on another player\u2019s piece sends it back to its base, except on start squares and the squares with a star.\nA 6, sending a piece back or getting a piece home gives you another roll. Three 6s in a row ends your turn.\nYou need the exact number to get a piece home. The first to get all four pieces home wins.',
     songo:'Each player has a row of 7 holes with 5 seeds in each. Your row is the bottom one.\nOn your turn, pick one of your holes. Its seeds are dropped one by one into the next holes, going round the board to the right along your row and back along the top. With 14 or more seeds, the hole you picked from is skipped.\nIf your last seed lands on the other side and makes 2, 3 or 4 seeds there, you take them, and also the holes just before it on that side that have 2, 3 or 4. You can\u2019t take every seed your opponent has.\nIf your opponent has no seeds, you must give them some if you can.\nThe first to take more than 35 seeds wins. When someone can\u2019t move, each player keeps the seeds on their own side.',
+    race:'Your car drives forward by itself. Steer with the left and right buttons, by tapping the left or right half of the track, or by tilting your phone if you pick Tilt.\nDrive over a ? box to get a power-up, then tap the middle button to use it. A speed boost makes you faster for two seconds. An oil slick is dropped behind you, and whoever drives over it spins out.\nThe grass slows you down, and cutting across it doesn\u2019t count. The first to finish 3 laps wins.',
     word:'One player picks a secret word. The other guesses it one letter at a time. Six wrong letters and the word wins.'
   };
   GN.duel='Wizard duel';GD.duel='Fire, ice or lightning: pick your spell';GI.duel='<path d="M12 2.5 6.5 15.5h11z"/><path d="M4 16h16"/><path d="M19.5 3v4M17.5 5h4"/><path d="M10 11.5h4"/>';
@@ -3018,7 +3036,7 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
     else if(g.status==='cancelled')line('Invite cancelled.');
     else if(g.status==='active'){
       line((g.names||[]).map(function(x,i){return i===seat?'You':x}).join(' vs '));
-      if(seat>=0&&(g.kind==='duel'?gDuelMine(g):g.turn===seat)){var tn=el('span','tn','Your turn');c.appendChild(tn)}
+      if(seat>=0&&(g.kind==='duel'?gDuelMine(g):g.turn===seat&&g.kind!=='race')){var tn=el('span','tn','Your turn');c.appendChild(tn)}
       ga.appendChild(gBtn(seat>=0?'btn':'ghost',seat>=0?'Open game':'Watch',function(){gShow(id)}));
     }
     else if(g.status==='done'){line(g.result||'Game over');ga.appendChild(gBtn('ghost','See the board',function(){gShow(id)}))}
@@ -3040,7 +3058,7 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
     var md=$('#modal');md.innerHTML='';var card=el('div','card');card.appendChild(el('h2','','Play a game'));
     card.appendChild(el('p','mute',c.kind==='dm'?c.title+' gets an invite in the chat. The game opens for both of you once they accept.':'Everyone here sees your invite. The game opens once someone joins.'+' Ludo takes up to 4 players.'));
     var box=el('div','gpick');
-    ['ttt','ludo','word','duel'].forEach(function(k){
+    ['race','ttt','ludo','word','duel'].forEach(function(k){
       var b=el('button');b.type='button';var ic=el('span','gi');ic.appendChild(gIcon(k));b.appendChild(ic);
       var t=el('span');t.appendChild(el('b','',GN[k]));t.appendChild(el('small','',GD[k]+(k==='ludo'&&c.kind==='room'?', 2 to 4 players':'')));b.appendChild(t);
       b.onclick=function(){if(k==='word')gWordPick(c);else gInvite(c,k,{})};box.appendChild(b);
@@ -3065,11 +3083,11 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
   $('#gameBtn').onclick=gPick;
   // the game screen
   function gShow(id){
-    var g=gGet(id),fresh=gOpen!==id;if(fresh){gStopFx();if(GV&&GV.gid!==id)gvLeave();gvHere[id]={};gvPopOn=false}gOpen=id;$('#game').classList.add('on');trayOn(false);gAudio();gSndPaint();gRxPaint();gvPaint();
+    var g=gGet(id),fresh=gOpen!==id;if(fresh){gStopFx();rcStop();if(GV&&GV.gid!==id)gvLeave();gvHere[id]={};gvPopOn=false}gOpen=id;$('#game').classList.add('on');trayOn(false);gAudio();gSndPaint();gRxPaint();gvPaint();
     if(!g){$('#gTitle').textContent='Game';$('#gSt').textContent='Loading\u2026';$('#gBd').innerHTML='';$('#gFt').innerHTML='';$('#gPl').innerHTML='';return}
     gDraw();if(fresh&&gvOk(g))gvSend(g,{t:'who'});
   }
-  function gHide(){gvLeave();gOpen=null;clearTimeout(gAutoT);clearTimeout(soloT);gStopFx();$('#game').classList.remove('on');$('#gRxBar').classList.remove('on');$('#gFloat').innerHTML=''}
+  function gHide(){gvLeave();rcStop();gOpen=null;clearTimeout(gAutoT);clearTimeout(soloT);gStopFx();$('#game').classList.remove('on');$('#gRxBar').classList.remove('on');$('#gFloat').innerHTML=''}
   $('#gBack').onclick=gHide;
   $('#gHelp').onclick=function(){var g=G[gOpen];if(!g)return;var md=$('#modal');md.innerHTML='';var card=el('div','card');card.appendChild(el('h2','','How to play '+GN[g.kind]));
     card.appendChild(el('p','ghelp',GHELP[g.kind]));var x=el('button','btn','Got it');x.onclick=close;card.appendChild(x);md.appendChild(card);md.classList.add('on')};
@@ -3101,6 +3119,7 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
     if(g.status==='done')t=g.result||'Game over';
     else if(off)t='This game is no longer in Talk';
     else if(g.status!=='active')t=g.status==='invited'?'Waiting for the game to start':'This game didn\u2019t start';
+    else if(g.kind==='race')t=rcStatus(g);
     else if(gBusy)t='\u2026';
     else if(seat===g.turn){me2=true;t=g.kind==='ludo'?(st.r?'Pick a piece to move':'Your turn. Roll the dice'):g.kind==='word'?'Your turn. Pick a letter':'Your turn'}
     else if(g.kind==='word')t=seat===0?gName(g,1)+' is guessing your word':gName(g,1)+' is guessing';
@@ -3108,7 +3127,7 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
     if(act&&!gBusy&&g.kind==='duel'){t=duelStatus(g,seat);me2=gDuelMine(g)}
     var s=$('#gSt');s.textContent=t;s.classList.toggle('me',me2);
     var bd=$('#gBd'),ft=$('#gFt');bd.innerHTML='';ft.innerHTML='';
-    ({duel:gDuel,ttt:gTTT,c4:gC4,word:gWord,songo:gSongo,ludo:gLudo}[g.kind]||function(){})(g,seat,my,bd,ft);
+    ({duel:gDuel,ttt:gTTT,c4:gC4,word:gWord,songo:gSongo,ludo:gLudo,race:gRace}[g.kind]||function(){})(g,seat,my,bd,ft);
     if(g.local&&g.status==='done')ft.insertBefore(gBtn('btn','Play again',function(){soloStart(g.kind,g.lvl,g.cpus||1)}),ft.firstChild);
     var h=gBtn('ghost','How to play',function(){$('#gHelp').onclick()});ft.appendChild(h);gRxPaint();
   }
@@ -3173,6 +3192,358 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
   }
   function lStar(cx,cy){var d='';for(var i=0;i<10;i++){var r=i%2?.14:.34,a=-Math.PI/2+i*Math.PI/5;d+=(i?'L':'M')+(cx+r*Math.cos(a)).toFixed(3)+' '+(cy+r*Math.sin(a)).toFixed(3)}return d+'Z'}
   function lCan(p,d){if(p===-1)return d===6?0:null;if(p>=56)return null;return p+d<=56?p+d:null}
+  /*RACE-START*/
+  // ----- racing: a little track seen from above, two cars, three laps -----
+  // Each phone drives its own car and tells the other phone where it is about 8 times a second over the chat's
+  // private channel. The other car is drawn a moment behind, filled in smoothly between updates, so a slow or patchy
+  // connection makes it trail a little instead of jumping. The database only keeps who is ready, the start time
+  // (on the server's clock) and who finished first.
+  var RW=300,RH=400,RLAPS=3,RCOL=['#2ee6c5','#ff7a6b'],RVMAX=92,RBOOST=148,ROFF=.45,RSEND=125,RCOFF=0,RCOFFok=false;
+  var RT=(function(){
+    var P=[[196,364],[120,364],[64,350],[36,312],[36,256],[64,216],[106,190],[118,152],[88,118],[52,92],[46,58],[84,34],[160,32],[226,42],[262,74],[262,124],[232,156],[186,176],[176,214],[204,246],[252,268],[268,316],[250,354]];
+    var n=P.length,raw=[],i,j,k;
+    for(i=0;i<n;i++){var p0=P[(i-1+n)%n],p1=P[i],p2=P[(i+1)%n],p3=P[(i+2)%n];
+      for(j=0;j<24;j++){var t=j/24,t2=t*t,t3=t2*t,q=[0,0];
+        for(k=0;k<2;k++)q[k]=.5*(2*p1[k]+(-p0[k]+p2[k])*t+(2*p0[k]-5*p1[k]+4*p2[k]-p3[k])*t2+(-p0[k]+3*p1[k]-3*p2[k]+p3[k])*t3);raw.push(q)}}
+    var cum=[0],L=0;for(i=1;i<=raw.length;i++){var a=raw[i-1],b=raw[i%raw.length];L+=Math.hypot(b[0]-a[0],b[1]-a[1]);cum.push(L)}
+    var N=300,pts=[],s=0;j=0;
+    for(i=0;i<N;i++){var d=i*L/N;while(cum[j+1]<d)j++;var f=(d-cum[j])/((cum[j+1]-cum[j])||1),A=raw[j],B=raw[(j+1)%raw.length];pts.push([A[0]+(B[0]-A[0])*f,A[1]+(B[1]-A[1])*f])}
+    var ang=[];for(i=0;i<N;i++){var u=pts[(i+N-1)%N],w=pts[(i+1)%N];ang.push(Math.atan2(w[1]-u[1],w[0]-u[0]))}
+    // curvature: how much the road turns over the next stretch (the computer slows a little for it)
+    var bend=[];for(i=0;i<N;i++){var dd=ang[(i+14)%N]-ang[i];while(dd>Math.PI)dd-=2*Math.PI;while(dd<-Math.PI)dd+=2*Math.PI;bend.push(Math.abs(dd))}
+    function at(ix,side){ix=((ix%N)+N)%N;var p=pts[ix],a2=ang[ix];return [p[0]-Math.sin(a2)*side,p[1]+Math.cos(a2)*side,a2]}
+    var pads=[];[.2,.46,.66,.86].forEach(function(fr){var ix=Math.round(fr*N);pads.push(at(ix,-12));pads.push(at(ix,12))});
+    return {P:pts,A:ang,B:bend,N:N,L:L,W:48,at:at,pads:pads};
+  })();
+  var RC=null;
+  function rcNear(x,y){var P=RT.P,best=0,bd=1e9;for(var i=0;i<RT.N;i++){var dx=P[i][0]-x,dy=P[i][1]-y,d=dx*dx+dy*dy;if(d<bd){bd=d;best=i}}return {i:best,d:Math.sqrt(bd)}}
+  function rcWrap(a){while(a>Math.PI)a-=2*Math.PI;while(a<-Math.PI)a+=2*Math.PI;return a}
+  function rcCar(seat){var s=RT.at(RT.N-7,seat?-11:11);return {x:s[0],y:s[1],a:s[2],v:0,idx:RT.N-7,prog:-7,spin:0,boost:0,item:null,fin:null,pads:RT.pads.map(function(){return 0}),off:false}}
+  function rcLap(c){return Math.max(1,Math.min(RLAPS,Math.floor(c.prog/RT.N)+1))}
+  // one small step of driving: the car always drives forward; steering is -1 (left) to 1 (right)
+  function rcStep(c,steer,h,k){
+    var nr=rcNear(c.x,c.y);c.off=nr.d>RT.W/2;
+    if(c.fin!=null){c.v*=Math.pow(.25,h)}
+    else if(c.spin>0){c.spin-=h;c.a+=h*12;c.v*=Math.pow(.12,h)}
+    else{
+      var vmax=(c.boost>0?RBOOST:RVMAX)*(k||1)*(c.off?ROFF:1);
+      if(c.v<vmax)c.v=Math.min(vmax,c.v+(c.boost>0?150:72)*h);else c.v+=(vmax-c.v)*Math.min(1,h*(c.off?5:2.5));
+      c.a+=steer*2.75*Math.min(1,.35+c.v/70)*h;
+    }
+    if(c.boost>0)c.boost-=h;
+    c.x+=Math.cos(c.a)*c.v*h;c.y+=Math.sin(c.a)*c.v*h;
+    if(c.x<7||c.x>RW-7||c.y<7||c.y>RH-7){c.x=Math.max(7,Math.min(RW-7,c.x));c.y=Math.max(7,Math.min(RH-7,c.y));c.v*=.6}
+    nr=rcNear(c.x,c.y);var d=nr.i-c.idx;if(d>RT.N/2)d-=RT.N;if(d<-RT.N/2)d+=RT.N;
+    // a jump of more than a quarter lap means cutting across the grass: it doesn't count
+    if(Math.abs(d)<RT.N/4){c.prog+=d;c.idx=nr.i}
+  }
+  function rcBump(c,o){var dx=c.x-o.x,dy=c.y-o.y,d=Math.hypot(dx,dy);if(d>.01&&d<13){var f=(13-d)/d*.5;c.x+=dx*f;c.y+=dy*f;c.v*=.985;return true}return false}
+  // the computer: aims at a point a little way ahead on the road and eases off for sharp bends
+  function rcAi(c,lvl,other,t){
+    var look=c.idx+(c.v>60?16:11),tp=RT.at(look,Math.sin(t/2300)*7),want=Math.atan2(tp[1]-c.y,tp[0]-c.x),df=rcWrap(want-c.a);
+    var steer=Math.max(-1,Math.min(1,df*3.2)),k=(lvl==='normal'?.96:.84)-Math.min(.22,RT.B[c.idx]*(lvl==='normal'?.16:.24));
+    if(other){var gap=c.prog-other.prog;if(gap>RT.N*.3)k*=.92;else if(gap<-RT.N*.25&&lvl==='normal')k*=1.05}
+    if(c.item&&c.spin<=0&&c.fin==null){c.hold=(c.hold||0)+1/60;
+      var useIt=c.item==='boost'?(RT.B[c.idx]<.35&&c.hold>(lvl==='normal'?.6:2.5)):(other&&other.prog<c.prog&&c.prog-other.prog<RT.N*.12)||c.hold>6;
+      if(useIt){c.hold=0;return {s:steer,k:k,use:true}}}
+    return {s:steer,k:k,use:false};
+  }
+  function rcNow(g){var st=g&&g.state||{};if(typeof st.go!=='number')return null;return (g.local?Date.now():Date.now()+RCOFF)-st.go}
+  async function rcSync(){
+    var best=null;for(var i=0;i<3;i++){try{var t0=Date.now(),s=+(await rpc('server_ms',{})),t1=Date.now();if(s>0&&(!best||t1-t0<best.r))best={r:t1-t0,o:s-(t0+t1)/2}}catch(e){}}
+    if(best){RCOFF=best.o;RCOFFok=true}return !!best;
+  }
+  // ----- the race screen: one canvas and the controls, kept while the screen is open so redraws don't reset them -----
+  function rcScene(g){
+    var seat=gSeat(g),r={gid:g.id,born:g.created_at,local:!!g.local,seat:seat,cars:{},R:{},oils:[],gone:{},seenEv:{},evq:[],evn:0,ptr:{},keys:0,tilt:null,tiltV:0,
+      raf:0,lt:0,acc:0,sentAt:0,saveAt:0,phase:'',cd:99,lapSeen:1,endPlayed:false,finTry:0,wait:null,eng:null,cpu:null};
+    (g.players||[]).forEach(function(u,i){r.cars[i]=rcCar(i)});
+    if(r.local)r.cpu={lvl:g.lvl==='normal'?'normal':'easy'};
+    if(!r.local&&seat>=0){try{var sv=JSON.parse(localStorage.getItem('talk_race')||'null');if(sv&&sv.g===g.id&&sv.c){Object.assign(r.cars[seat],sv.c);r.lapSeen=rcLap(r.cars[seat])}}catch(e){}}
+    var wrap=el('div','rwrap'),cv=el('canvas');cv.setAttribute('role','img');cv.setAttribute('aria-label','The race track');wrap.appendChild(cv);r.wrap=wrap;r.cv=cv;
+    var ctl=el('div','rctls'),row=el('div','rctl');
+    function arrow(d){var s=svgEl('svg',{viewBox:'0 0 24 24',width:'34',height:'34',fill:'none',stroke:'currentColor','stroke-width':'2.6','stroke-linecap':'round','stroke-linejoin':'round'});s.appendChild(svgEl('path',{d:d<0?'M15 5l-7 7 7 7':'M9 5l7 7-7 7'}));return s}
+    var bl=el('button','rl'),bi=el('button','ri'),br=el('button','rr');[bl,bi,br].forEach(function(b){b.type='button'});
+    bl.setAttribute('aria-label','Steer left');br.setAttribute('aria-label','Steer right');bl.appendChild(arrow(-1));br.appendChild(arrow(1));
+    bi.setAttribute('aria-label','Use your power-up');bi.disabled=true;
+    row.appendChild(bl);row.appendChild(bi);row.appendChild(br);ctl.appendChild(row);
+    function hold(b,d){
+      b.addEventListener('pointerdown',function(e){e.preventDefault();try{b.setPointerCapture(e.pointerId)}catch(x){}r.ptr[e.pointerId]=d;b.classList.add('on');gAudio()});
+      ['pointerup','pointercancel','lostpointercapture'].forEach(function(n){b.addEventListener(n,function(e){delete r.ptr[e.pointerId];b.classList.remove('on')})});
+      b.addEventListener('contextmenu',function(e){e.preventDefault()});
+    }
+    hold(bl,-1);hold(br,1);
+    bi.addEventListener('pointerdown',function(e){e.preventDefault();rcUse(r,r.seat,true)});
+    // tapping the left or right half of the track steers too
+    cv.addEventListener('pointerdown',function(e){e.preventDefault();var b=cv.getBoundingClientRect();r.ptr[e.pointerId]=(e.clientX-b.left)<b.width/2?-1:1;try{cv.setPointerCapture(e.pointerId)}catch(x){}gAudio()});
+    ['pointerup','pointercancel','lostpointercapture'].forEach(function(n){cv.addEventListener(n,function(e){delete r.ptr[e.pointerId]})});
+    cv.addEventListener('contextmenu',function(e){e.preventDefault()});
+    var mode=el('div','rmode');mode.appendChild(el('span','','Steer with'));var seg=el('div','gseg');
+    var mb=el('button','','Buttons'),mt=el('button','','Tilt');[mb,mt].forEach(function(b){b.type='button';seg.appendChild(b)});mode.appendChild(seg);ctl.appendChild(mode);
+    r.mb=mb;r.mt=mt;r.bi=bi;r.ctl=ctl;
+    mb.onclick=function(){rcTilt(r,false)};mt.onclick=function(){rcTilt(r,true)};
+    if(!window.DeviceOrientationEvent||!('ontouchstart' in window))mode.hidden=true;
+    rcModePaint(r);
+    if(!r.local&&!RCOFFok)rcSync();
+    return r;
+  }
+  function rcModePaint(r){r.mb.className=r.tilt?'':'on';r.mt.className=r.tilt?'on':''}
+  function rcOri(e){if(!RC||!RC.tilt)return;var ang=(screen.orientation&&screen.orientation.angle)||+window.orientation||0,v;
+    if(e.gamma==null)return;RC.tiltAt=Date.now();
+    v=ang===90?e.beta:(ang===-90||ang===270)?-e.beta:ang===180?-e.gamma:e.gamma;v=+v||0;
+    RC.tiltV=Math.abs(v)<3?0:Math.max(-1,Math.min(1,(v-(v>0?3:-3))/18))}
+  async function rcTilt(r,on){
+    if(on){
+      try{if(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function'){var p=await DeviceOrientationEvent.requestPermission();if(p!=='granted'){toast('Talk needs motion access to steer by tilting. You can use the buttons instead.');return}}}catch(e){toast('Tilt steering isn\u2019t available here. Use the buttons.');return}
+      window.addEventListener('deviceorientation',rcOri);r.tilt=true;r.tiltAt=0;var t0=Date.now();
+      setTimeout(function(){if(r.tilt&&!(r.tiltAt>=t0)){r.tilt=false;rcModePaint(r);toast('Tilt steering isn\u2019t working on this phone. Use the buttons.')}},1600);
+    }else{r.tilt=false;r.tiltV=0}
+    try{localStorage.setItem('talk_race_tilt',r.tilt?'1':'0')}catch(e){}
+    rcModePaint(r);
+  }
+  function rcSteer(r){var s=r.keys;for(var k in r.ptr)s+=r.ptr[k];if(r.tilt)s+=r.tiltV;return Math.max(-1,Math.min(1,s))}
+  function rcItemPaint(r){
+    var c=r.cars[r.seat],it=c&&c.item,b=r.bi;if(b._it===it)return;b._it=it;b.innerHTML='';b.disabled=!it;b.classList.toggle('has',!!it);
+    var s=svgEl('svg',{viewBox:'0 0 24 24',width:'30',height:'30',fill:it==='boost'?'currentColor':'none',stroke:'currentColor','stroke-width':'2','stroke-linecap':'round','stroke-linejoin':'round'});
+    if(it==='boost')s.appendChild(svgEl('path',{d:'M13 2 4 14h7l-1 8 9-12h-7z'}));
+    else if(it==='oil'){s.appendChild(svgEl('path',{d:'M12 3c3 4 6 7.2 6 10.5a6 6 0 0 1-12 0C6 10.2 9 7 12 3z'}))}
+    else s.appendChild(svgEl('rect',{x:'6',y:'6',width:'12',height:'12',rx:'3','stroke-dasharray':'3 3'}));
+    b.appendChild(s);b.setAttribute('aria-label',it==='boost'?'Use your speed boost':it==='oil'?'Drop your oil slick':'Power-up: drive over a box to get one');
+  }
+  // a power-up: boost goes faster for a moment; an oil slick is dropped behind and spins out whoever drives over it
+  function rcUse(r,seat,mine){
+    var g=G[r.gid],c=r.cars[seat],t=rcNow(g);if(!c||!c.item||c.fin!=null||t==null||t<0||g.status!=='active')return;
+    var it=c.item;c.item=null;
+    if(it==='boost'){c.boost=2.2;if(mine||r.local)gPlay('boost')}
+    else{var id=(r.local?'s':String(me.id).slice(0,6))+'.'+seat+'.'+(++r.evn),ox=c.x-Math.cos(c.a)*17,oy=c.y-Math.sin(c.a)*17;
+      r.oils.push({id:id,x:ox,y:oy,by:seat,at:t});if(mine||r.local)gPlay('oil');
+      if(!r.local)rcEv(r,{k:'o',o:id,x:Math.round(ox*10),y:Math.round(oy*10)})}
+    if(mine)rcItemPaint(r);
+  }
+  function rcEv(r,e){e.i=String(me.id).slice(0,6)+'e'+(++r.evn);e.n=0;r.evq.push(e);r.seenEv[e.i]=1}
+  function rcSend(r,g){
+    var c=r.cars[r.seat],ch=typCh[g.chat_id];if(!c||!ch)return;var t=rcNow(g);
+    var p={u:me.id,g:g.id,t:t==null?null:Math.round(t),x:Math.round(c.x*10),y:Math.round(c.y*10),a:Math.round(rcWrap(c.a)*100),v:Math.round(c.v),p:c.prog,f:(c.spin>0?1:0)|(c.boost>0?2:0),fin:c.fin!=null?1:0};
+    // events (oil dropped or wiped) ride along in the next few updates, so one lost update doesn't lose them
+    var ev=r.evq.filter(function(e){return e.n<4});if(ev.length){p.e=ev.map(function(e){e.n++;var o={};for(var k in e)if(k!=='n')o[k]=e[k];return o})}
+    r.evq=r.evq.filter(function(e){return e.n<4});
+    try{var x=ch.send({type:'broadcast',event:'race',payload:p});if(x&&x.catch)x.catch(noop)}catch(e){}
+  }
+  function rcHeard(cid,p){
+    var r=RC;if(!r||!p||!me||typeof p.u!=='string'||p.u===me.id||blocked[p.u]||p.g!==r.gid)return;
+    var g=G[r.gid];if(!g||g.chat_id!==cid)return;var seat=(g.players||[]).indexOf(p.u);if(seat<0||seat===r.seat)return;
+    var n=[p.x,p.y,p.a,p.v,p.p];for(var i=0;i<n.length;i++)if(typeof n[i]!=='number'||!isFinite(n[i]))return;
+    var R=r.R[seat]||(r.R[seat]={buf:[],d:250,seen:0});R.seen=Date.now();
+    var mine=rcNow(g),pt=typeof p.t==='number'?p.t:mine;
+    if(mine!=null&&pt!=null){var lag=mine-pt;R.d=lag>R.d?R.d*.8+lag*.2:R.d*.98+lag*.02}
+    var s={t:pt==null?0:pt,x:p.x/10,y:p.y/10,a:p.a/100,v:p.v,p:p.p,f:p.f|0,fin:!!p.fin};
+    if(pt==null)R.buf=[s];else{R.buf.push(s);R.buf.sort(function(a,b){return a.t-b.t});if(R.buf.length>30)R.buf.shift()}
+    (Array.isArray(p.e)?p.e:[]).slice(0,12).forEach(function(e){
+      if(!e||typeof e.i!=='string'||r.seenEv[e.i])return;r.seenEv[e.i]=1;
+      if(e.k==='o'&&typeof e.o==='string'&&!r.gone[e.o]&&!r.oils.some(function(o){return o.id===e.o})&&isFinite(e.x)&&isFinite(e.y))r.oils.push({id:e.o,x:e.x/10,y:e.y/10,by:seat,at:mine==null?0:mine});
+      else if(e.k==='x'&&typeof e.o==='string'){r.gone[e.o]=1;r.oils=r.oils.filter(function(o){return o.id!==e.o})}
+    });
+  }
+  // where another player's car is right now: a moment back in time, between two updates; a little ahead if updates are late
+  function rcRemote(r,seat,now){
+    var R=r.R[seat],b=R&&R.buf;if(!b||!b.length)return null;
+    var rt=now==null?b[b.length-1].t:now-Math.max(90,Math.min(800,R.d+70)),i;
+    if(now==null||b.length===1||rt<=b[0].t){var f0=b[rt<=b[0].t?0:b.length-1];return {x:f0.x,y:f0.y,a:f0.a,v:f0.v,p:f0.p,f:f0.f,fin:f0.fin}}
+    for(i=b.length-1;i>0;i--)if(b[i-1].t<=rt)break;
+    var A=b[i-1],B=b[i];
+    if(rt<=B.t){var k=(rt-A.t)/((B.t-A.t)||1);return {x:A.x+(B.x-A.x)*k,y:A.y+(B.y-A.y)*k,a:A.a+rcWrap(B.a-A.a)*k,v:B.v,p:A.p+(B.p-A.p)*k,f:B.f,fin:B.fin}}
+    var L=b[b.length-1],ex=Math.min(450,rt-L.t)/1000;if(L.f&1||L.fin)ex=0;
+    return {x:L.x+Math.cos(L.a)*L.v*ex,y:L.y+Math.sin(L.a)*L.v*ex,a:L.a,v:L.v,p:L.p,f:L.f,fin:L.fin};
+  }
+  // what is drawn: eased toward the estimate so a late or lost update never makes the car jump
+  function rcViews(r,t,dt){
+    for(var s in r.R){var R=r.R[s],e=rcRemote(r,+s,t);if(!e)continue;var v=R.show;
+      if(!v||Math.hypot(e.x-v.x,e.y-v.y)>60||dt<=0){R.show=e;continue}
+      var k=1-Math.exp(-dt*9);v.x+=(e.x-v.x)*k;v.y+=(e.y-v.y)*k;v.a+=rcWrap(e.a-v.a)*k;v.p+=(e.p-v.p)*k;v.v=e.v;v.f=e.f;v.fin=e.fin}
+  }
+  function rcFrame(ts){
+    var r=RC;if(!r)return;r.raf=0;
+    var g=G[r.gid];if(!g||gOpen!==r.gid||!r.cv.isConnected){rcStop();return}
+    var dt=r.lt?Math.min(.05,(ts-r.lt)/1000):0;r.lt=ts;
+    var t=rcNow(g),run=g.status==='active'&&t!=null&&t>=0,seat=r.seat,c=r.cars[seat];
+    if(!r.local)rcViews(r,t,dt);
+    if(run){
+      r.acc+=dt;var h=1/60,n=0;
+      while(r.acc>=h&&n<6){r.acc-=h;n++;
+        if(c)rcStep(c,c.fin==null?rcSteer(r):0,h,1);
+        if(r.local){var o=r.cars[1],ai=rcAi(o,r.cpu.lvl,c,t);rcStep(o,o.fin==null?ai.s:0,h,ai.k);if(ai.use)rcUse(r,1,false);if(c&&rcBump(c,o))rcBump(o,c)}
+        else if(c){for(var s in r.R){var ro=r.R[s].show;if(ro)rcBump(c,{x:ro.x,y:ro.y})}}
+      }
+      if(r.acc>h)r.acc=0;
+      for(var si in r.cars){var cc=r.cars[si];if(!r.local&&+si!==seat)continue;rcPads(r,+si,cc,t);rcOils(r,+si,cc,t)}
+      r.oils=r.oils.filter(function(o){return t-o.at<25000});
+      if(c&&c.fin==null){var lp=rcLap(c);if(lp>r.lapSeen){r.lapSeen=lp;gPlay('lap')}}
+      if(c&&c.fin==null&&c.prog>=RLAPS*RT.N){c.fin=t;rcFinish(r,g,seat)}
+      if(r.local){var oc=r.cars[1];if(oc.fin==null&&oc.prog>=RLAPS*RT.N){oc.fin=t;rcFinish(r,g,1)}}
+      if(!r.local&&c&&Date.now()-r.saveAt>1000){r.saveAt=Date.now();try{localStorage.setItem('talk_race',JSON.stringify({g:r.gid,c:{x:c.x,y:c.y,a:c.a,idx:c.idx,prog:c.prog,item:c.item,fin:c.fin,lapSeen:0}}))}catch(e){}}
+    }
+    if(t!=null&&t<0&&g.status==='active'){var cd=Math.ceil(-t/1000);if(cd!==r.cd&&cd<=3){r.cd=cd;gPlay('beep')}}
+    if(run&&r.cd!==0){r.cd=0;gPlay('go')}
+    if(!r.local&&c&&g.status==='active'&&Date.now()-r.sentAt>=RSEND){r.sentAt=Date.now();rcSend(r,g)}
+    var ph=g.status!=='active'?'end':t==null?'wait':t<0?'cd':'run';if(ph!==r.phase){r.phase=ph;if(ph!=='end')$('#gSt').textContent=rcStatus(g)}
+    if(g.status==='done'&&!r.endPlayed){r.endPlayed=true;if(seat>=0)setTimeout(function(){gPlay(g.winner===me.id?'win':'lose')},250);try{localStorage.removeItem('talk_race')}catch(e){}}
+    rcEngine(r,run&&c&&c.fin==null?c.v:0);
+    if(c)rcItemPaint(r);
+    rcDraw(r,g,t);
+    r.raf=requestAnimationFrame(rcFrame);
+  }
+  function rcPads(r,seat,c,t){
+    if(c.fin!=null)return;
+    for(var i=0;i<RT.pads.length;i++){var p=RT.pads[i];if(c.pads[i]>t)continue;if(Math.hypot(c.x-p[0],c.y-p[1])<12){c.pads[i]=t+5000;
+      if(!c.item){c.item=Math.random()<.55?'boost':'oil';c.hold=0;if(seat===r.seat)gPlay('pick')}}}
+  }
+  function rcOils(r,seat,c,t){
+    for(var i=0;i<r.oils.length;i++){var o=r.oils[i];if(o.by===seat&&t-o.at<1200)continue;
+      if(Math.hypot(c.x-o.x,c.y-o.y)<11&&c.spin<=0&&c.fin==null){c.spin=1.05;c.boost=0;r.oils.splice(i,1);r.gone[o.id]=1;
+        if(seat===r.seat||r.local)gPlay('spin');if(!r.local)rcEv(r,{k:'x',o:o.id});return}}
+  }
+  // the first car over the line: online, the server decides who was first; it is asked again if the network drops it
+  async function rcFinish(r,g,seat){
+    if(r.local){
+      var sg=G.solo;if(!sg||sg.status!=='active')return;var win=seat;
+      var ng=Object.assign({},sg,{status:'done',winner:sg.players[win],result:soloResult(sg,win),state:Object.assign({},sg.state,{ft:r.cars[seat].fin,fs:seat}),updated_at:new Date(Date.now()+(++soloN)).toISOString()});
+      gPut(ng,true);return;
+    }
+    $('#gSt').textContent='You finished! Checking who was first\u2026';
+    for(var i=0;i<6;i++){
+      try{var ng2=await rpc('game_move',{gid:g.id,mv:{t:'fin'}});gPut(ng2,true);return}
+      catch(e){var m=String(e&&e.message||'');if(/over|not playing|not found/i.test(m)){gRefetch(g.id);return}
+        await new Promise(function(res){setTimeout(res,800*(i+1))});if(!G[g.id]||G[g.id].status!=='active')return}
+    }
+    toast('Could not reach Talk to record your finish. Check your connection.');gRefetch(g.id);
+  }
+  function rcStatus(g){
+    var st=g.state||{},seat=gSeat(g),t=rcNow(g),rd=st.rd||[];
+    if(t==null){if(seat<0)return 'Waiting for the drivers to get ready';return rd[seat]?'Waiting for '+gName(g,1-seat)+' to tap Ready':'Tap Ready when you\u2019re set'}
+    if(t<0)return 'Get ready\u2026';
+    return seat<0?'The race is on':'Race on! First to finish 3 laps wins';
+  }
+  // a soft engine hum that rises with speed; silent when game sound is off
+  function rcEngine(r,v){
+    var ac=gSnd&&v>0?gAudio():null;
+    if(!ac){if(r.eng){try{r.eng.g.gain.setTargetAtTime(0.0001,r.eng.c.currentTime,.05)}catch(e){}}return}
+    try{if(!r.eng){var o=ac.createOscillator(),o2=ac.createOscillator(),f=ac.createBiquadFilter(),gn=ac.createGain();o.type='sawtooth';o2.type='square';f.type='lowpass';f.frequency.value=520;gn.gain.value=0.0001;
+        o.connect(f);o2.connect(f);f.connect(gn);gn.connect(ac.destination);o.start();o2.start();r.eng={o:o,o2:o2,g:gn,c:ac}}
+      var t=ac.currentTime;r.eng.o.frequency.setTargetAtTime(48+v*1.05,t,.08);r.eng.o2.frequency.setTargetAtTime(24+v*.52,t,.08);r.eng.g.gain.setTargetAtTime(.028,t,.1)}catch(e){}
+  }
+  function rcStop(){
+    var r=RC;if(!r)return;if(r.raf)cancelAnimationFrame(r.raf);r.raf=0;r.lt=0;
+    if(r.eng){try{r.eng.o.stop();r.eng.o2.stop();r.eng.g.disconnect()}catch(e){}r.eng=null}
+    clearInterval(r.wait);r.wait=null;r.ptr={};r.keys=0;
+  }
+  function rcKey(e,down){
+    if(!RC||gOpen!==RC.gid||!$('#game').classList.contains('on'))return;var k=e.key;
+    if(k==='ArrowLeft'||k==='a'||k==='A'||k==='ArrowRight'||k==='d'||k==='D'){e.preventDefault();var L=k==='ArrowLeft'||k==='a'||k==='A';
+      RC.kl=L?down:RC.kl;RC.kr=L?RC.kr:down;RC.keys=(RC.kr?1:0)-(RC.kl?1:0)}
+    else if(down&&(k===' '||k==='ArrowUp')){e.preventDefault();rcUse(RC,RC.seat,true)}
+  }
+  document.addEventListener('keydown',function(e){rcKey(e,true)});
+  document.addEventListener('keyup',function(e){rcKey(e,false)});
+  window.addEventListener('blur',function(){if(RC){RC.ptr={};RC.keys=0;RC.kl=RC.kr=false}});
+  // drawing: the track is painted once into a picture; each frame only adds boxes, oil, the cars and the numbers
+  function rcSize(r){
+    var cv=r.cv,bw=Math.min(440,(cv.parentNode&&cv.parentNode.clientWidth)||Math.min(440,window.innerWidth-28)),ah=Math.max(260,window.innerHeight-330);
+    var w=Math.max(200,Math.min(bw,ah*RW/RH)),dpr=Math.min(2,window.devicePixelRatio||1),pw=Math.round(w*dpr);
+    if(r.pw===pw)return;r.pw=pw;r.sc=pw/RW;cv.width=pw;cv.height=Math.round(pw*RH/RW);cv.style.width=w+'px';cv.style.height=(w*RH/RW)+'px';r.bg=rcPaintTrack(pw,r.sc);
+  }
+  function rcPath(x,P){x.beginPath();for(var i=0;i<=P.length;i++){var p=P[i%P.length];if(i)x.lineTo(p[0],p[1]);else x.moveTo(p[0],p[1])}x.closePath()}
+  function rcPaintTrack(pw,sc){
+    var c=document.createElement('canvas');c.width=pw;c.height=Math.round(pw*RH/RW);var x=c.getContext('2d');x.scale(sc,sc);
+    var gr=x.createLinearGradient(0,0,RW,RH);gr.addColorStop(0,'#13392f');gr.addColorStop(1,'#0d2b2a');x.fillStyle=gr;x.fillRect(0,0,RW,RH);
+    // mown stripes and a few bushes, the same every time
+    x.fillStyle='rgba(255,255,255,.025)';for(var i=0;i<RH;i+=28)x.fillRect(0,i,RW,14);
+    var seed=7;function rn(){seed=(seed*16807)%2147483647;return seed/2147483647}
+    for(i=0;i<46;i++){var bx=rn()*RW,by=rn()*RH;if(rcNear(bx,by).d<RT.W/2+14)continue;var br=3+rn()*5;x.fillStyle='rgba(0,0,0,.25)';x.beginPath();x.arc(bx+1.5,by+2,br,0,7);x.fill();
+      x.fillStyle=rn()<.5?'#1f6b4f':'#2a7d57';x.beginPath();x.arc(bx,by,br,0,7);x.fill();x.fillStyle='rgba(255,255,255,.12)';x.beginPath();x.arc(bx-br*.3,by-br*.3,br*.45,0,7);x.fill()}
+    x.lineJoin='round';x.lineCap='round';var P=RT.P;
+    rcPath(x,P);x.strokeStyle='rgba(0,0,0,.35)';x.lineWidth=RT.W+10;x.stroke();
+    // kerbs: coral and white blocks along both edges
+    rcPath(x,P);x.strokeStyle='#f4f1ea';x.lineWidth=RT.W+6;x.stroke();
+    x.setLineDash([7,7]);rcPath(x,P);x.strokeStyle='#ff7a6b';x.lineWidth=RT.W+6;x.stroke();x.setLineDash([]);
+    rcPath(x,P);var ag=x.createLinearGradient(0,0,RW,RH);ag.addColorStop(0,'#2e3350');ag.addColorStop(1,'#262a44');x.strokeStyle=ag;x.lineWidth=RT.W;x.stroke();
+    rcPath(x,P);x.strokeStyle='rgba(255,255,255,.035)';x.lineWidth=RT.W*.55;x.stroke();
+    x.setLineDash([9,11]);rcPath(x,P);x.strokeStyle='rgba(233,237,255,.28)';x.lineWidth=1.4;x.stroke();x.setLineDash([]);
+    // the start line: a checked band across the road
+    var s0=RT.P[0],a0=RT.A[0];x.save();x.translate(s0[0],s0[1]);x.rotate(a0);
+    for(var row=0;row<2;row++)for(var col=0;col<8;col++){x.fillStyle=(row+col)%2?'#0b0e1f':'#f4f1ea';x.fillRect(-3+row*3,-RT.W/2+col*RT.W/8,3,RT.W/8)}
+    x.restore();
+    // starting boxes painted on the road
+    x.strokeStyle='rgba(244,241,234,.5)';x.lineWidth=1.2;[11,-11].forEach(function(sd){var q=RT.at(RT.N-7,sd);x.save();x.translate(q[0],q[1]);x.rotate(q[2]);x.strokeRect(-11,-7,22,14);x.restore()});
+    return c;
+  }
+  function rcDrawCar(x,c,col,me2,t){
+    x.save();x.translate(c.x,c.y);x.rotate(c.a);
+    if(c.f&2||c.boost>0){var fl=6+Math.sin((t||0)/40)*2;var gg=x.createLinearGradient(-10,0,-10-fl*2,0);gg.addColorStop(0,'rgba(255,214,102,.95)');gg.addColorStop(1,'rgba(255,122,107,0)');x.fillStyle=gg;
+      x.beginPath();x.moveTo(-9,-3.5);x.lineTo(-10-fl*2,0);x.lineTo(-9,3.5);x.fill()}
+    x.fillStyle='rgba(0,0,0,.35)';x.beginPath();x.ellipse(1.5,2,11,6.5,0,0,7);x.fill();
+    x.fillStyle='#111426';[[-6,-6.2],[5,-6.2],[-6,4.2],[5,4.2]].forEach(function(w){x.fillRect(w[0],w[1],4.4,2)});
+    x.fillStyle=col;x.beginPath();x.moveTo(-9.5,-4.4);x.quadraticCurveTo(-10,-5.6,-7,-5.6);x.lineTo(5,-5.2);x.quadraticCurveTo(10.5,-4.2,10.5,0);x.quadraticCurveTo(10.5,4.2,5,5.2);x.lineTo(-7,5.6);x.quadraticCurveTo(-10,5.6,-9.5,4.4);x.closePath();x.fill();
+    x.fillStyle='rgba(255,255,255,.85)';x.fillRect(-9,-1,17,2);
+    x.fillStyle='rgba(8,11,26,.8)';x.beginPath();x.moveTo(3.2,-3.8);x.quadraticCurveTo(6,-3,6.2,0);x.quadraticCurveTo(6,3,3.2,3.8);x.lineTo(1.4,3.2);x.lineTo(1.4,-3.2);x.closePath();x.fill();
+    x.fillStyle='rgba(8,11,26,.55)';x.fillRect(-5.6,-3.4,2.4,6.8);
+    x.fillStyle='#fff6c9';x.fillRect(9.4,-3.6,1.2,1.6);x.fillRect(9.4,2,1.2,1.6);
+    if(me2){x.strokeStyle='rgba(255,255,255,.9)';x.lineWidth=1;x.beginPath();x.ellipse(0,0,15,10,0,0,7);x.setLineDash([2.5,3]);x.stroke();x.setLineDash([])}
+    x.restore();
+  }
+  function rcOrd(n){if(TalkLang.get()==='fr')return n===1?'1er':n+'e';return n===1?'1st':n===2?'2nd':n+'th'}
+  function rcDraw(r,g,t){
+    rcSize(r);var cv=r.cv,x=cv.getContext('2d'),sc=r.sc,fr=TalkLang.get()==='fr',run=t!=null&&t>=0;
+    x.setTransform(1,0,0,1,0,0);x.drawImage(r.bg,0,0);x.setTransform(sc,0,0,sc,0,0);
+    var mine=r.cars[r.seat],tt=t==null?0:t;
+    RT.pads.forEach(function(p,i){var up=!mine||mine.pads[i]<=tt;x.save();x.translate(p[0],p[1]);x.rotate(p[2]+Math.PI/4+(up?tt/900:0));
+      if(up){x.shadowColor='rgba(124,92,255,.9)';x.shadowBlur=8*sc;var pg=x.createLinearGradient(-6,-6,6,6);pg.addColorStop(0,'#9b82ff');pg.addColorStop(1,'#2ee6c5');x.fillStyle=pg;x.fillRect(-5.5,-5.5,11,11);x.shadowBlur=0;
+        x.rotate(-Math.PI/4-tt/900);x.fillStyle='#0b0e1f';x.font='bold 8px Manrope,sans-serif';x.textAlign='center';x.textBaseline='middle';x.fillText('?',0,.5)}
+      else{x.strokeStyle='rgba(155,130,255,.35)';x.lineWidth=1;x.strokeRect(-4,-4,8,8)}
+      x.restore()});
+    r.oils.forEach(function(o){x.save();x.translate(o.x,o.y);x.fillStyle='rgba(5,6,12,.85)';x.beginPath();x.ellipse(0,0,9,6.5,.6,0,7);x.fill();x.beginPath();x.arc(5,4,3,0,7);x.arc(-6,-2,2.5,0,7);x.fill();
+      x.fillStyle='rgba(124,92,255,.35)';x.beginPath();x.ellipse(-2,-1.5,4,1.6,.6,0,7);x.fill();x.fillStyle='rgba(46,230,197,.25)';x.beginPath();x.ellipse(2,1.5,3,1.1,.6,0,7);x.fill();x.restore()});
+    var best=null,others=[];
+    for(var s=0;s<(g.players||[]).length;s++){if(s===r.seat)continue;
+      var R=r.R[s],oc=r.local?r.cars[s]:R&&R.show;if(!oc){oc=r.cars[s]}
+      // for 1st or 2nd, allow for how far behind the other car is drawn
+      var opg=oc.p!=null?oc.p+(oc.fin?0:(oc.v||0)*((R&&R.d)||0)/1000*RT.N/RT.L):oc.prog;
+      others.push({s:s,c:oc});if(best==null||opg>best)best=opg}
+    others.forEach(function(o){rcDrawCar(x,{x:o.c.x,y:o.c.y,a:o.c.a,f:o.c.f||((o.c.boost>0)?2:0),boost:o.c.boost},RCOL[o.s%2],false,tt)});
+    if(mine)rcDrawCar(x,mine,RCOL[r.seat%2],true,tt);
+    // numbers on top
+    x.setTransform(1,0,0,1,0,0);var W=cv.width,H=cv.height,u=W/RW;
+    function pill(tx,px,py,al,col){x.font='700 '+Math.round(13*u)+'px Manrope,sans-serif';var w=x.measureText(tx).width+16*u,hh=24*u,l=al==='r'?px-w:al==='c'?px-w/2:px;
+      x.fillStyle='rgba(8,11,26,.72)';x.beginPath();if(x.roundRect)x.roundRect(l,py,w,hh,12*u);else x.rect(l,py,w,hh);x.fill();x.fillStyle=col||'#e9edff';x.textAlign='left';x.textBaseline='middle';x.fillText(tx,l+8*u,py+hh/2+.5*u)}
+    if(mine){pill((fr?'Tour ':'Lap ')+rcLap(mine)+'/'+RLAPS,10*u,10*u,'l');
+      if(run&&best!=null){var pos=mine.fin!=null&&!others.some(function(o){return o.c.fin})?1:(mine.prog>=best?1:2);pill(rcOrd(pos),W-10*u,10*u,'r',pos===1?'#2ee6c5':'#ff7a6b')}}
+    if(!r.local&&run&&g.status==='active'){others.forEach(function(o){var R=r.R[o.s];if(!R||!R.seen||Date.now()-R.seen>2500)pill((fr?'Connexion lente : ':'Slow connection: ')+((g.names||[])[o.s]||'?'),W/2,H-34*u,'c','#f2b632')})}
+    var big=null,sub=null;
+    if(g.status==='active'&&t!=null&&t<0){var n=Math.ceil(-t/1000);big=n>3?'':String(n)}
+    else if(g.status==='active'&&run&&t<800)big=fr?'Partez !':'GO!';
+    else if(g.status==='active'&&mine&&mine.fin!=null){big=fr?'Arriv\u00e9e !':'Finish!';sub=fr?'On v\u00e9rifie qui est premier\u2026':'Checking who was first\u2026'}
+    else if(g.status==='done'){var won=r.seat>=0&&g.winner===me.id;big=r.seat<0?(fr?'Course finie':'Race over'):won?(fr?'Vous gagnez !':'You win!'):(fr?'Perdu':'You lost');
+      var ft=g.state&&g.state.ft;if(typeof ft==='number')sub=(fr?'Temps du gagnant : ':'Winning time: ')+(ft/1000).toFixed(1)+' s'}
+    if(big){x.fillStyle='rgba(8,11,26,.45)';x.fillRect(0,H/2-46*u,W,(sub?104:84)*u);x.fillStyle='#e9edff';x.textAlign='center';x.textBaseline='middle';x.font='800 '+Math.round(44*u)+'px Unbounded,Manrope,sans-serif';x.fillText(big,W/2,H/2-6*u);
+      if(sub){x.font='600 '+Math.round(14*u)+'px Manrope,sans-serif';x.fillStyle='#9aa3cf';x.fillText(sub,W/2,H/2+34*u)}}
+  }
+  // what gDraw shows for a race: the kept canvas and controls, plus the Ready button before the start
+  function gRace(g,seat,my,bd,ft){
+    if(!RC||RC.gid!==g.id||RC.born!==g.created_at){rcStop();RC=rcScene(g);try{if(localStorage.getItem('talk_race_tilt')==='1'&&!(window.DeviceOrientationEvent&&typeof DeviceOrientationEvent.requestPermission==='function'))rcTilt(RC,true)}catch(e){}}
+    var r=RC,st=g.state||{};r.seat=seat;
+    bd.appendChild(r.wrap);
+    if(g.status==='active'&&seat>=0&&!g.local&&typeof st.go!=='number'){
+      var rd=(st.rd||[])[seat];
+      if(!rd){var b=gBtn('btn','I\u2019m ready',async function(){b.disabled=true;b.textContent='\u2026';if(!RCOFFok)await rcSync();
+          try{var ng=await rpc('game_move',{gid:g.id,mv:{t:'ready'}});gPut(ng,true)}catch(e){toast(gErr(e));b.disabled=false;b.textContent='I\u2019m ready'}});ft.appendChild(b)}
+      // the other phone's Ready arrives live; this also checks now and then in case that update is missed
+      if(!r.wait)r.wait=setInterval(function(){var cg=G[r.gid];if(!cg||cg.status!=='active'||typeof (cg.state||{}).go==='number'||gOpen!==r.gid){clearInterval(r.wait);r.wait=null;return}gRefetch(r.gid)},2500);
+    }
+    if(typeof st.go==='number'&&!g.local&&!RCOFFok)rcSync();
+    if(seat>=0&&g.status==='active')ft.appendChild(r.ctl);
+    if(g.status==='active'&&seat>=0)bd.appendChild(el('p','wclue',g.local?'Three laps against the computer. Drive over the ? boxes for a boost or an oil slick.':'Drive over the ? boxes for a speed boost or an oil slick, then tap the middle button to use it.'));
+    rcSize(r);if(!r.raf){r.lt=0;r.raf=requestAnimationFrame(rcFrame)}
+  }
+  /*RACE-END*/
   // ----- game sounds: made on the phone with Web Audio, no sound files. Off or on is kept on this device -----
   var gSnd=true,gAC=null;try{gSnd=localStorage.getItem('talk_gsound')!=='off'}catch(e){}
   function acGet(){try{if(!gAC){var A=window.AudioContext||window.webkitAudioContext;if(!A)return null;gAC=new A()}if(gAC.state==='suspended')gAC.resume();return gAC}catch(e){return null}}
@@ -3217,6 +3588,13 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
     else if(k==='xo'){gTone(ac,1568,t,0.55,'sine',0.17);gTone(ac,2349,t,0.4,'sine',0.07);gTone(ac,3136,t+0.01,0.22,'sine',0.04)}
     else if(k==='xo2'){gTone(ac,1175,t,0.5,'sine',0.15);gTone(ac,1760,t,0.35,'sine',0.06)}
     else if(k==='pop'){gTone(ac,520,t,0.14,'sine',0.22,1250)}
+    else if(k==='beep'){gTone(ac,660,t,0.18,'square',0.09)}
+    else if(k==='go'){gTone(ac,1320,t,0.45,'square',0.1);gTone(ac,990,t,0.45,'sine',0.08)}
+    else if(k==='lap'){gTone(ac,880,t,0.12,'triangle',0.16);gTone(ac,1175,t+0.1,0.2,'triangle',0.16)}
+    else if(k==='pick'){[784,988,1319].forEach(function(f,j){gTone(ac,f,t+j*0.05,0.16,'sine',0.14)})}
+    else if(k==='boost'){gTone(ac,180,t,0.5,'sawtooth',0.08,720);gNoise(ac,t,0.4,0.25,1800)}
+    else if(k==='oil'){gNoise(ac,t,0.16,0.4,500);gTone(ac,220,t,0.2,'sine',0.14,110)}
+    else if(k==='spin'){gTone(ac,900,t,0.6,'sawtooth',0.06,160);gNoise(ac,t,0.5,0.35,1400)}
     }catch(e){}
   }
   function gSndPaint(){
@@ -3415,7 +3793,7 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
   var GRX=['\uD83D\uDE02','\uD83E\uDD23','\uD83D\uDE1C','\uD83D\uDE0F','\uD83D\uDE0E','\uD83D\uDD25','\uD83D\uDC4F','\uD83D\uDE2D','\uD83D\uDE31','\uD83D\uDC80','\uD83D\uDE48','\uD83C\uDF89'],gRxLast=0;
   (function(){var bar=$('#gRxBar');GRX.forEach(function(e,i){var b=el('button','',e);b.type='button';b.setAttribute('aria-label','Send '+e);b.onclick=function(){gRxSend(i)};bar.appendChild(b)})})();
   $('#gRxBtn').onclick=function(){var b=$('#gRxBar');b.classList.toggle('on');$('#gRxBtn').setAttribute('aria-expanded',b.classList.contains('on')?'true':'false')};
-  function gRxPaint(){var g=G[gOpen];$('#gRx').hidden=!(g&&!g.local&&gSeat(g)>=0&&g.status!=='invited'&&(g.players||[]).length>1)}
+  function gRxPaint(){var g=G[gOpen];$('#gRx').hidden=!(g&&!g.local&&!(g.kind==='race'&&g.status==='active')&&gSeat(g)>=0&&g.status!=='invited'&&(g.players||[]).length>1)}
   function gRxSend(i){
     var g=G[gOpen];if(!g||!me)return;var now=Date.now();if(now-gRxLast<700)return;gRxLast=now;
     $('#gRxBar').classList.remove('on');gFloat(GRX[i],'You');gPlay('pop');
@@ -3838,6 +4216,8 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
     if(kind==='word'){
       var list=(TalkLang.get()==='fr'?SWORDS_FR:SWORDS)[lvl],pk=list[Math.floor(Math.random()*list.length)];g.secret=pk[0];
       g.players=['cpu1',me.id];g.names=['Computer',me.name];g.turn=1;g.state={n:pk[0].length,s:pk[0].replace(/./g,'_'),g:'',w:0,max:6,clue:pk[1]};
+    }else if(kind==='race'){
+      g.players=[me.id,'cpu1'];g.names=[me.name,'Computer'];g.state={rd:[true,true],go:Date.now()+3600};
     }else if(kind==='ludo'){
       g.players=[me.id];g.names=[me.name];for(i=1;i<=n;i++){g.players.push('cpu'+i);g.names.push(n>1?'Computer '+i:'Computer')}
       var cnt=n+1;g.state={c:cnt===2?[0,2]:cnt===3?[0,1,2]:[0,1,2,3],t:[],out:[],r:false,six:0,d:null};for(i=0;i<cnt;i++){g.state.t.push([-1,-1,-1,-1]);g.state.out.push(false)}
@@ -3854,7 +4234,7 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
     if(win==null)return g.kind==='songo'?'Songo ended in a draw ('+g.state.s[0]+'\u2013'+g.state.s[1]+')':'It\u2019s a draw';
     return (g.players[win]===me.id?'You won ':g.names[win]+' won ')+nm+sc;
   }
-  var GT={ttt:'tic-tac-toe',c4:'Connect Four',ludo:'Ludo',songo:'Songo',word:'the word game'};
+  var GT={race:'the race',ttt:'tic-tac-toe',c4:'Connect Four',ludo:'Ludo',songo:'Songo',word:'the word game'};
   GT.duel='the wizard duel';
   function soloStep(seat,mv){
     var g=G.solo;if(!g||g.status!=='active')return;if(seat!==g.turn)throw soloErr('Wait for your turn');
@@ -3864,7 +4244,7 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
   }
   // the computer takes its turn after a short pause, once the dice and pieces have stopped moving
   function soloCpu(){
-    clearTimeout(soloT);var g=G.solo;if(!g||g.status!=='active'||g.players[g.turn]===me.id||gOpen!=='solo')return;
+    clearTimeout(soloT);var g=G.solo;if(!g||g.kind==='race'||g.status!=='active'||g.players[g.turn]===me.id||gOpen!=='solo')return;
     soloT=setTimeout(function(){
       var g=G.solo;if(!g||g.status!=='active'||g.players[g.turn]===me.id||gOpen!=='solo')return;
       if((gAn&&gAn.gid==='solo')||(gRoll&&gRoll.gid==='solo')){soloCpu();return}
@@ -3946,10 +4326,10 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
     if(!me)return;var md=$('#modal');md.innerHTML='';var card=el('div','card');card.appendChild(el('h2','','Play against the computer'));
     card.appendChild(el('p','mute','Just you and Talk. To play a friend instead, open your chat with them and tap the game button at the top.'));
     var box=el('div','gpick'),cg=G.solo;
-    if(cg&&cg.status==='active'){var cb=el('button');cb.type='button';var ci=el('span','gi');ci.appendChild(gIcon(cg.kind));cb.appendChild(ci);var ct=el('span');ct.appendChild(el('b','','Continue your game'));ct.appendChild(el('small','',GN[cg.kind]+', '+(cg.lvl==='normal'?'normal':'easy')));cb.appendChild(ct);cb.onclick=function(){close();gShow('solo');soloCpu()};box.appendChild(cb)}
-    ['ludo','ttt','word','duel'].forEach(function(k){
+    if(cg&&cg.status==='active'&&cg.kind!=='race'){var cb=el('button');cb.type='button';var ci=el('span','gi');ci.appendChild(gIcon(cg.kind));cb.appendChild(ci);var ct=el('span');ct.appendChild(el('b','','Continue your game'));ct.appendChild(el('small','',GN[cg.kind]+', '+(cg.lvl==='normal'?'normal':'easy')));cb.appendChild(ct);cb.onclick=function(){close();gShow('solo');soloCpu()};box.appendChild(cb)}
+    ['race','ludo','ttt','word','duel'].forEach(function(k){
       var b=el('button');b.type='button';var ic=el('span','gi');ic.appendChild(gIcon(k));b.appendChild(ic);
-      var t=el('span');t.appendChild(el('b','',GN[k]));t.appendChild(el('small','',k==='word'?'The computer picks a word, you guess it':k==='ludo'?'You against 1 to 3 computer players':GD[k]));b.appendChild(t);
+      var t=el('span');t.appendChild(el('b','',GN[k]));t.appendChild(el('small','',k==='race'?'Three laps against a computer car':k==='word'?'The computer picks a word, you guess it':k==='ludo'?'You against 1 to 3 computer players':GD[k]));b.appendChild(t);
       b.onclick=function(){soloOpts(k)};box.appendChild(b);
     });
     card.appendChild(box);var x=el('button','ghost','Cancel');x.style.marginTop='12px';x.style.width='100%';x.onclick=close;card.appendChild(x);
