@@ -250,7 +250,9 @@
   'Your microphone couldn’t start. Try again.':'Votre micro n’a pas pu démarrer. Réessayez.','Mic off':'Micro coupé','Mic on':'Micro activé',
   'Your mic is off. Tap to turn it on':'Votre micro est coupé. Appuyez pour l’activer','Your mic is on. Tap to turn it off':'Votre micro est activé. Appuyez pour le couper',
   'Stop talking':'Arrêter de parler','Waiting for the others to join…':'En attente des autres…','Join the voice chat':'Rejoindre le vocal',
-  'Start talking with the other players':'Parler avec les autres joueurs','Talk out loud while you play':'Parlez à voix haute pendant la partie',
+  'Start talking with the other players':'Parler avec les autres joueurs','Voice chat':'Vocal','Try again':'Réessayer','Start talking':'Commencer à parler',
+  'Turn mic on':'Activer le micro','Turn mic off':'Couper le micro','Voice chat: your mic is on':'Vocal : votre micro est activé',
+  'Voice chat: your mic is off':'Vocal : votre micro est coupé','Voice chat: someone is talking':'Vocal : quelqu’un parle','Voice chat: couldn’t connect':'Vocal : connexion impossible','Talk out loud while you play':'Parlez à voix haute pendant la partie',
   'Pick a square':'Choisissez une case','That square is taken':'Cette case est prise','Pick a column':'Choisissez une colonne','That column is full':'Cette colonne est pleine',
   'Pick a letter':'Choisissez une lettre','Wait for your turn':'Attendez votre tour','You already tried that letter':'Vous avez déjà essayé cette lettre','Pick a hole':'Choisissez un trou',
   'That hole is empty':'Ce trou est vide','Your opponent has no seeds, so give them some':'Votre adversaire n’a plus de graines, donnez-lui-en','Move a piece first':'Déplacez d’abord un pion',
@@ -368,6 +370,8 @@
     [/^(.+) rolled (\d)(.*)$/,function(m,a,d,r){return a+' a fait '+d+tail(r)}],
     [/^You are (Red|Green|Yellow|Blue)\.$/,function(m,c){return 'Vous êtes '+T(c)+'.'}],
     [/^(.+) \(mic off\)$/,'$1 (micro coupé)'],
+    [/^Couldn’t connect to (.+)\. Mobile data often blocks this\. Try again, or both use Wi-Fi\.$/,function(m,a){return 'Connexion impossible avec '+a.replace(/ \(mic off\)/g,' (micro coupé)')+'. Les données mobiles bloquent souvent cela. Réessayez, ou passez tous les deux en Wi-Fi.'}],
+    [/^Couldn’t connect to (.+)\. Check your connection and try again\.$/,function(m,a){return 'Connexion impossible avec '+a.replace(/ \(mic off\)/g,' (micro coupé)')+'. Vérifiez votre connexion et réessayez.'}],
     [/^(Talking with|Connecting to) (.+)$/,function(m,a,b){return (a==='Talking with'?'En conversation avec ':'Connexion avec ')+b.replace(/ \(mic off\)/g,' (micro coupé)')}],
     [/^(.+) (?:is|are) talking\. Join\?$/,function(m,a){return a.replace(/ \(mic off\)/g,' (micro coupé)')+(/, /.test(a)?' parlent. Rejoindre ?':' parle. Rejoindre ?')}],
     [/^Computer (\d)$/,'Ordinateur $1'],
@@ -922,14 +926,28 @@ html[data-theme=light] .c4 i{background:#eef1ff}
 @keyframes gfly{0%{transform:translate(0,0) scale(.4);opacity:0}12%{opacity:1;transform:translate(calc(var(--sx)*.3),-12vh) scale(1.1)}65%{opacity:1}100%{transform:translate(var(--sx),-88vh) scale(1.3) rotate(14deg);opacity:0}}
 .gfn{position:absolute;bottom:20%;padding:6px 12px;border-radius:99px;background:var(--solid);border:1px solid var(--line);font-weight:700;font-size:14px;white-space:nowrap;animation:gfn 2.8s ease-out both}
 @keyframes gfn{0%{opacity:0;transform:translateY(20px)}15%{opacity:1;transform:none}80%{opacity:1}100%{opacity:0;transform:translateY(-30px)}}
-#gVoice{position:absolute;left:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));right:84px;display:flex;align-items:center;gap:8px;z-index:4;pointer-events:none}
+#gVoice{position:absolute;left:14px;bottom:calc(16px + env(safe-area-inset-bottom,0px));z-index:5}
 #gVoice[hidden]{display:none}
-#gVoice>*{pointer-events:auto}
-#gVoice .gvb{display:flex;align-items:center;gap:6px;height:48px;padding:0 16px;border-radius:99px;border:1px solid var(--line);background:var(--solid);color:var(--mist);font:inherit;font-weight:700;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.3);flex:none}
-#gVoice .gvb.join{background:var(--teal);border-color:var(--teal);color:#05081a}
-#gVoice .gvb.off{background:var(--coral);border-color:var(--coral);color:#fff}
-#gVoice .gvb.end{width:48px;padding:0;justify-content:center;background:#e5484d;border-color:#e5484d;color:#fff}
-#gVoice .gvt{font-size:13px;color:var(--dim);line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+#gvBtn{position:relative;width:56px;height:56px;border-radius:50%;border:1px solid var(--line);background:var(--solid);color:var(--mist);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 8px 24px rgba(0,0,0,.3);padding:0}
+#gvBtn svg{width:24px;height:24px}
+#gvBtn.on{background:var(--teal);border-color:var(--teal);color:#05081a}
+#gvBtn.off{background:var(--coral);border-color:var(--coral);color:#fff}
+#gvBtn.bad{background:#f5a524;border-color:#f5a524;color:#1a1200}
+#gvBtn.wait{animation:gvpulse 1.4s ease-out infinite}
+@keyframes gvpulse{0%{box-shadow:0 0 0 0 rgba(46,230,197,.6)}100%{box-shadow:0 0 0 16px rgba(46,230,197,0)}}
+@media (prefers-reduced-motion:reduce){#gvBtn.wait{animation:none}}
+#gvBtn .gvd{position:absolute;top:-2px;right:-2px;min-width:20px;height:20px;padding:0 5px;border-radius:10px;background:var(--teal);color:#05081a;font-size:12px;font-weight:800;line-height:16px;border:2px solid var(--solid);box-sizing:border-box}
+#gvBtn.bad .gvd,#gvBtn.on .gvd{background:var(--solid);color:var(--mist);border-color:currentColor}
+#gvPop{position:absolute;left:0;bottom:66px;width:min(290px,calc(100vw - 28px));box-sizing:border-box;background:var(--solid);color:var(--mist);border:1px solid var(--line);border-radius:18px;padding:14px;box-shadow:0 16px 44px rgba(0,0,0,.4);display:flex;flex-direction:column;gap:8px}
+#gvPop[hidden]{display:none}
+#gvPop>b{font-size:15px}
+#gvPop .gvt{font-size:13px;color:var(--dim);line-height:1.4;margin-bottom:2px}
+#gvPop .gvb{display:flex;align-items:center;gap:10px;width:100%;height:46px;padding:0 14px;border-radius:12px;border:1px solid var(--line);background:transparent;color:var(--mist);font:inherit;font-weight:700;cursor:pointer;text-align:left}
+#gvPop .gvb.join{background:var(--teal);border-color:var(--teal);color:#05081a}
+#gvPop .gvb.end{color:#e5484d}
+html[data-theme=light] #gvBtn{box-shadow:0 8px 22px rgba(40,50,120,.22)}
+html[data-theme=light] #gvPop{box-shadow:0 16px 44px rgba(40,50,120,.22)}
+html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
 #inst{position:fixed;left:50%;bottom:0;transform:translate(-50%,110%);width:min(520px,100%);z-index:35;background:var(--solid);border:1px solid var(--line);border-bottom:0;border-radius:24px 24px 0 0;padding:18px 18px calc(18px + env(safe-area-inset-bottom,0px));box-shadow:0 -12px 40px rgba(0,0,0,.4);transition:transform .35s cubic-bezier(.2,.8,.3,1)}
 #inst.on{transform:translate(-50%,0)}
 #inst[hidden]{display:none}
@@ -1137,7 +1155,7 @@ html[data-theme=light] .c4 i{background:#eef1ff}
     await loadBlocks();
     loadLooks().catch(noop);
     listen();refresh();loadStatus();
-    pushSync();
+    pushSync();relayGet();
     rpc('mark_all_delivered').catch(noop);
     phoneAsk();
   }
@@ -1483,7 +1501,7 @@ html[data-theme=light] .c4 i{background:#eef1ff}
       typCh[id]=sb.channel('typ:'+id,{config:{private:true,broadcast:{self:false}}})
         .on('broadcast',{event:'typing'},function(e){typHeard(id,e&&e.payload)})
         .on('broadcast',{event:'game_rx'},function(e){gRxHeard(id,e&&e.payload)})
-        .on('broadcast',{event:'gv'},function(e){gvHeard(id,e&&e.payload)})
+        .on('broadcast',{event:'gv'},function(e){gvLine(id,e&&e.payload)})
         .subscribe();
     });
   }
@@ -2798,6 +2816,22 @@ html[data-theme=light] .c4 i{background:#eef1ff}
   // The two phones swap connection details over a private channel "call:<id>" that only the
   // two people on a live call can join (database rules). A video call is the same call with kind 'video'.
   var ICE=[{urls:['stun:stun.l.google.com:19302','stun:stun1.l.google.com:19302']},{urls:'stun:stun.cloudflare.com:3478'}];
+  // Phones on mobile data often can't reach each other directly. A relay (TURN) server passes the sound
+  // through when that happens. Talk's server hands out short-lived relay details once a relay is set up.
+  var RELAY={at:0,ttl:0,list:[],p:null};
+  function netIce(){return RELAY.list.length?ICE.concat(RELAY.list):ICE}
+  function relayHas(){return RELAY.list.some(function(x){return [].concat(x.urls||x.url||[]).some(function(u){return /^turns?:/.test(u)})})}
+  function relayGet(force){
+    if(!me||!sb.functions||!sb.functions.invoke)return Promise.resolve();
+    if(!force&&RELAY.at&&Date.now()-RELAY.at<RELAY.ttl*800)return Promise.resolve();
+    if(RELAY.p)return RELAY.p;
+    var got=sb.functions.invoke('turn',{body:{}}).then(function(r){
+      var d=r&&r.data;if(!d||!Array.isArray(d.iceServers))return;
+      RELAY.list=d.iceServers.filter(function(x){return x&&(x.urls||x.url)});RELAY.ttl=RELAY.list.length?(+d.ttl||3600):300;RELAY.at=Date.now();
+    }).catch(noop);
+    RELAY.p=Promise.race([got,new Promise(function(r){setTimeout(r,3000)})]).then(function(){RELAY.p=null});
+    return RELAY.p;
+  }
   var RING_MS=45000,JOIN_MS=30000,DROP_MS=12000,call=null,ringI=null,actx=null,gone={},tok=null;
   var NOCONN='The call couldn\u2019t connect. Some mobile networks block calls like this. Try again on Wi-Fi.';
   var SV='<svg width="28" height="28" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">';
@@ -2953,7 +2987,7 @@ html[data-theme=light] .c4 i{background:#eef1ff}
   $('#gameBtn').onclick=gPick;
   // the game screen
   function gShow(id){
-    var g=gGet(id),fresh=gOpen!==id;if(fresh){gStopFx();if(GV&&GV.gid!==id)gvLeave();gvHere[id]={}}gOpen=id;$('#game').classList.add('on');trayOn(false);gAudio();gSndPaint();gRxPaint();gvPaint();
+    var g=gGet(id),fresh=gOpen!==id;if(fresh){gStopFx();if(GV&&GV.gid!==id)gvLeave();gvHere[id]={};gvPopOn=false}gOpen=id;$('#game').classList.add('on');trayOn(false);gAudio();gSndPaint();gRxPaint();gvPaint();
     if(!g){$('#gTitle').textContent='Game';$('#gSt').textContent='Loading\u2026';$('#gBd').innerHTML='';$('#gFt').innerHTML='';$('#gPl').innerHTML='';return}
     gDraw();if(fresh&&gvOk(g))gvSend(g,{t:'who'});
   }
@@ -3328,6 +3362,9 @@ html[data-theme=light] .c4 i{background:#eef1ff}
   function gvOk(g){return !!(g&&!g.local&&GVK[g.kind]&&g.status==='active'&&me&&gSeat(g)>=0&&(g.players||[]).length>1&&gvCan())}
   function gvSend(g,p){if(!g||!me)return;var ch=typCh[g.chat_id];if(!ch)return;p.u=me.id;p.n=me.name;p.g=g.id;try{var r=ch.send({type:'broadcast',event:'gv',payload:p});if(r&&r.catch)r.catch(noop)}catch(e){}}
   function gvAudBox(){var b=$('#gvAud');if(!b){b=el('div');b.id='gvAud';b.hidden=true;document.body.appendChild(b)}return b}
+  var gvPopOn=false,gvQ=Promise.resolve(),GVWAIT=20000;
+  function gvLine(cid,p){gvQ=gvQ.then(function(){return Promise.race([gvHeard(cid,p),new Promise(function(r){setTimeout(r,5000)})])}).catch(noop)}
+  function gvLive(pc){return pc.connectionState==='connected'||pc.iceConnectionState==='connected'||pc.iceConnectionState==='completed'}
   async function gvJoin(){
     var g=G[gOpen];if(!gvOk(g)||GV)return;
     if(call){toast('You\u2019re on a call. End it first to talk in the game.');return}
@@ -3335,8 +3372,9 @@ html[data-theme=light] .c4 i{background:#eef1ff}
     try{s=await navigator.mediaDevices.getUserMedia({audio:{echoCancellation:true,noiseSuppression:true,autoGainControl:true},video:false})}
     catch(e){toast(e&&(e.name==='NotAllowedError'||e.name==='SecurityError')?'Talk needs your microphone. Allow it in your browser settings, then try again.':'Your microphone couldn\u2019t start. Try again.');return}
     if(gOpen!==g.id||GV){s.getTracks().forEach(function(t){t.stop()});return}
-    GV={gid:g.id,s:s,muted:false,peers:{}};
-    gvSend(g,{t:'join'});gvPaint();
+    var v=GV={gid:g.id,s:s,muted:false,peers:{}};gvPaint();
+    await relayGet();
+    if(GV===v){gvSend(g,{t:'join'});gvPaint()}
   }
   function gvLeave(){
     var v=GV;if(!v)return;GV=null;
@@ -3348,9 +3386,14 @@ html[data-theme=light] .c4 i{background:#eef1ff}
     var v=GV;if(!v)return;v.muted=!v.muted;v.s.getAudioTracks().forEach(function(t){t.enabled=!v.muted});
     gvSend(G[v.gid],{t:'mute',m:v.muted});gvPaint();
   }
+  // start over with everyone, keeping the mic on: fresh relay details, then "join" again so the phones redo the connection
+  async function gvRetry(){
+    var v=GV;if(!v)return;Object.keys(v.peers).forEach(function(u){gvDrop(v,u)});gvPaint();
+    await relayGet(true);if(GV===v){gvSend(G[v.gid],{t:'join'});gvPaint()}
+  }
   function gvPeer(v,u){
     var p=v.peers[u];if(p)return p;
-    var pc=new RTCPeerConnection({iceServers:ICE});p=v.peers[u]={pc:pc,q:[],a:null};
+    var pc=new RTCPeerConnection({iceServers:netIce()});p=v.peers[u]={pc:pc,q:[],a:null,bad:false,rs:0,t:0};
     v.s.getAudioTracks().forEach(function(t){pc.addTrack(t,v.s)});
     pc.onicecandidate=function(e){if(e.candidate&&GV===v)gvSend(G[v.gid],{t:'ice',to:u,c:e.candidate.toJSON?e.candidate.toJSON():e.candidate})};
     pc.ontrack=function(e){
@@ -3358,10 +3401,26 @@ html[data-theme=light] .c4 i{background:#eef1ff}
       if(!p.a){p.a=document.createElement('audio');p.a.autoplay=true;p.a.setAttribute('playsinline','');gvAudBox().appendChild(p.a)}
       p.a.srcObject=(e.streams&&e.streams[0])||new MediaStream([e.track]);var pl=p.a.play();if(pl&&pl.catch)pl.catch(noop);
     };
-    pc.onconnectionstatechange=function(){if(GV!==v||v.peers[u]!==p)return;if(pc.connectionState==='failed')gvDrop(v,u);gvPaint()};
+    function check(){
+      if(GV!==v||v.peers[u]!==p)return;
+      if(gvLive(pc)){p.bad=false;clearTimeout(p.t);p.t=0}
+      else if(pc.connectionState==='failed'||pc.iceConnectionState==='failed'){
+        // one more try: the phone that made the first offer asks for a fresh route; the other waits a little for it
+        if(p.rs<1){p.rs++;if(me.id<u)gvRestart(v,u,p);else gvArm(v,u,p,10000)}else gvBad(p)
+      }
+      gvPaint();
+    }
+    pc.onconnectionstatechange=check;pc.oniceconnectionstatechange=check;
+    gvArm(v,u,p,GVWAIT);
     return p;
   }
-  function gvDrop(v,u){var p=v.peers[u];if(!p)return;delete v.peers[u];try{p.pc.close()}catch(e){}if(p.a){p.a.srcObject=null;p.a.remove()}}
+  function gvArm(v,u,p,ms){clearTimeout(p.t);p.t=setTimeout(function(){p.t=0;if(GV!==v||v.peers[u]!==p||gvLive(p.pc))return;gvBad(p);gvPaint()},ms)}
+  function gvBad(p){p.bad=true;clearTimeout(p.t);p.t=0}
+  async function gvRestart(v,u,p){
+    try{gvArm(v,u,p,GVWAIT);var o=await p.pc.createOffer({iceRestart:true});await p.pc.setLocalDescription(o);if(GV===v&&v.peers[u]===p)gvSend(G[v.gid],{t:'offer',to:u,sdp:p.pc.localDescription.sdp})}
+    catch(e){gvBad(p);gvPaint()}
+  }
+  function gvDrop(v,u){var p=v.peers[u];if(!p)return;delete v.peers[u];clearTimeout(p.t);try{p.pc.close()}catch(e){}if(p.a){p.a.srcObject=null;p.a.remove()}}
   async function gvFlush(p){var q=p.q;p.q=[];for(var i=0;i<q.length;i++){try{await p.pc.addIceCandidate(q[i])}catch(e){}}}
   async function gvCall(v,u){
     var p=gvPeer(v,u);if(p.offered)return;p.offered=true;
@@ -3398,28 +3457,38 @@ html[data-theme=light] .c4 i{background:#eef1ff}
     }catch(e){}
     if(gOpen===g.id)gvPaint();
   }
+  // everything about voice sits behind one round button; tapping it opens a small pop-up with the choices
   function gvPaint(){
     var b=$('#gVoice');if(!b)return;var g=G[gOpen],v=GV&&g&&GV.gid===g.id?GV:null;
-    b.innerHTML='';b.className='';
-    if(!g||(!v&&!gvOk(g))){b.hidden=true;return}
-    b.hidden=false;
+    if(!g||(!v&&!gvOk(g))){b.hidden=true;b.innerHTML='';gvPopOn=false;return}
+    b.hidden=false;b.innerHTML='';
     var h=gvHere[g.id]||{},others=Object.keys(h).filter(function(u){return (g.players||[]).indexOf(u)>=0});
-    function nameList(){return others.map(function(u){return h[u].n+(h[u].m?' (mic off)':'')}).join(', ')}
-    if(v){
-      b.className='on';
-      var mic=el('button','gvb'+(v.muted?' off':''));mic.type='button';mic.innerHTML=v.muted?MICX:MICI;mic.appendChild(el('span','',v.muted?'Mic off':'Mic on'));
-      mic.setAttribute('aria-pressed',v.muted?'false':'true');mic.setAttribute('aria-label',v.muted?'Your mic is off. Tap to turn it on':'Your mic is on. Tap to turn it off');mic.onclick=gvMute;
-      var end=el('button','gvb end');end.type='button';end.innerHTML=HANGI;end.setAttribute('aria-label','Stop talking');end.title='Stop talking';end.onclick=gvLeave;
-      b.appendChild(mic);b.appendChild(end);
-      var live=Object.keys(v.peers).some(function(u){var pc=v.peers[u].pc;return pc.connectionState==='connected'||pc.iceConnectionState==='connected'||pc.iceConnectionState==='completed'});
-      b.appendChild(el('span','gvt',others.length?(live?'Talking with ':'Connecting to ')+nameList():'Waiting for the others to join\u2026'));
-    }else{
-      var go=el('button','gvb join');go.type='button';go.innerHTML=MICI;go.appendChild(el('span','',others.length?'Join':'Talk'));go.onclick=gvJoin;
-      go.setAttribute('aria-label',others.length?'Join the voice chat':'Start talking with the other players');
-      b.appendChild(go);
-      b.appendChild(el('span','gvt',others.length?nameList()+(others.length>1?' are':' is')+' talking. Join?':'Talk out loud while you play'));
+    function names(us){return us.map(function(u){return (h[u]?h[u].n:'Someone')+(h[u]&&h[u].m?' (mic off)':'')}).join(', ')}
+    var ids=v?Object.keys(v.peers):[],liveU=ids.filter(function(u){return gvLive(v.peers[u].pc)}),badU=ids.filter(function(u){return v.peers[u].bad&&!gvLive(v.peers[u].pc)});
+    var bad=!!(v&&badU.length&&!liveU.length),cls='',label='Voice chat',st;
+    if(bad){cls='bad';label='Voice chat: couldn\u2019t connect';st=relayHas()?'Couldn\u2019t connect to '+names(badU)+'. Check your connection and try again.':'Couldn\u2019t connect to '+names(badU)+'. Mobile data often blocks this. Try again, or both use Wi-Fi.'}
+    else if(v){cls=v.muted?'off':'on';label=v.muted?'Voice chat: your mic is off':'Voice chat: your mic is on';st=others.length?(liveU.length?'Talking with ':'Connecting to ')+names(others):'Waiting for the others to join\u2026'}
+    else if(others.length){cls='wait';label='Voice chat: someone is talking';st=names(others)+(others.length>1?' are':' is')+' talking. Join?'}
+    else st='Talk out loud while you play';
+    var btn=el('button');btn.id='gvBtn';btn.type='button';if(cls)btn.className=cls;btn.innerHTML=v&&v.muted&&!bad?MICX:MICI;
+    if(bad)btn.appendChild(el('span','gvd','!'));else if(!v&&others.length)btn.appendChild(el('span','gvd',String(others.length)));
+    btn.setAttribute('aria-label',label);btn.title=label;btn.setAttribute('aria-haspopup','dialog');btn.setAttribute('aria-expanded',gvPopOn?'true':'false');
+    btn.onclick=function(e){e.stopPropagation();gvPopOn=!gvPopOn;gvPaint()};
+    b.appendChild(btn);
+    var pop=el('div');pop.id='gvPop';pop.setAttribute('role','dialog');pop.setAttribute('aria-label','Voice chat');pop.hidden=!gvPopOn;
+    pop.onclick=function(e){e.stopPropagation()};
+    pop.appendChild(el('b','','Voice chat'));pop.appendChild(el('div','gvt',st));
+    function add(cl,ico,txt,fn){var x=el('button','gvb'+(cl?' '+cl:''));x.type='button';x.innerHTML=ico;x.appendChild(el('span','',txt));x.onclick=fn;pop.appendChild(x);return x}
+    if(!v)add('join',MICI,others.length?'Join':'Start talking',gvJoin);
+    else{
+      if(bad)add('join',MICI,'Try again',gvRetry);
+      add('',v.muted?MICI:MICX,v.muted?'Turn mic on':'Turn mic off',gvMute).setAttribute('aria-pressed',v.muted?'true':'false');
+      add('end',HANGI,'Stop talking',function(){gvPopOn=false;gvLeave()});
     }
+    b.appendChild(pop);
   }
+  document.addEventListener('click',function(){if(gvPopOn){gvPopOn=false;gvPaint()}});
+  document.addEventListener('keydown',function(e){if(e.key==='Escape'&&gvPopOn){gvPopOn=false;gvPaint()}});
   window.addEventListener('pagehide',function(){if(GV)gvLeave()});
   // ----- playing alone against the computer: the same game screens, with the rules run on the phone -----
   var SOLO={kind:'ttt',lvl:'easy',n:1},soloT=null,soloN=0;
@@ -3893,7 +3962,7 @@ html[data-theme=light] .c4 i{background:#eef1ff}
       });
   }
   function makePc(k){
-    var pc=new RTCPeerConnection({iceServers:ICE});k.pc=pc;
+    var pc=new RTCPeerConnection({iceServers:netIce()});k.pc=pc;
     k.stream.getAudioTracks().forEach(function(t){pc.addTrack(t,k.stream)});
     // the caller sets up the video line; the person answering joins it once the offer arrives (vidAnswer)
     if(k.kind==='video'&&k.role==='caller'){
