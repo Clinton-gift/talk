@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <title>Talk | Chat in real time</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<meta name="description" content="Talk: create an account, join password rooms and chat privately in real time.">
+<meta name="description" content="Talk: create an account with your phone number and chat privately or in groups, live.">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
 <link rel="icon" type="image/png" href="/icons/icon-192.png">
@@ -83,6 +83,38 @@
   'Delete this chat?':'Supprimer cette discussion ?','Leave and delete this room?':'Quitter et supprimer ce salon ?','Leave and delete':'Quitter et supprimer',
   'Could not delete the chat. Check your connection.':'Impossible de supprimer la discussion. Vérifiez votre connexion.','Could not leave the room. Check your connection.':'Impossible de quitter le salon. Vérifiez votre connexion.',
   'Chat deleted':'Discussion supprimée','Something went wrong':'Un problème est survenu','Something went wrong. Try again.':'Un problème est survenu. Réessayez.',
+  // phone sign-in, chat by number, groups
+  'Chat privately and in groups, live.':'Discutez en privé et en groupe, en direct.','Country':'Pays','Your number':'Votre numéro',
+  'Enter your phone number':'Entrez votre numéro de téléphone','Enter a valid phone number':'Entrez un numéro de téléphone valide','Enter your password':'Entrez votre mot de passe',
+  'Enter your email and your password':'Entrez votre e-mail et votre mot de passe','Email':'E-mail',
+  'Signed up with email before? Log in with email':'Inscrit avec un e-mail avant ? Connectez-vous avec l’e-mail','Log in with a phone number instead':'Se connecter avec un numéro de téléphone',
+  'Wrong phone number or password':'Numéro ou mot de passe incorrect','Wrong email or password':'E-mail ou mot de passe incorrect',
+  'That number already has a Talk account. Log in instead.':'Ce numéro a déjà un compte Talk. Connectez-vous plutôt.',
+  'Log in with your phone number':'Connectez-vous avec votre numéro',
+  'Talk now uses phone numbers to log in. Add your number, and from then on you log in with it and your same password.':'Talk utilise maintenant le numéro de téléphone pour se connecter. Ajoutez votre numéro : ensuite, vous vous connectez avec lui et le même mot de passe.',
+  'Change my number':'Changer mon numéro','You log in with this number and your same password. People can start a chat with you with it.':'Vous vous connectez avec ce numéro et le même mot de passe. Les gens peuvent vous écrire avec ce numéro.',
+  'Use this number':'Utiliser ce numéro','Later':'Plus tard','Saved. Next time, log in with this number.':'Enregistré. La prochaine fois, connectez-vous avec ce numéro.',
+  'Not added yet':'Pas encore ajouté','Add number':'Ajouter un numéro','Change number':'Changer de numéro',
+  'Enter their phone number. If they’re on Talk, your chat opens right away.':'Entrez son numéro de téléphone. Si la personne est sur Talk, la discussion s’ouvre tout de suite.',
+  'Not on Talk yet':'Pas encore sur Talk','This number isn’t on Talk yet. Send them an invite so you can chat.':'Ce numéro n’est pas encore sur Talk. Envoyez une invitation pour pouvoir discuter.',
+  'Send invite by text':'Inviter par SMS','Share invite':'Partager l’invitation','Copy invite':'Copier l’invitation','Invite copied':'Invitation copiée',
+  'New group':'Nouveau groupe','Group name':'Nom du groupe','e.g. Family':'ex. Famille',
+  'Pick people you already chat with. You can add more later.':'Choisissez des personnes avec qui vous discutez déjà. Vous pourrez en ajouter d’autres plus tard.',
+  'Pick people you already chat with.':'Choisissez des personnes avec qui vous discutez déjà.',
+  'Everyone you chat with is already in this group.':'Toutes les personnes avec qui vous discutez sont déjà dans ce groupe.',
+  'You can add people once you’ve chatted with them. You can still create the group now.':'Vous pourrez ajouter des personnes après avoir discuté avec elles. Vous pouvez déjà créer le groupe.',
+  'Create group':'Créer le groupe','Add to group':'Ajouter au groupe','Add people':'Ajouter des personnes','Pick at least one person':'Choisissez au moins une personne',
+  'Added to the group':'Ajouté au groupe','Group created':'Groupe créé','Choose a group name with 2 to 30 characters':'Choisissez un nom de groupe de 2 à 30 caractères',
+  'Could not load your contacts. Check your connection.':'Impossible de charger vos contacts. Vérifiez votre connexion.','Could not load the members. Check your connection.':'Impossible de charger les membres. Vérifiez votre connexion.',
+  'Group members':'Membres du groupe','Members':'Membres','Group':'Groupe','Leave group':'Quitter le groupe','Leave this group?':'Quitter ce groupe ?',
+  'Could not leave the group. Check your connection.':'Impossible de quitter le groupe. Vérifiez votre connexion.',
+  'Choose a conversation on the left, or tap the + button to start a new chat or a group.':'Choisissez une discussion à gauche, ou touchez le bouton + pour démarrer une discussion ou un groupe.',
+  'No chats yet. Tap the + button to start a new chat or a group.':'Pas encore de discussion. Touchez le bouton + pour démarrer une discussion ou un groupe.',
+  'New chat or group':'Nouvelle discussion ou groupe',
+  'They won’t be able to message you in a private chat or start a new one with you, and you won’t see their messages in groups. Talk doesn’t notify them. You can unblock them any time in your profile.':'Cette personne ne pourra plus vous écrire en privé ni démarrer une nouvelle discussion avec vous, et vous ne verrez plus ses messages dans les groupes. Talk ne la prévient pas. Vous pouvez la débloquer à tout moment dans votre profil.',
+  'That is your own number':'C’est votre propre numéro','You have looked up a lot of numbers. Try again in a while.':'Vous avez cherché beaucoup de numéros. Réessayez dans un moment.',
+  'That number is already used by another account':'Ce numéro est déjà utilisé par un autre compte','Group name must be 2 to 30 characters':'Le nom du groupe doit faire 2 à 30 caractères',
+  'A group can have up to 250 people':'Un groupe peut avoir jusqu’à 250 personnes','You are not in this group':'Vous n’êtes pas dans ce groupe',
   // rooms, codes
   'Create a room':'Créer un salon','Leave the password empty to let anyone join with the room name.':'Laissez le mot de passe vide pour que tout le monde puisse rejoindre avec le nom du salon.',
   'At least 4 characters, or leave empty':'Au moins 4 caractères, ou laissez vide','Password (optional)':'Mot de passe (facultatif)','Room name':'Nom du salon','e.g. weekend-plans':'ex. sortie-du-week-end',
@@ -277,6 +309,9 @@
     [/^You leave (.+) and it goes from your list with its messages\. Others in the room keep theirs\. To come back, join it again with its name\.$/,'Vous quittez $1 et il disparaît de votre liste avec ses messages. Les autres membres gardent les leurs. Pour revenir, rejoignez-le à nouveau avec son nom.'],
     [/^This chat and its messages go from your list\. (.+) still has their copy\. If they message you again, the chat comes back with only the new messages\.$/,'Cette discussion et ses messages disparaissent de votre liste. $1 garde sa copie. Si cette personne vous réécrit, la discussion revient avec seulement les nouveaux messages.'],
     [/^You left (.+)$/,'Vous avez quitté $1'],
+    [/^You leave (.+) and it goes from your list with its messages\. Others in the group keep theirs\. To come back, someone in the group can add you again\.$/,'Vous quittez $1 et il disparaît de votre liste avec ses messages. Les autres membres gardent les leurs. Pour revenir, quelqu’un du groupe peut vous ajouter à nouveau.'],
+    [/^Your name is (.+)\. Add a photo\.$/,'Votre nom est $1. Ajoutez une photo.'],
+    [/^(\d+) people$/,function(m,n){return n+(n==='1'?' personne':' personnes')}],
     [/^Your name is (.+)\. Add a photo and a phone number\.$/,'Votre nom est $1. Ajoutez une photo et un numéro de téléphone.'],
     [/^Everyone except (\d+)$/,'Tout le monde sauf $1'],[/^Only 1 person$/,'Seulement 1 personne'],[/^Only (\d+) people$/,'Seulement $1 personnes'],
     [/^You blocked (.+)\. Neither of you can send messages here\.$/,'Vous avez bloqué $1. Aucun de vous ne peut envoyer de messages ici.'],
@@ -315,7 +350,7 @@
     [/^(.+) said not now\.$/,'$1 a dit plus tard.'],
     [/^(.+) gets an invite in the chat\. The game opens for both of you once they accept\.$/,'$1 reçoit une invitation dans la discussion. La partie s’ouvre pour vous deux dès qu’elle accepte.'],
     [/^(.+), 2 to 4 players$/,function(m,a){return (T(a)||a)+', 2 à 4 joueurs'}],
-    [/^Pick a word for (.+) to guess, 3 to 12 letters, a to z only\. Only you see it\.$/,function(m,a){return 'Choisissez un mot à faire deviner '+(a==='the room'?'au salon':'à '+a)+', de 3 à 12 lettres, de a à z seulement. Vous seul le voyez.'}],
+    [/^Pick a word for (.+) to guess, 3 to 12 letters, a to z only\. Only you see it\.$/,function(m,a){return 'Choisissez un mot à faire deviner '+(a==='the room'?'au salon':a==='the group'?'au groupe':'à '+a)+', de 3 à 12 lettres, de a à z seulement. Vous seul le voyez.'}],
     [/^Invite sent to (.+)$/,'Invitation envoyée à $1'],
     [/^How to play (.+)$/,function(m,a){return 'Comment jouer : '+game(a)}],
     [/^The game ends and (.+) wins\.$/,function(m,a){return a==='You'?'La partie se termine et vous gagnez.':'La partie se termine et '+a+' gagne.'}],
@@ -451,6 +486,11 @@ input::placeholder{color:#6d77a8}
 .ghost{border:1px solid var(--line);background:none;color:var(--dim);padding:9px 14px;border-radius:99px;cursor:pointer;font-size:14px}
 .ghost:hover{color:var(--mist);border-color:var(--teal)}
 #nmw{display:none}
+select{width:100%;margin-top:6px;padding:13px 15px;border-radius:14px;border:1px solid var(--line);background:rgba(8,11,26,.6);font:inherit;font-size:16px;color:inherit}
+select option{color:#111;background:#fff}
+.phr{display:flex;gap:8px;align-items:stretch}.phr .phc{display:grid;place-items:center;margin-top:6px;padding:0 12px;min-width:64px;border-radius:14px;border:1px solid var(--line);background:rgba(8,11,26,.6);font-weight:700;font-size:16px;white-space:nowrap}.phr input{flex:1;min-width:0}
+#emBtn{display:block;margin:14px auto 0;font-size:13px;color:var(--dim);border:0;text-decoration:underline}#auth[data-mode=up] #emBtn{display:none}
+.gml{display:grid;gap:8px;max-height:260px;overflow:auto;margin:8px 0}.gml span{font-weight:600}.phv{font-weight:700;font-size:17px;margin:6px 0 4px}
 #auth[data-mode=up] #nmw{display:block}
 #app{grid-template-columns:350px 1fr;height:100dvh}
 #app.on{display:grid}
@@ -719,7 +759,7 @@ html[data-theme=light] #side{background:rgba(255,255,255,.74)}
 html[data-theme=light] #fabm{box-shadow:0 16px 44px rgba(40,50,120,.22)}
 html[data-theme=light] #fab{box-shadow:0 12px 30px rgba(124,92,255,.28),0 4px 12px rgba(40,50,120,.2)}
 html[data-theme=light] header,html[data-theme=light] form,html[data-theme=light] #blk,html[data-theme=light] #upl{background:rgba(255,255,255,.8)}
-html[data-theme=light] input,html[data-theme=light] textarea,html[data-theme=light] .tabs,html[data-theme=light] .quote,html[data-theme=light] .pick{background:rgba(255,255,255,.92)}
+html[data-theme=light] input,html[data-theme=light] select,html[data-theme=light] .phc,html[data-theme=light] textarea,html[data-theme=light] .tabs,html[data-theme=light] .quote,html[data-theme=light] .pick{background:rgba(255,255,255,.92)}
 html[data-theme=light] input::placeholder{color:#8a91b8}
 html[data-theme=light] .card{box-shadow:0 30px 80px rgba(40,50,120,.18)}
 html[data-theme=light] .mph{background:rgba(20,26,58,.07)}
@@ -930,12 +970,14 @@ html[data-theme=light] .c4 i{background:#eef1ff}
       <svg viewBox="0 0 48 48" aria-hidden="true"><defs><linearGradient id="g" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#2ee6c5"/><stop offset="1" stop-color="#7c5cff"/></linearGradient></defs><path d="M6 10a6 6 0 0 1 6-6h24a6 6 0 0 1 6 6v18a6 6 0 0 1-6 6H22l-10 9v-9a6 6 0 0 1-6-6z" fill="url(#g)"/><circle cx="16" cy="19" r="2.6" fill="#05081a"/><circle cx="24" cy="19" r="2.6" fill="#05081a"/><circle cx="32" cy="19" r="2.6" fill="#05081a"/></svg>
       <h1>Talk</h1>
     </div>
-    <p class="mute">Chat in rooms or privately, live.</p>
+    <p class="mute">Chat privately and in groups, live.</p>
     <div class="tabs"><button id="tin" class="on">Log in</button><button id="tup">Create account</button></div>
-    <div id="nmw"><label>Your name<input id="nm" maxlength="24" autocomplete="nickname" placeholder="This is the name people see"></label></div>
-    <label>Email or phone number<input id="email" type="text" inputmode="email" autocomplete="username" placeholder="you@example.com or +237 6XX XXX XXX"></label>
+    <div id="phw"></div>
+    <div id="emw" hidden><label>Email<input id="email" type="email" inputmode="email" autocomplete="username" placeholder="you@example.com"></label></div>
     <label>Password<input id="pw" type="password" autocomplete="current-password" placeholder="At least 6 characters"></label>
+    <div id="nmw"><label>Your name<input id="nm" maxlength="24" autocomplete="nickname" placeholder="This is the name people see"></label></div>
     <button class="btn" id="go">Log in</button>
+    <button class="ghost" id="emBtn" type="button">Signed up with email before? Log in with email</button>
     <button class="ghost" id="langBtn" type="button" translate="no"></button>
   </div>
 </main>
@@ -946,11 +988,11 @@ html[data-theme=light] .c4 i{background:#eef1ff}
     <div id="st" aria-label="Status updates"></div>
     <div id="nbar" role="status"></div>
     <div id="chats"></div>
-    <div id="fabm" role="menu" aria-label="Start something new" hidden><button id="aDm" role="menuitem"><span class="fi" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>New chat</button><button id="aCreate" role="menuitem"><span class="fi" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M12 5v14M5 12h14"/></svg></span>Create room</button><button id="aJoin" role="menuitem"><span class="fi" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><path d="m10 17 5-5-5-5"/><path d="M15 12H3"/></svg></span>Join room</button><button id="aGame" role="menuitem"><span class="fi" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 7h9a5 5 0 0 1 4.9 6l-.8 3.6a2.4 2.4 0 0 1-4.1 1.1L14 15h-4l-2.5 2.7a2.4 2.4 0 0 1-4.1-1.1L2.6 13a5 5 0 0 1 4.9-6z"/></svg></span>Play a game</button></div>
-    <button id="fab" aria-label="New chat or room" aria-haspopup="menu" aria-expanded="false" aria-controls="fabm"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
+    <div id="fabm" role="menu" aria-label="Start something new" hidden><button id="aDm" role="menuitem"><span class="fi" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/></svg></span>New chat</button><button id="aGroup" role="menuitem"><span class="fi" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/></svg></span>New group</button><button id="aGame" role="menuitem"><span class="fi" aria-hidden="true"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 7h9a5 5 0 0 1 4.9 6l-.8 3.6a2.4 2.4 0 0 1-4.1 1.1L14 15h-4l-2.5 2.7a2.4 2.4 0 0 1-4.1-1.1L2.6 13a5 5 0 0 1 4.9-6z"/></svg></span>Play a game</button></div>
+    <button id="fab" aria-label="New chat or group" aria-haspopup="menu" aria-expanded="false" aria-controls="fabm"><svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round"><path d="M12 5v14M5 12h14"/></svg></button>
   </aside>
   <section id="pane">
-    <div id="none"><h2>Pick a chat</h2><p>Choose a conversation on the left, or tap the + button to start a new chat, create a room or join one.</p></div>
+    <div id="none"><h2>Pick a chat</h2><p>Choose a conversation on the left, or tap the + button to start a new chat or a group.</p></div>
     <div id="cb">
       <header><button class="back" id="back" aria-label="Back to chats">&larr;</button><div class="av" id="cAva">#</div><div class="hd"><b id="cTitle" translate="no"></b><span id="online"></span></div><button class="ghost" id="callBtn" aria-label="Voice call" title="Voice call" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button><button class="ghost" id="vidBtn" aria-label="Video call" title="Video call" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></button><button class="ghost" id="gameBtn" aria-label="Play a game" title="Play a game" hidden><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 7h9a5 5 0 0 1 4.9 6l-.8 3.6a2.4 2.4 0 0 1-4.1 1.1L14 15h-4l-2.5 2.7a2.4 2.4 0 0 1-4.1-1.1L2.6 13a5 5 0 0 1 4.9-6z"/><path d="M8 9.5v3M6.5 11h3"/><circle cx="15.5" cy="10.5" r=".6" fill="currentColor"/><circle cx="17.5" cy="12.5" r=".6" fill="currentColor"/></svg></button><button class="ghost" id="more" aria-label="Chat options">&#8943;</button></header>
       <div id="msgs" aria-live="polite"></div>
@@ -980,44 +1022,90 @@ html[data-theme=light] .c4 i{background:#eef1ff}
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
   function hue(n){var h=0;for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))>>>0;return cols[h%cols.length]}
   function toast(t){var e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on')},3200)}
-  function langPaint(){var b=$('#langBtn');if(b){var fr=TalkLang.get()==='fr';b.textContent=fr?'English':'Fran\u00e7ais';b.lang=fr?'en':'fr';b.setAttribute('aria-label',fr?'Switch to English':'Passer en fran\u00e7ais')}if(typeof refresh==='function'&&me)try{refresh()}catch(e){}}
+  function langPaint(){var b=$('#langBtn');if(b){var fr=TalkLang.get()==='fr';b.textContent=fr?'English':'Fran\u00e7ais';b.lang=fr?'en':'fr';b.setAttribute('aria-label',fr?'Switch to English':'Passer en fran\u00e7ais')}try{document.querySelectorAll('select.ccs').forEach(function(x){ccFill(x)})}catch(e){}if(typeof refresh==='function'&&me)try{refresh()}catch(e){}}
   $('#langBtn').onclick=function(){TalkLang.set(TalkLang.get()==='fr'?'en':'fr');langPaint()};langPaint();
   function fmt(d){var t=new Date(d),n=new Date();return t.toDateString()===n.toDateString()?t.toLocaleTimeString(TalkLang.loc(),{hour:'2-digit',minute:'2-digit'}):t.toLocaleDateString(TalkLang.loc(),{day:'numeric',month:'short'})}
   function rpc(n,a){return sb.rpc(n,a).then(function(r){if(r.error)throw r.error;return r.data})}
 
-  // ----- login / sign up -----
-  function mode(m){$('#auth').dataset.mode=m;$('#tin').classList.toggle('on',m==='in');$('#tup').classList.toggle('on',m==='up');$('#go').textContent=m==='in'?'Log in':'Create account';$('#pw').autocomplete=m==='in'?'current-password':'new-password'}
-  $('#tin').onclick=function(){mode('in')};$('#tup').onclick=function(){mode('up')};
+  // ----- phone numbers: country list (names come from the phone, in the chosen language) -----
+  var CCD={};'AF93 AL355 DZ213 AS1 AD376 AO244 AI1 AG1 AR54 AM374 AW297 AU61 AT43 AZ994 BS1 BH973 BD880 BB1 BY375 BE32 BZ501 BJ229 BM1 BT975 BO591 BA387 BW267 BR55 VG1 BN673 BG359 BF226 BI257 KH855 CM237 CA1 CV238 KY1 CF236 TD235 CL56 CN86 CO57 KM269 CG242 CD243 CK682 CR506 CI225 HR385 CU53 CW599 CY357 CZ420 DK45 DJ253 DM1 DO1 EC593 EG20 SV503 GQ240 ER291 EE372 SZ268 ET251 FK500 FO298 FJ679 FI358 FR33 GF594 PF689 GA241 GM220 GE995 DE49 GH233 GI350 GR30 GL299 GD1 GP590 GU1 GT502 GN224 GW245 GY592 HT509 HN504 HK852 HU36 IS354 IN91 ID62 IR98 IQ964 IE353 IL972 IT39 JM1 JP81 JO962 KZ7 KE254 KI686 XK383 KW965 KG996 LA856 LV371 LB961 LS266 LR231 LY218 LI423 LT370 LU352 MO853 MG261 MW265 MY60 MV960 ML223 MT356 MH692 MQ596 MR222 MU230 YT262 MX52 FM691 MD373 MC377 MN976 ME382 MS1 MA212 MZ258 MM95 NA264 NR674 NP977 NL31 NC687 NZ64 NI505 NE227 NG234 KP850 MK389 NO47 OM968 PK92 PW680 PS970 PA507 PG675 PY595 PE51 PH63 PL48 PT351 PR1 QA974 RE262 RO40 RU7 RW250 KN1 LC1 VC1 WS685 SM378 ST239 SA966 SN221 RS381 SC248 SL232 SG65 SX1 SK421 SI386 SB677 SO252 ZA27 KR82 SS211 ES34 LK94 SD249 SR597 SE46 CH41 SY963 TW886 TJ992 TZ255 TH66 TL670 TG228 TO676 TT1 TN216 TR90 TM993 TC1 TV688 UG256 UA380 AE971 GB44 US1 UY598 UZ998 VU678 VA39 VE58 VN84 VI1 YE967 ZM260 ZW263'.split(' ').forEach(function(x){CCD[x.slice(0,2)]=x.slice(2)});
+  var KEEP0={IT:1,VA:1,CI:1},ccDN=null;
+  var TZC={'Africa/Douala':'CM','Africa/Lagos':'NG','Africa/Abidjan':'CI','Africa/Accra':'GH','Africa/Dakar':'SN','Africa/Kinshasa':'CD','Africa/Lubumbashi':'CD','Africa/Brazzaville':'CG','Africa/Libreville':'GA','Africa/Malabo':'GQ','Africa/Bangui':'CF','Africa/Ndjamena':'TD','Africa/Niamey':'NE','Africa/Bamako':'ML','Africa/Ouagadougou':'BF','Africa/Lome':'TG','Africa/Porto-Novo':'BJ','Africa/Conakry':'GN','Africa/Nairobi':'KE','Africa/Kampala':'UG','Africa/Dar_es_Salaam':'TZ','Africa/Kigali':'RW','Africa/Johannesburg':'ZA','Africa/Cairo':'EG','Africa/Casablanca':'MA','Africa/Algiers':'DZ','Africa/Tunis':'TN','Africa/Addis_Ababa':'ET','Europe/Paris':'FR','Europe/Brussels':'BE','Europe/Zurich':'CH','Europe/London':'GB','Europe/Berlin':'DE','Europe/Madrid':'ES','Europe/Rome':'IT','America/Montreal':'CA','America/Toronto':'CA','America/New_York':'US','America/Chicago':'US','America/Denver':'US','America/Los_Angeles':'US'};
+  function ccName(iso){try{var l=TalkLang.loc();if(!ccDN||ccDN.l!==l)ccDN={l:l,d:new Intl.DisplayNames([l],{type:'region'})};return ccDN.d.of(iso)||iso}catch(e){return iso}}
+  function ccFlag(iso){try{return String.fromCodePoint(127397+iso.charCodeAt(0),127397+iso.charCodeAt(1))}catch(e){return ''}}
+  function ccGuess(){
+    try{var v=localStorage.getItem('talk_cc');if(v&&CCD[v])return v}catch(e){}
+    try{var z=TZC[Intl.DateTimeFormat().resolvedOptions().timeZone];if(z)return z}catch(e){}
+    var r=(navigator.language||'').split('-')[1];if(r&&CCD[r.toUpperCase()])return r.toUpperCase();
+    return 'CM';
+  }
+  function ccFill(sel,keep){
+    var v=keep||sel.value,l=TalkLang.loc();sel.innerHTML='';
+    Object.keys(CCD).map(function(k){return [k,ccName(k)]}).sort(function(a,b){return a[1].localeCompare(b[1],l)}).forEach(function(x){
+      var o=document.createElement('option');o.value=x[0];o.textContent=ccFlag(x[0])+' '+x[1]+' (+'+CCD[x[0]]+')';sel.appendChild(o)});
+    if(v&&CCD[v])sel.value=v;
+  }
+  function phoneBox(wrap,prefill){
+    var l1=el('label','','Country'),sel=el('select','ccs');sel.setAttribute('translate','no');sel.setAttribute('aria-label','Country');l1.appendChild(sel);
+    var l2=el('label','','Phone number'),row=el('div','phr'),pre=el('span','phc'),inp=el('input');pre.setAttribute('translate','no');
+    inp.type='tel';inp.inputMode='tel';inp.autocomplete='tel-national';inp.maxLength=20;row.appendChild(pre);row.appendChild(inp);l2.appendChild(row);
+    var start=ccGuess(),pd=prefill?String(prefill).replace(/[^0-9]/g,''):'';
+    if(pd){var best='';Object.keys(CCD).forEach(function(k){var d=CCD[k];if(pd.indexOf(d)===0&&d.length>(CCD[best]||'').length&&(d!=='1'||start==='US'||start==='CA'||!best))best=k});if(best){if(CCD[start]!==CCD[best])start=best;inp.value=pd.slice(CCD[best].length)}else inp.value='+'+pd}
+    ccFill(sel,start);
+    function sync(){pre.textContent='+'+CCD[sel.value];inp.placeholder=sel.value==='CM'?'6XX XXX XXX':'Phone number'}
+    sel.onchange=function(){try{localStorage.setItem('talk_cc',sel.value)}catch(e){}sync();inp.focus()};sync();
+    wrap.appendChild(l1);wrap.appendChild(l2);
+    function nat(){var d=digits(inp.value);if(!KEEP0[sel.value])d=d.replace(/^0+/,'');var dial=CCD[sel.value];if(d.length>=dial.length+8&&d.length>=11&&d.indexOf(dial)===0)d=d.slice(dial.length);return d}
+    return {sel:sel,inp:inp,nat:nat,raw:function(){return digits(inp.value)},
+      full:function(){var raw=inp.value.trim(),d=digits(raw);
+        if(/^(\+|00)/.test(raw)){if(raw[0]!=='+')d=d.slice(2);return d.length>=7&&d.length<=15?'+'+d:null}
+        d=nat();var t=CCD[sel.value]+d;return d.length>=4&&t.length>=7&&t.length<=15?'+'+t:null}};
+  }
+
+  // ----- login / sign up: phone number and password (old email accounts can still log in) -----
   var DOM='talk-omega-nine.vercel.app';
-  function digits(v){return v.replace(/[^0-9]/g,'')}
-  function toEmail(v){v=v.trim();return v.indexOf('@')>-1?v.toLowerCase():'p'+digits(v)+'@'+DOM}
+  function digits(v){return String(v||'').replace(/[^0-9]/g,'')}
+  function pEmail(n){return 'p'+digits(n)+'@'+DOM}
+  var authPh=phoneBox($('#phw')),emMode=false;
+  function emSet(on){emMode=on;$('#phw').hidden=on;$('#emw').hidden=!on;$('#emBtn').textContent=on?'Log in with a phone number instead':'Signed up with email before? Log in with email'}
+  $('#emBtn').onclick=function(){emSet(!emMode);try{(emMode?$('#email'):authPh.inp).focus()}catch(e){}};
+  function mode(m){$('#auth').dataset.mode=m;$('#tin').classList.toggle('on',m==='in');$('#tup').classList.toggle('on',m==='up');$('#go').textContent=m==='in'?'Log in':'Create account';$('#pw').autocomplete=m==='in'?'current-password':'new-password';if(m==='up'&&emMode)emSet(false)}
+  $('#tin').onclick=function(){mode('in')};$('#tup').onclick=function(){mode('up')};
   async function authGo(){
-    var up=$('#auth').dataset.mode==='up',idv=$('#email').value.trim(),pw=$('#pw').value,name=$('#nm').value.trim(),b=$('#go');
-    if(!idv||!pw){toast('Enter your email or phone number and your password');return}
-    var isPhone=idv.indexOf('@')<0;
-    if(isPhone&&(digits(idv).length<8||digits(idv).length>15)){toast('Enter a valid phone number with country code, e.g. +237 6XX XXX XXX');return}
+    var up=$('#auth').dataset.mode==='up',em=!up&&emMode,pw=$('#pw').value,name=$('#nm').value.trim(),b=$('#go'),idv;
+    if(em){idv=$('#email').value.trim().toLowerCase();if(idv.indexOf('@')<1||!pw){toast('Enter your email and your password');return}}
+    else{if(!authPh.inp.value.trim()){toast('Enter your phone number');return}idv=authPh.full();if(!idv){toast('Enter a valid phone number');return}if(!pw){toast('Enter your password');return}}
     b.disabled=true;
     try{
       if(up){
-        if(name.length<2){toast('Choose a name with 2 to 24 characters');return}
         if(pw.length<6){toast('Use a password with at least 6 characters');return}
+        if(name.length<2){toast('Choose a name with 2 to 24 characters');return}
+        var f=await sb.rpc('phone_free',{phone:idv});
+        if(f.data===false){toast('That number already has a Talk account. Log in instead.');return}
         var a=await sb.rpc('name_available',{n:name});
         if(a.data===false){toast('That name is already taken');return}
-        var meta={name:name};if(isPhone)meta.phone='+'+digits(idv);
-        var s=await sb.auth.signUp({email:toEmail(idv),password:pw,options:{data:meta}});
-        if(s.error){toast(s.error.message);return}
+        var s=await sb.auth.signUp({email:pEmail(idv),password:pw,options:{data:{name:name,phone:idv}}});
+        if(s.error){toast(/already/i.test(s.error.message)?'That number already has a Talk account. Log in instead.':s.error.message);return}
         if(s.data.session)await sb.auth.signOut({scope:'local'});
         mode('in');$('#nm').value='';
         toast('Account created. Press Log in to continue.');
         return;
       }
-      var r=await sb.auth.signInWithPassword({email:toEmail(idv),password:pw});
-      if(r.error){toast(r.error.message==='Invalid login credentials'?'Wrong email, phone number or password':r.error.message);return}
+      var r,legacy=false;
+      if(em)r=await sb.auth.signInWithPassword({email:idv,password:pw});
+      else{
+        r=await sb.auth.signInWithPassword({email:pEmail(idv),password:pw});
+        // accounts made before country codes: they may have typed the number without it
+        var tried={},alts=[authPh.nat(),authPh.raw()];tried[digits(idv)]=1;
+        for(var i=0;i<alts.length&&r.error&&r.error.message==='Invalid login credentials';i++){var d=alts[i];if(!d||d.length<7||tried[d])continue;tried[d]=1;var r2=await sb.auth.signInWithPassword({email:'p'+d+'@'+DOM,password:pw});if(!r2.error){r=r2;legacy=true}}
+      }
+      if(r.error){toast(r.error.message==='Invalid login credentials'?(em?'Wrong email or password':'Wrong phone number or password'):r.error.message);return}
+      if(legacy){try{await rpc('use_phone_login',{phone:idv})}catch(e){}}
       await start();
     }finally{b.disabled=false}
   }
   $('#go').onclick=authGo;
-  ['#nm','#email','#pw'].forEach(function(s){$(s).addEventListener('keydown',function(e){if(e.key==='Enter')authGo()})});
+  ['#nm','#email','#pw'].forEach(function(s){$(s).addEventListener('keydown',function(e){if(e.key==='Enter')authGo()})});authPh.inp.addEventListener('keydown',function(e){if(e.key==='Enter')authGo()});
 
   // profile photos are private files: get a short-lived link for each one we may see
   var avaC={};
@@ -1051,6 +1139,7 @@ html[data-theme=light] .c4 i{background:#eef1ff}
     listen();refresh();loadStatus();
     pushSync();
     rpc('mark_all_delivered').catch(noop);
+    phoneAsk();
   }
   function showAuth(){$('#boot').classList.remove('on');$('#app').classList.remove('on');$('#auth').classList.add('on')}
   // tell the alert handler who is logged in here, so a logged-out phone never shows message text
@@ -1307,7 +1396,7 @@ html[data-theme=light] .c4 i{background:#eef1ff}
   }
   function draw(){
     var box=$('#chats');box.innerHTML='';
-    if(!chats.length){box.appendChild(el('p','mute','No chats yet. Tap the + button to start a new chat, create a room or join one.'));return}
+    if(!chats.length){box.appendChild(el('p','mute','No chats yet. Tap the + button to start a new chat or a group.'));return}
     chats.forEach(function(c){
       var n=newIn(c.id),b=el('button','item'+(cur&&cur.id===c.id?' on':'')+(n?' new':''));
       var a=el('span','av',c.kind==='room'?'#':c.title[0].toUpperCase());if(c.kind==='dm'){a.style.background=hue(c.title);if(c.avatar_url)paintAva(a,c.title,c.avatar_url)}
@@ -1443,7 +1532,7 @@ html[data-theme=light] .c4 i{background:#eef1ff}
     $('#msgs').innerHTML='';paintWp();$('#none').style.display='none';$('#cb').classList.add('on');document.body.classList.add('co');
     $('#cTitle').textContent=(c.kind==='room'?'# ':'')+c.title;
     var a=$('#cAva');a.textContent=c.kind==='room'?'#':c.title[0].toUpperCase();a.style.background=c.kind==='dm'?hue(c.title):'';paintAva(a,c.kind==='room'?'#':c.title,c.kind==='dm'?c.avatar_url:null);
-    subBase=c.kind==='dm'?'Private chat':(c.has_password?'Password room':'Open room');paintSub();
+    subBase=c.kind==='dm'?'Private chat':'Group';paintSub();
     if(pres){sb.removeChannel(pres);pres=null}
     paintBlock();paintBusy();
     if(c.kind==='dm'&&c.i_blocked){load();draw();return}
@@ -1672,17 +1761,18 @@ html[data-theme=light] .c4 i{background:#eef1ff}
     var o=el('button','ghost','Open chat');o.onclick=function(){close();openChat(c)};box.appendChild(o);
     pinBtn(c,box);if(!(c.kind==='dm'&&c.i_blocked))timerBtn(c,box);
     var wq=el('button','ghost','Wallpaper');wq.onclick=function(){wpPicker(c.id)};box.appendChild(wq);
-    var d=el('button','ghost warn',c.kind==='room'?'Leave and delete room':'Delete chat');d.onclick=function(){askDeleteChat(c)};box.appendChild(d);
+    if(c.kind==='room'){var gm=el('button','ghost','Group members');gm.onclick=function(){groupInfo(c)};box.appendChild(gm)}
+    var d=el('button','ghost warn',c.kind==='room'?'Leave group':'Delete chat');d.onclick=function(){askDeleteChat(c)};box.appendChild(d);
     var x=el('button','ghost','Cancel');x.onclick=close;box.appendChild(x);card.appendChild(box);
     md.appendChild(card);md.classList.add('on');
   }
   function askDeleteChat(c){
     var room=c.kind==='room';
-    modal(room?'Leave and delete this room?':'Delete this chat?',
-      room?'You leave '+c.title+' and it goes from your list with its messages. Others in the room keep theirs. To come back, join it again with its name.'
+    modal(room?'Leave this group?':'Delete this chat?',
+      room?'You leave '+c.title+' and it goes from your list with its messages. Others in the group keep theirs. To come back, someone in the group can add you again.'
           :'This chat and its messages go from your list. '+c.title+' still has their copy. If they message you again, the chat comes back with only the new messages.',
-      [],room?'Leave and delete':'Delete chat',async function(){
-      var r=await sb.rpc('delete_chat',{cid:c.id});if(r.error)throw new Error(room?'Could not leave the room. Check your connection.':'Could not delete the chat. Check your connection.');
+      [],room?'Leave group':'Delete chat',async function(){
+      var r=await sb.rpc('delete_chat',{cid:c.id});if(r.error)throw new Error(room?'Could not leave the group. Check your connection.':'Could not delete the chat. Check your connection.');
       if(cur&&cur.id===c.id)$('#back').onclick();
       delete unread[c.id];chats=chats.filter(function(x){return x.id!==c.id});draw();clearNotes(function(id){return id===c.id});
       refresh();toast(room?'You left '+c.title:'Chat deleted');
@@ -1724,21 +1814,90 @@ html[data-theme=light] .c4 i{background:#eef1ff}
   $('#modal').addEventListener('click',function(e){if(e.target===this)close()});
 
   // ----- plus button: New chat, Create room, Join room -----
-  function fabSet(on){var m=$('#fabm'),f=$('#fab');m.hidden=!on;f.classList.toggle('open',on);f.setAttribute('aria-expanded',on?'true':'false');f.setAttribute('aria-label',on?'Close menu':'New chat or room');if(on){var b=m.querySelector('button');if(b)try{b.focus({preventScroll:true})}catch(e){}}}
+  function fabSet(on){var m=$('#fabm'),f=$('#fab');m.hidden=!on;f.classList.toggle('open',on);f.setAttribute('aria-expanded',on?'true':'false');f.setAttribute('aria-label',on?'Close menu':'New chat or group');if(on){var b=m.querySelector('button');if(b)try{b.focus({preventScroll:true})}catch(e){}}}
   $('#fab').addEventListener('click',function(e){e.stopPropagation();fabSet($('#fabm').hidden)});
   $('#fabm').addEventListener('click',function(e){if(e.target.closest('button'))fabSet(false)},true);
   document.addEventListener('pointerdown',function(e){if(!$('#fabm').hidden&&!e.target.closest('#fabm,#fab'))fabSet(false)});
   document.addEventListener('keydown',function(e){if(e.key==='Escape'&&!$('#fabm').hidden){fabSet(false);$('#fab').focus()}});
-  $('#aCreate').onclick=function(){
-    modal('Create a room','Leave the password empty to let anyone join with the room name.',
-      [{l:'Room name',k:'n',p:'e.g. weekend-plans',m:30},{l:'Password (optional)',k:'p',t:'password',p:'At least 4 characters, or leave empty',m:60}],
-      'Create room',async function(v){var id=await rpc('create_room',{room_name:v.n,room_password:v.p||null});toast('Room created');goTo(id)});
-  };
-  $('#aJoin').onclick=function(){
-    modal('Join a room','Enter the room name. Add the password if the room has one.',
-      [{l:'Room name',k:'n',p:'Room name',m:30},{l:'Password',k:'p',t:'password',p:'Leave empty for an open room',m:60}],
-      'Join room',async function(v){var id=await rpc('join_room',{room_name:v.n,room_password:v.p||null});goTo(id)});
-  };
+  $('#aGroup').onclick=function(){groupPick(null)};
+  function phoneAsk(){
+    try{if(sessionStorage.getItem('talk_phask'))return}catch(e){}
+    rpc('my_login').then(function(d){var x=d&&d[0];if(!x||x.phone_login||!me)return;try{sessionStorage.setItem('talk_phask','1')}catch(e){}if(!$('#modal').classList.contains('on'))phoneLogin(x.phone,true)},noop);
+  }
+  function phoneLogin(curPh,first){
+    var m=$('#modal');m.innerHTML='';var c=el('div','card');
+    c.appendChild(el('h2','',first?'Log in with your phone number':(curPh?'Change my number':'Add number')));
+    c.appendChild(el('p','mute',first?'Talk now uses phone numbers to log in. Add your number, and from then on you log in with it and your same password.':'You log in with this number and your same password. People can start a chat with you with it.'));
+    var pb=phoneBox(c,curPh),go=el('button','btn','Use this number');c.appendChild(go);
+    var r2=el('div','row2'),x=el('button','ghost',first?'Later':'Cancel');x.onclick=close;r2.appendChild(x);c.appendChild(r2);
+    go.onclick=async function(){
+      var n=pb.full();if(!n){toast('Enter a valid phone number');return}
+      go.disabled=true;
+      try{await rpc('use_phone_login',{phone:n});close();toast('Saved. Next time, log in with this number.')}catch(e){toast(e.message||'Something went wrong');go.disabled=false}
+    };
+    pb.inp.addEventListener('keydown',function(e){if(e.key==='Enter')go.click()});
+    m.appendChild(c);m.classList.add('on');setTimeout(function(){try{pb.inp.focus()}catch(e){}},50);
+  }
+  function inviteText(){var u=location.origin||'https://'+DOM;return TalkLang.get()==='fr'?'Discutons sur Talk\u00a0! Ouvre '+u+' pour cr\u00e9er ton compte.':'Let\u2019s chat on Talk! Open '+u+' to create your account.'}
+  function notOnTalk(n){
+    var m=$('#modal');m.innerHTML='';var c=el('div','card');c.appendChild(el('h2','','Not on Talk yet'));
+    var v=el('p','phv',n);v.setAttribute('translate','no');c.appendChild(v);
+    c.appendChild(el('p','mute','This number isn\u2019t on Talk yet. Send them an invite so you can chat.'));
+    var t=inviteText(),box=el('div','menu');
+    var a=el('a','btn','Send invite by text');a.href='sms:'+n+(IOS?'&':'?')+'body='+encodeURIComponent(t);a.style.cssText='display:block;text-align:center;text-decoration:none';box.appendChild(a);
+    if(navigator.share){var sh=el('button','ghost','Share invite');sh.onclick=function(){navigator.share({text:t}).catch(noop)};box.appendChild(sh)}
+    if(navigator.clipboard){var cp=el('button','ghost','Copy invite');cp.onclick=function(){navigator.clipboard.writeText(t).then(function(){toast('Invite copied')},noop)};box.appendChild(cp)}
+    var bk=el('button','ghost','Back');bk.onclick=newChat;box.appendChild(bk);
+    c.appendChild(box);m.appendChild(c);m.classList.add('on');
+  }
+  function newChat(){
+    var m=$('#modal');m.innerHTML='';var c=el('div','card');c.appendChild(el('h2','','New chat'));
+    c.appendChild(el('p','mute','Enter their phone number. If they\u2019re on Talk, your chat opens right away.'));
+    var pb=phoneBox(c),go=el('button','btn','Start chat');c.appendChild(go);
+    var r2=el('div','row2'),x=el('button','ghost','Cancel');x.onclick=close;r2.appendChild(x);c.appendChild(r2);
+    go.onclick=async function(){
+      var n=pb.full();if(!pb.inp.value.trim()){toast('Enter their phone number');return}if(!n){toast('Enter a valid phone number');return}
+      go.disabled=true;
+      try{var id=await rpc('start_dm_phone',{phone:n});if(id){close();goTo(id);return}notOnTalk(n)}catch(e){toast(e.message||'Something went wrong');go.disabled=false}
+    };
+    pb.inp.addEventListener('keydown',function(e){if(e.key==='Enter')go.click()});
+    m.appendChild(c);m.classList.add('on');setTimeout(function(){try{pb.inp.focus()}catch(e){}},50);
+  }
+  // ----- groups: create one with people you chat with, or add more later -----
+  async function groupPick(g){
+    var people=[],have={};
+    try{people=(await rpc('my_contacts'))||[];if(g)((await rpc('group_members',{cid:g.id}))||[]).forEach(function(x){have[x.id]=1})}catch(e){toast('Could not load your contacts. Check your connection.');return}
+    people=people.filter(function(p){return !have[p.id]&&!blocked[p.id]&&(!me||p.id!==me.id)});
+    var m=$('#modal');m.innerHTML='';var c=el('div','card');c.appendChild(el('h2','',g?'Add people':'New group'));
+    var nm=null;if(!g){var l=el('label','','Group name');nm=el('input');nm.maxLength=30;nm.placeholder='e.g. Family';nm.autocomplete='off';l.appendChild(nm);c.appendChild(l)}
+    var note=people.length?(g?'Pick people you already chat with.':'Pick people you already chat with. You can add more later.'):(g?'Everyone you chat with is already in this group.':'You can add people once you\u2019ve chatted with them. You can still create the group now.');
+    var np=el('p','mute',note);np.style.marginTop='14px';c.appendChild(np);
+    var list=el('div','pvl'),boxes=[];
+    people.forEach(function(p){var r=el('label','pvp'),cb=el('input');cb.type='checkbox';cb.value=p.id;var sp=el('span','',p.username);sp.setAttribute('translate','no');r.appendChild(cb);r.appendChild(sp);list.appendChild(r);boxes.push(cb)});
+    if(people.length)c.appendChild(list);
+    var go=el('button','btn',g?'Add to group':'Create group');if(g&&!people.length)go.disabled=true;c.appendChild(go);
+    var r2=el('div','row2'),x=el('button','ghost','Cancel');x.onclick=close;r2.appendChild(x);c.appendChild(r2);
+    go.onclick=async function(){
+      var ids=boxes.filter(function(b){return b.checked}).map(function(b){return b.value});
+      if(g&&!ids.length){toast('Pick at least one person');return}
+      var name=nm?nm.value.trim():'';if(!g&&(name.length<2||name.length>30)){toast('Choose a group name with 2 to 30 characters');return}
+      go.disabled=true;
+      try{
+        if(g){await rpc('add_to_group',{cid:g.id,people:ids});close();toast('Added to the group')}
+        else{var id=await rpc('create_group',{group_name:name,people:ids});close();toast('Group created');goTo(id)}
+      }catch(e){toast(e.message||'Something went wrong');go.disabled=false}
+    };
+    m.appendChild(c);m.classList.add('on');if(nm)setTimeout(function(){try{nm.focus()}catch(e){}},50);
+  }
+  async function groupInfo(g){
+    var ppl=[];try{ppl=(await rpc('group_members',{cid:g.id}))||[]}catch(e){toast('Could not load the members. Check your connection.');return}
+    var m=$('#modal');m.innerHTML='';var c=el('div','card');var h=el('h2','',g.title);h.setAttribute('translate','no');c.appendChild(h);
+    c.appendChild(el('p','mute',ppl.length+' people'));
+    var l=el('div','gml');ppl.forEach(function(p){var mine=me&&p.id===me.id,sp=el('span','',mine?'You':p.username);if(!mine)sp.setAttribute('translate','no');l.appendChild(sp)});c.appendChild(l);
+    var box=el('div','menu'),ad=el('button','ghost','Add people');ad.onclick=function(){groupPick(g)};box.appendChild(ad);
+    var x=el('button','ghost','Close');x.onclick=close;box.appendChild(x);c.appendChild(box);
+    m.appendChild(c);m.classList.add('on');
+  }
   // ----- my private chat code: set or change it (the server keeps only a scrambled copy) -----
   function newCode(){var a='ABCDEFGHJKMNPQRSTUVWXYZ23456789',s='',r=new Uint32Array(8);try{crypto.getRandomValues(r)}catch(e){for(var j=0;j<8;j++)r[j]=Math.floor(Math.random()*1e9)}for(var i=0;i<8;i++)s+=a[r[i]%a.length];return s.slice(0,4)+'-'+s.slice(4)}
   async function setCode(back){
@@ -1782,33 +1941,28 @@ html[data-theme=light] .c4 i{background:#eef1ff}
     rpc('my_dm_code_set').then(function(h){p.textContent=h?'Your code is set. Friends need your name and this code to start a chat with you.':'You don\u2019t have a code yet, so no one can start a private chat with you.';b.textContent=h?'Change my code':'Set my code'},function(){p.textContent='Friends need your name and your code to start a chat with you.'});
     c.appendChild(box);
   }
-  $('#aDm').onclick=function(){
-    modal('New chat','Enter the person\u2019s name and the secret code they gave you. Your chat then appears in your list so you can continue it any time.',
-      [{l:'Their name',k:'n',p:'Their name on Talk',m:24},{l:'Their secret code',k:'c',t:'password',p:'The code they shared with you',m:60}],
-      'Start chat',async function(v){var id=await rpc('start_dm',{target_name:v.n,secret:v.c});goTo(id)},
-      {l:'My code',fn:function(){setCode()}});
-  };
+  $('#aDm').onclick=function(){newChat()};
 
   function squash(file){return new Promise(function(res,rej){var img=new Image(),u=URL.createObjectURL(file);img.onload=function(){var z=256,c=document.createElement('canvas');c.width=c.height=z;var m=Math.min(img.width,img.height);c.getContext('2d').drawImage(img,(img.width-m)/2,(img.height-m)/2,m,m,0,0,z,z);URL.revokeObjectURL(u);c.toBlob(function(b){b?res(b):rej(new Error('Could not read that image'))},'image/jpeg',.85)};img.onerror=function(){rej(new Error('That file is not a valid image'))};img.src=u})}
   async function profileModal(){
     var d=await rpc('my_profile'),p=(d&&d[0])||{},blob=null;
     var m=$('#modal');m.innerHTML='';
-    var c=el('div','card'),top=el('div','mtop'),bk=el('button','back','\u2190');bk.type='button';bk.setAttribute('aria-label','Back');bk.onclick=close;top.appendChild(bk);top.appendChild(el('h2','','My profile'));c.appendChild(top);c.appendChild(el('p','mute','Your name is '+me.name+'. Add a photo and a phone number.'));
+    var c=el('div','card'),top=el('div','mtop'),bk=el('button','back','\u2190');bk.type='button';bk.setAttribute('aria-label','Back');bk.onclick=close;top.appendChild(bk);top.appendChild(el('h2','','My profile'));c.appendChild(top);c.appendChild(el('p','mute','Your name is '+me.name+'. Add a photo.'));
     var box=el('div','pf'),av=el('div','av');paintAva(av,me.name,p.avatar_url||null);box.appendChild(av);
     var f=el('input');f.type='file';f.accept='image/*';f.style.display='none';
     var pick=el('button','ghost','Change photo');pick.onclick=function(){f.click()};
     f.onchange=async function(){if(!f.files[0])return;try{blob=await squash(f.files[0]);paintAva(av,me.name,URL.createObjectURL(blob))}catch(e){toast(e.message)}};
     box.appendChild(pick);box.appendChild(f);c.appendChild(box);
-    var l=el('label','','Phone number'),ph=el('input');ph.type='tel';ph.placeholder='+237 6XX XXX XXX';ph.maxLength=20;ph.value=p.phone||'';l.appendChild(ph);c.appendChild(l);
+    var pw2=el('div','pv');pw2.appendChild(el('h3','','Phone number'));var pv2=el('p','phv',p.phone||'Not added yet');if(p.phone)pv2.setAttribute('translate','no');pw2.appendChild(pv2);
+    var cn=el('button','ghost',p.phone?'Change number':'Add number');cn.type='button';cn.style.cssText='width:100%';cn.onclick=function(){phoneLogin(p.phone||null,false)};pw2.appendChild(cn);c.appendChild(pw2);
     var go=el('button','btn','Save profile');c.appendChild(go);
     var r2=el('div','row2'),x=el('button','ghost','Cancel');x.onclick=close;r2.appendChild(x);c.appendChild(r2);
-    var all=el('button','ghost','Log out of all devices');all.style.cssText='width:100%;margin-top:16px';all.onclick=allOut;appearanceSection(c);codeSection(c);notifySection(c);privacySection(c);c.appendChild(all);blockedList(c);aboutSection(c);
+    var all=el('button','ghost','Log out of all devices');all.style.cssText='width:100%;margin-top:16px';all.onclick=allOut;appearanceSection(c);notifySection(c);privacySection(c);c.appendChild(all);blockedList(c);aboutSection(c);
     go.onclick=async function(){
       go.disabled=true;
       try{
-        var raw=ph.value.trim(),dg=digits(raw),phone=null;
-        if(raw){if(dg.length<8||dg.length>15)throw new Error('Enter a valid phone number with country code');phone='+'+dg}
-        var upd={phone:phone};
+        var upd={};
+        if(!blob){toast('Profile saved');close();return}
         if(blob){var path=me.id+'/'+Date.now()+'.jpg',up=await sb.storage.from('avatars').upload(path,blob,{contentType:'image/jpeg'});if(up.error)throw up.error;upd.avatar_url=sb.storage.from('avatars').getPublicUrl(path).data.publicUrl}
         var r=await sb.from('profiles').update(upd).eq('id',me.id);if(r.error)throw r.error;
         if(upd.avatar_url){me.avatar=upd.avatar_url;paintAva($('#meAva'),me.name,me.avatar)}
@@ -1904,7 +2058,7 @@ html[data-theme=light] .c4 i{background:#eef1ff}
     delete blocked[p.id];afterBlockChange();
   }
   function confirmBlock(p){
-    modal('Block '+p.name+'?','They won\u2019t be able to message you in a private chat or start a new one with you, and you won\u2019t see their messages in rooms. Talk doesn\u2019t notify them. You can unblock them any time in your profile.',
+    modal('Block '+p.name+'?','They won\u2019t be able to message you in a private chat or start a new one with you, and you won\u2019t see their messages in groups. Talk doesn\u2019t notify them. You can unblock them any time in your profile.',
       [],'Block',async function(){await doBlock(p);toast(p.name+' is blocked')});
   }
   function personMenu(p){
@@ -1947,10 +2101,10 @@ html[data-theme=light] .c4 i{background:#eef1ff}
     if(!cur)return;var c=cur,md=$('#modal');md.innerHTML='';
     var card=el('div','card');card.appendChild(el('h2','',(c.kind==='room'?'# ':'')+c.title));
     var box=el('div','menu');
-    var lc=chats.filter(function(x){return x.id===c.id})[0]||c;pinBtn(lc,box);if(!(c.kind==='dm'&&c.i_blocked))timerBtn(c,box);
+    var lc=chats.filter(function(x){return x.id===c.id})[0]||c;if(c.kind==='room'){var gm=el('button','ghost','Group members');gm.onclick=function(){groupInfo(lc)};box.appendChild(gm)}pinBtn(lc,box);if(!(c.kind==='dm'&&c.i_blocked))timerBtn(c,box);
     var wpb=el('button','ghost','Wallpaper');wpb.onclick=function(){wpPicker(c.id)};box.appendChild(wpb);
     var cl=el('button','ghost warn','Clear chat');cl.onclick=askClear;box.appendChild(cl);
-    var dc=el('button','ghost warn',c.kind==='room'?'Leave and delete room':'Delete chat');dc.onclick=function(){askDeleteChat(c)};box.appendChild(dc);
+    var dc=el('button','ghost warn',c.kind==='room'?'Leave group':'Delete chat');dc.onclick=function(){askDeleteChat(c)};box.appendChild(dc);
     if(c.kind==='dm'&&c.other_id){var br=el('button','ghost','Block or report '+c.title);br.onclick=function(){personMenu({id:c.other_id,name:c.title})};box.appendChild(br)}
     else if(c.kind==='room')card.appendChild(el('p','mute','To block or report someone, tap their name or one of their messages.'));
     var x=el('button','ghost','Cancel');x.onclick=close;box.appendChild(x);card.appendChild(box);
@@ -2783,7 +2937,7 @@ html[data-theme=light] .c4 i{background:#eef1ff}
     md.appendChild(card);md.classList.add('on');
   }
   function gWordPick(c){
-    modal('Word game','Pick a word for '+(c.kind==='dm'?c.title:'the room')+' to guess, 3 to 12 letters, a to z only. Only you see it.',[{k:'w',l:'Your secret word',p:'e.g. mango',m:12},{k:'c',l:'Clue (optional)',p:'e.g. a fruit',m:40}],'Send invite',async function(v){
+    modal('Word game','Pick a word for '+(c.kind==='dm'?c.title:'the group')+' to guess, 3 to 12 letters, a to z only. Only you see it.',[{k:'w',l:'Your secret word',p:'e.g. mango',m:12},{k:'c',l:'Clue (optional)',p:'e.g. a fruit',m:40}],'Send invite',async function(v){
       var w=v.w.toLowerCase();if(!/^[a-z]{3,12}$/.test(w))throw new Error('Use 3 to 12 letters, a to z only, no spaces.');
       await gInvite(c,'word',{secret_word:w,clue:v.c||null},true);
     });
