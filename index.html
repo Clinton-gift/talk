@@ -14,6 +14,405 @@
 <meta name="apple-mobile-web-app-title" content="Talk">
 <script>window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();window.__bip=e;if(window.__bipCb)window.__bipCb()});</script>
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<script>
+// ----- languages: Talk in English or French. Every piece of Talk's own text is swapped as it appears; people's messages and names are left alone -----
+(function(){
+  var KEY='talk_lang';
+  function pick(){try{var v=localStorage.getItem(KEY);if(v==='fr'||v==='en')return v}catch(e){}var n=(navigator.languages&&navigator.languages[0])||navigator.language||'en';return /^fr/i.test(n)?'fr':'en'}
+  var LANG=pick();
+  function N(s){return s.replace(/'/g,'\u2019')}
+  var D={
+  // sign in
+  'Talk | Chat in real time':'Talk | Discutez en temps réel',
+  'Opening Talk…':'Ouverture de Talk…',
+  'Chat in rooms or privately, live.':'Discutez en salons ou en privé, en direct.',
+  'Log in':'Se connecter','Create account':'Créer un compte','Your name':'Votre nom','This is the name people see':'C’est le nom que les gens voient',
+  'Email or phone number':'E-mail ou numéro de téléphone','you@example.com or +237 6XX XXX XXX':'vous@exemple.com ou +237 6XX XXX XXX',
+  'Password':'Mot de passe','At least 6 characters':'Au moins 6 caractères',
+  'Enter your email or phone number and your password':'Entrez votre e-mail ou votre numéro de téléphone et votre mot de passe',
+  'Enter a valid phone number with country code, e.g. +237 6XX XXX XXX':'Entrez un numéro valide avec l’indicatif du pays, par ex. +237 6XX XXX XXX',
+  'Enter a valid phone number with country code':'Entrez un numéro valide avec l’indicatif du pays',
+  'Choose a name with 2 to 24 characters':'Choisissez un nom de 2 à 24 caractères','Use a password with at least 6 characters':'Utilisez un mot de passe d’au moins 6 caractères',
+  'That name is already taken':'Ce nom est déjà pris','Account created. Press Log in to continue.':'Compte créé. Appuyez sur Se connecter pour continuer.',
+  'Invalid login credentials':'Identifiants incorrects','Wrong email, phone number or password':'E-mail, numéro ou mot de passe incorrect',
+  'Could not log out everywhere. Check your connection.':'Impossible de se déconnecter partout. Vérifiez votre connexion.',
+  'Could not log out. Check your connection.':'Impossible de se déconnecter. Vérifiez votre connexion.',
+  'You were logged out. Log in again.':'Vous avez été déconnecté. Reconnectez-vous.',
+  'You were logged out because Talk wasn’t opened for two weeks.':'Vous avez été déconnecté car Talk n’a pas été ouvert depuis deux semaines.',
+  'Log in first':'Connectez-vous d’abord','Please log in first':'Veuillez d’abord vous connecter','not signed in':'non connecté',
+  // main screen
+  'Profile':'Profil','Log out':'Déconnexion','Games':'Jeux','Games: play against the computer':'Jeux : jouer contre l’ordinateur','Status updates':'Statuts',
+  'Start something new':'Commencer quelque chose','New chat':'Nouvelle discussion','Create room':'Créer un salon','Join room':'Rejoindre un salon','Play a game':'Jouer à un jeu',
+  'New chat or room':'Nouvelle discussion ou salon','Close menu':'Fermer le menu','Pick a chat':'Choisissez une discussion',
+  'Choose a conversation on the left, or tap the + button to start a new chat, create a room or join one.':'Choisissez une conversation à gauche, ou appuyez sur + pour démarrer une discussion, créer un salon ou en rejoindre un.',
+  'Back to chats':'Retour aux discussions','Voice call':'Appel vocal','Video call':'Appel vidéo','Chat options':'Options de la discussion','Stickers':'Autocollants',
+  'Animated emoji by Google (Noto Emoji Animation),':'Emoji animés de Google (Noto Emoji Animation),',
+  'Cancel reply':'Annuler la réponse','Send a photo or video':'Envoyer une photo ou une vidéo','Type a message':'Écrivez un message','Message':'Message',
+  'Record a voice message':'Enregistrer un message vocal','Hold to record, let go to send. Or tap to start.':'Maintenez pour enregistrer, relâchez pour envoyer. Ou appuyez pour commencer.',
+  '‹ Slide to cancel':'‹ Glissez pour annuler','Delete':'Supprimer','Send voice message':'Envoyer le message vocal','Send':'Envoyer',
+  'Game':'Jeu','Back to chat':'Retour à la discussion','Sound':'Son','How to play':'Comment jouer','Leave':'Quitter','Reactions':'Réactions','Send a reaction':'Envoyer une réaction',
+  'Photo':'Photo','React to this message':'Réagir à ce message','The other person’s video':'La vidéo de l’autre personne','Your camera':'Votre caméra',
+  'No chats yet. Tap the + button to start a new chat, create a room or join one.':'Aucune discussion pour l’instant. Appuyez sur + pour démarrer une discussion, créer un salon ou en rejoindre un.',
+  'Blocked':'Bloqué','No messages yet':'Aucun message','Pinned':'Épinglée','1 new message':'1 nouveau message',
+  'Delivered':'Distribué','Seen':'Vu','Sent':'Envoyé','typing…':'écrit…','recording a voice note…':'enregistre un message vocal…',
+  'Open room':'Salon ouvert','Password room':'Salon avec mot de passe','Private chat':'Discussion privée','Online now':'En ligne','Could not load messages':'Impossible de charger les messages',
+  'Tap for options. Double-tap or hold to react':'Appuyez pour les options. Double-appuyez ou maintenez pour réagir',
+  'This message was deleted':'Ce message a été supprimé','You deleted this message':'Vous avez supprimé ce message',
+  'Tap to call back':'Appuyez pour rappeler','Tap to video call back':'Appuyez pour rappeler en vidéo',
+  'Busy':'Occupé','Cancelled':'Annulé','No answer':'Pas de réponse','24 hours':'24 heures','7 days':'7 jours','Off':'Désactivé','On':'Activé',
+  'Disappearing messages':'Messages éphémères',
+  'New messages in this chat disappear for everyone after the time you pick. Messages already sent aren’t changed. Anyone in the chat can change this, and everyone sees a note when it changes.':'Les nouveaux messages de cette discussion disparaissent pour tout le monde après la durée choisie. Les messages déjà envoyés ne changent pas. Tout le monde dans la discussion peut modifier ce réglage, et chacun voit une note quand il change.',
+  'Could not change it. Check your connection.':'Impossible de le modifier. Vérifiez votre connexion.','That was changed a lot just now. Try again in a while.':'Ce réglage a beaucoup changé à l’instant. Réessayez dans un moment.',
+  'You can’t change this in this chat.':'Vous ne pouvez pas modifier cela dans cette discussion.','Disappearing messages are off':'Les messages éphémères sont désactivés',
+  'Pin chat':'Épingler la discussion','Unpin chat':'Désépingler la discussion','Chat pinned':'Discussion épinglée','Chat unpinned':'Discussion désépinglée',
+  'Could not pin the chat. Check your connection.':'Impossible d’épingler la discussion. Vérifiez votre connexion.','Could not unpin the chat. Check your connection.':'Impossible de désépingler la discussion. Vérifiez votre connexion.',
+  'Original message isn’t available':'Le message d’origine n’est plus disponible','Video':'Vidéo','Sticker':'Autocollant','Voice message':'Message vocal',
+  'Replying to yourself':'Réponse à vous-même','Replying to this message':'Réponse à ce message',
+  'That message is further back in the chat.':'Ce message est plus haut dans la discussion.','That message isn’t available any more.':'Ce message n’est plus disponible.',
+  'Loading…':'Chargement…','Slow down a little':'Ralentissez un peu','Could not send. Check your connection.':'Envoi impossible. Vérifiez votre connexion.',
+  'You can’t send messages in this chat.':'Vous ne pouvez pas envoyer de messages dans cette discussion.','Call':'Appel','Your message':'Votre message','Reply':'Répondre',
+  'Copied':'Copié','Copy text':'Copier le texte','Could not copy':'Copie impossible','Delete for everyone':'Supprimer pour tous','Delete for me':'Supprimer pour moi',
+  'Delete for everyone?':'Supprimer pour tous ?','Delete for you?':'Supprimer pour vous ?',
+  'Everyone in this chat will see “This message was deleted” instead. Photos, voice messages and videos are removed too. This can’t be undone. People who already got an alert may have seen it.':'Tout le monde dans la discussion verra « Ce message a été supprimé » à la place. Les photos, messages vocaux et vidéos sont aussi supprimés. C’est irréversible. Les personnes qui ont déjà reçu une alerte ont pu le voir.',
+  'This message disappears for you only. Others in the chat still see it. This can’t be undone.':'Ce message disparaît pour vous seulement. Les autres le voient toujours. C’est irréversible.',
+  'Could not delete. Check your connection.':'Suppression impossible. Vérifiez votre connexion.','You can only delete your own messages for everyone.':'Vous ne pouvez supprimer pour tous que vos propres messages.',
+  'You can only delete your own messages for everyone':'Vous ne pouvez supprimer pour tous que vos propres messages',
+  'Message deleted':'Message supprimé','All messages in this chat disappear for you. Others still see them. This can’t be undone.':'Tous les messages de cette discussion disparaissent pour vous. Les autres les voient toujours. C’est irréversible.',
+  'Clear chat':'Vider la discussion','Clear this chat?':'Vider cette discussion ?','Could not clear the chat. Check your connection.':'Impossible de vider la discussion. Vérifiez votre connexion.','Chat cleared':'Discussion vidée',
+  'Open chat':'Ouvrir la discussion','Wallpaper':'Fond d’écran','Delete chat':'Supprimer la discussion','Leave and delete room':'Quitter et supprimer le salon',
+  'Delete this chat?':'Supprimer cette discussion ?','Leave and delete this room?':'Quitter et supprimer ce salon ?','Leave and delete':'Quitter et supprimer',
+  'Could not delete the chat. Check your connection.':'Impossible de supprimer la discussion. Vérifiez votre connexion.','Could not leave the room. Check your connection.':'Impossible de quitter le salon. Vérifiez votre connexion.',
+  'Chat deleted':'Discussion supprimée','Something went wrong':'Un problème est survenu','Something went wrong. Try again.':'Un problème est survenu. Réessayez.',
+  // rooms, codes
+  'Create a room':'Créer un salon','Leave the password empty to let anyone join with the room name.':'Laissez le mot de passe vide pour que tout le monde puisse rejoindre avec le nom du salon.',
+  'At least 4 characters, or leave empty':'Au moins 4 caractères, ou laissez vide','Password (optional)':'Mot de passe (facultatif)','Room name':'Nom du salon','e.g. weekend-plans':'ex. sortie-du-week-end',
+  'Room created':'Salon créé','Enter the room name. Add the password if the room has one.':'Entrez le nom du salon. Ajoutez le mot de passe s’il en a un.','Join a room':'Rejoindre un salon',
+  'Leave empty for an open room':'Laissez vide pour un salon ouvert',
+  'Change my private code':'Changer mon code privé','Set my private code':'Créer mon code privé',
+  'People who know your name and this code can start a private chat with you. Share it only with people you trust.':'Les personnes qui connaissent votre nom et ce code peuvent démarrer une discussion privée avec vous. Ne le partagez qu’avec des personnes de confiance.',
+  'Type a new code or make a random one. Your old code stops working right away. Chats you already have stay as they are.':'Tapez un nouveau code ou créez-en un au hasard. L’ancien code ne marche plus tout de suite. Vos discussions existantes ne changent pas.',
+  '4 to 40 characters':'4 à 40 caractères','New code':'Nouveau code','Make a random code':'Créer un code au hasard','Change code':'Changer le code','Save code':'Enregistrer le code','Your new code':'Votre nouveau code',
+  'Give friends your name and this code so they can start a chat with you. Write it down: Talk can’t show it to you again.':'Donnez votre nom et ce code à vos amis pour qu’ils puissent vous écrire. Notez-le : Talk ne pourra plus vous le montrer.',
+  'Code copied':'Code copié','Copy code':'Copier le code','Could not copy. Select the code and copy it.':'Copie impossible. Sélectionnez le code et copiez-le.','Done':'Terminé',
+  'Your code can’t start or end with a space':'Votre code ne peut pas commencer ni finir par un espace','Use 4 to 40 characters':'Utilisez 4 à 40 caractères','Change your code?':'Changer votre code ?',
+  'Your old code stops working right away, so friends who haven’t started a chat with you yet will need the new one. Chats you already have stay as they are.':'Votre ancien code ne marche plus tout de suite : les amis qui ne vous ont pas encore écrit auront besoin du nouveau. Vos discussions existantes ne changent pas.',
+  'Keep old code':'Garder l’ancien code','Private chat code':'Code de discussion privée','Checking…':'Vérification…','Change my code':'Changer mon code',
+  'Friends need your name and your code to start a chat with you.':'Vos amis ont besoin de votre nom et de votre code pour vous écrire.','Set my code':'Créer mon code',
+  'You don’t have a code yet, so no one can start a private chat with you.':'Vous n’avez pas encore de code, donc personne ne peut démarrer une discussion privée avec vous.',
+  'Your code is set. Friends need your name and this code to start a chat with you.':'Votre code est prêt. Vos amis ont besoin de votre nom et de ce code pour vous écrire.',
+  'Enter the person’s name and the secret code they gave you. Your chat then appears in your list so you can continue it any time.':'Entrez le nom de la personne et le code secret qu’elle vous a donné. La discussion apparaît ensuite dans votre liste pour la reprendre quand vous voulez.',
+  'The code they shared with you':'Le code qu’elle vous a donné','Their name':'Son nom','Their name on Talk':'Son nom sur Talk','Their secret code':'Son code secret','Start chat':'Démarrer','My code':'Mon code',
+  // profile
+  'Could not read that image':'Impossible de lire cette image','That file is not a valid image':'Ce fichier n’est pas une image valide','My profile':'Mon profil','Back':'Retour','Cancel':'Annuler',
+  'Change photo':'Changer la photo','Phone number':'Numéro de téléphone','Save profile':'Enregistrer le profil','Log out of all devices':'Se déconnecter de tous les appareils',
+  'Profile saved':'Profil enregistré','Could not save':'Enregistrement impossible','Could not save. Check your connection.':'Enregistrement impossible. Vérifiez votre connexion.',
+  'Everyone':'Tout le monde','Everyone except…':'Tout le monde sauf…','My contacts':'Mes contacts','Nobody':'Personne','Only share with…':'Seulement…','Privacy':'Confidentialité',
+  'Who can see my profile photo':'Qui peut voir ma photo de profil','Who can see my status':'Qui peut voir mon statut',
+  'Could not load your privacy settings. Check your connection.':'Impossible de charger vos réglages de confidentialité. Vérifiez votre connexion.',
+  'Everyone can see it unless you choose otherwise. Your contacts are people you share a chat with. Blocked people never see your status.':'Tout le monde peut le voir sauf si vous choisissez autrement. Vos contacts sont les personnes avec qui vous avez une discussion. Les personnes bloquées ne voient jamais votre statut.',
+  'Everyone can see it unless you choose otherwise. Your contacts are people you share a chat with. People who can’t see it see your first letter instead. Blocked people never see it.':'Tout le monde peut la voir sauf si vous choisissez autrement. Vos contacts sont les personnes avec qui vous avez une discussion. Ceux qui ne peuvent pas la voir voient votre initiale. Les personnes bloquées ne la voient jamais.',
+  'Tick the only people who can see it.':'Cochez les seules personnes qui peuvent le voir.','Tick the people who should not see it.':'Cochez les personnes qui ne doivent pas le voir.',
+  'You don’t share a chat with anyone yet.':'Vous n’avez encore de discussion avec personne.','Save':'Enregistrer','Saved':'Enregistré',
+  'This logs you out of Talk on every phone and computer, this one too. Use it if a phone is lost or stolen. Other devices drop out within an hour.':'Vous serez déconnecté de Talk sur tous les téléphones et ordinateurs, celui-ci aussi. Utile si un téléphone est perdu ou volé. Les autres appareils sont déconnectés dans l’heure.',
+  'Log out everywhere':'Se déconnecter partout','Logged out on all devices':'Déconnecté de tous les appareils',
+  'Appearance':'Apparence','Theme. System follows your phone or computer.':'Thème. Système suit votre téléphone ou ordinateur.','Dark':'Sombre','Light':'Clair','System':'Système',
+  'Sound when I send a message':'Son quand j’envoie un message','Language':'Langue','English':'English','Français':'Français',
+  'Chat wallpaper':'Fond des discussions','Default wallpaper':'Fond par défaut',
+  'Pick a background for every chat that doesn’t have its own. Only you see it.':'Choisissez un fond pour toutes les discussions qui n’ont pas le leur. Vous seul le voyez.',
+  'Pick a background for this chat. Only you see it.':'Choisissez un fond pour cette discussion. Vous seul le voyez.','Use default':'Utiliser le fond par défaut',
+  'Could not save the wallpaper. Check your connection.':'Impossible d’enregistrer le fond. Vérifiez votre connexion.','This chat uses your default wallpaper':'Cette discussion utilise votre fond par défaut','Wallpaper set':'Fond appliqué',
+  'Talk glow':'Éclat Talk','Midnight':'Minuit','Graphite':'Graphite','Cream':'Crème','Sage':'Sauge','Blush':'Rose poudré','Aurora':'Aurore','Sunset':'Coucher de soleil','Ocean':'Océan',
+  'Peach':'Pêche','Lavender':'Lavande','Night dots':'Points de nuit','Paper dots':'Points sur papier','Blueprint':'Plan','Velvet':'Velours','Confetti':'Confettis',
+  'Someone':'Quelqu’un','More options':'Plus d’options','1 reaction':'1 réaction','You':'Vous','Tap to remove':'Appuyez pour retirer','Close':'Fermer',
+  'Could not send your reaction. Check your connection.':'Impossible d’envoyer votre réaction. Vérifiez votre connexion.','You can’t react to this message.':'Vous ne pouvez pas réagir à ce message.',
+  // block and report
+  'Unblock':'Débloquer','Block':'Bloquer','Could not block. Check your connection.':'Blocage impossible. Vérifiez votre connexion.','Could not unblock. Check your connection.':'Déblocage impossible. Vérifiez votre connexion.',
+  'They won’t be able to message you in a private chat or start a new one with you, and you won’t see their messages in rooms. Talk doesn’t notify them. You can unblock them any time in your profile.':'Cette personne ne pourra plus vous écrire en privé ni démarrer une nouvelle discussion avec vous, et vous ne verrez plus ses messages dans les salons. Talk ne la prévient pas. Vous pouvez la débloquer à tout moment dans votre profil.',
+  'Report this message':'Signaler ce message','The message you’re reporting':'Le message que vous signalez','For example: threats, harassment, spam or scams':'Par exemple : menaces, harcèlement, spam ou arnaques',
+  'What happened?':'Que s’est-il passé ?','Send report':'Envoyer le signalement','Tell us briefly what happened':'Dites-nous brièvement ce qui s’est passé','Report sent. Thank you.':'Signalement envoyé. Merci.',
+  'Could not send the report':'Impossible d’envoyer le signalement','To block or report someone, tap their name or one of their messages.':'Pour bloquer ou signaler quelqu’un, appuyez sur son nom ou sur un de ses messages.',
+  'About':'À propos','Stickers are animated emoji by Google (Noto Emoji Animation), used under the':'Les autocollants sont des emoji animés de Google (Noto Emoji Animation), utilisés sous','CC BY 4.0 license':'licence CC BY 4.0','. Talk shows them smaller than the originals.':'. Talk les affiche plus petits que les originaux.',
+  'Blocked people':'Personnes bloquées','You haven’t blocked anyone.':'Vous n’avez bloqué personne.','Could not load the list. Check your connection.':'Impossible de charger la liste. Vérifiez votre connexion.',
+  // install and alerts
+  'Install Talk':'Installer Talk','Get the Talk app':'Installez l’appli Talk','Open Talk from your Home Screen like any app, with message alerts.':'Ouvrez Talk depuis votre écran d’accueil comme une appli, avec les alertes de messages.',
+  'Not now':'Plus tard','Install':'Installer','Got it':'Compris',
+  'Add Talk to your Home Screen first, then open it from there.':'Ajoutez d’abord Talk à votre écran d’accueil, puis ouvrez-le depuis là.','This browser can’t show Talk notifications.':'Ce navigateur ne peut pas afficher les notifications de Talk.',
+  'Notifications are blocked for Talk. You can allow them in your phone’s Settings.':'Les notifications de Talk sont bloquées. Vous pouvez les autoriser dans les Réglages du téléphone.','Notifications weren’t turned on.':'Les notifications n’ont pas été activées.',
+  'For message alerts on iPhone, add Talk to your Home Screen: tap Share, then Add to Home Screen.':'Pour les alertes sur iPhone, ajoutez Talk à l’écran d’accueil : touchez Partager, puis Sur l’écran d’accueil.',
+  'Get an alert on this device when a message arrives.':'Recevez une alerte sur cet appareil quand un message arrive.','Notifications are on for this device':'Les notifications sont activées sur cet appareil',
+  'Turn on':'Activer','Hide':'Masquer','Notifications':'Notifications',
+  'On iPhone, alerts work once Talk is on your Home Screen. In Safari, tap Share, then Add to Home Screen. Open Talk from the new icon, log in, and turn alerts on here.':'Sur iPhone, les alertes marchent une fois Talk sur l’écran d’accueil. Dans Safari, touchez Partager, puis Sur l’écran d’accueil. Ouvrez Talk depuis la nouvelle icône, connectez-vous et activez les alertes ici.',
+  'Alerts need iOS 16.4 or later. Update your iPhone in Settings > General > Software Update.':'Les alertes demandent iOS 16.4 ou plus récent. Mettez à jour votre iPhone dans Réglages > Général > Mise à jour logicielle.',
+  'Notifications are blocked for Talk on this device. Turn them on in your phone’s Settings > Notifications > Talk.':'Les notifications de Talk sont bloquées sur cet appareil. Activez-les dans Réglages > Notifications > Talk.',
+  'Notifications are off for this device':'Les notifications sont désactivées sur cet appareil','On. This device gets an alert when a new message arrives.':'Activées. Cet appareil reçoit une alerte à chaque nouveau message.',
+  'Turn off on this device':'Désactiver sur cet appareil','Off. Turn on to get an alert on this device when a new message arrives.':'Désactivées. Activez-les pour recevoir une alerte à chaque nouveau message.','Turn on notifications':'Activer les notifications',
+  "This browser's push service isn't supported":'Le service de notifications de ce navigateur n’est pas pris en charge',
+  // status
+  'just now':'à l’instant','My status':'Mon statut','Add a status':'Ajouter un statut','See your status':'Voir votre statut','This status is no longer available':'Ce statut n’est plus disponible','Status':'Statut',
+  'Sound on or off':'Son activé ou coupé','Delete this status':'Supprimer ce statut','Send reply':'Envoyer la réponse','Seen by':'Vu par','No one has seen this yet.':'Personne ne l’a encore vu.',
+  'This photo could not be loaded':'Cette photo n’a pas pu être chargée','This video could not be played on this device':'Cette vidéo ne peut pas être lue sur cet appareil',
+  'Could not load. Check your connection.':'Chargement impossible. Vérifiez votre connexion.','Delete this status?':'Supprimer ce statut ?','It disappears for everyone right away.':'Il disparaît pour tout le monde tout de suite.',
+  'Keep it':'Le garder','Status deleted':'Statut supprimé','Could not read that photo':'Impossible de lire cette photo','That file is not a photo Talk can read':'Ce fichier n’est pas une photo lisible par Talk',
+  'Talk can’t read that video. Try another one.':'Talk ne peut pas lire cette vidéo. Essayez-en une autre.','That video is too large. Pick a shorter one.':'Cette vidéo est trop lourde. Choisissez-en une plus courte.',
+  'This browser can’t prepare videos. Try Chrome or Safari.':'Ce navigateur ne peut pas préparer les vidéos. Essayez Chrome ou Safari.','Could not prepare that video. Try another one.':'Impossible de préparer cette vidéo. Essayez-en une autre.',
+  'That video is still too large after shrinking. Pick a shorter one.':'La vidéo est encore trop lourde après réduction. Choisissez-en une plus courte.','Could not prepare that video.':'Impossible de préparer cette vidéo.',
+  'Could not play that video to prepare it. Try another one.':'Impossible de lire cette vidéo pour la préparer. Essayez-en une autre.',
+  'New status':'Nouveau statut','People you chat with can see it for 24 hours.':'Les personnes avec qui vous discutez peuvent le voir pendant 24 heures.','Text':'Texte','Post status':'Publier le statut',
+  'Say something…':'Dites quelque chose…','Status text':'Texte du statut','Choose a photo':'Choisir une photo','Choose a video (up to 30 seconds)':'Choisir une vidéo (30 secondes max.)',
+  'Add a caption':'Ajouter une légende','Caption (optional)':'Légende (facultatif)',
+  'Longer videos are cut to the first 30 seconds. Talk shrinks the video before posting, which takes about as long as the video plays.':'Les vidéos plus longues sont coupées aux 30 premières secondes. Talk réduit la vidéo avant de la publier, ce qui prend à peu près la durée de la vidéo.',
+  'That file is not a photo':'Ce fichier n’est pas une photo','That file is not a video':'Ce fichier n’est pas une vidéo','Choose another photo':'Choisir une autre photo','Choose another video':'Choisir une autre vidéo',
+  'Write something first':'Écrivez d’abord quelque chose','Choose a photo first':'Choisissez d’abord une photo','Choose a video first':'Choisissez d’abord une vidéo',
+  'Preparing photo…':'Préparation de la photo…','Preparing video…':'Préparation de la vidéo…','Uploading…':'Envoi…','Could not upload. Check your connection.':'Envoi impossible. Vérifiez votre connexion.',
+  'That file is too large.':'Ce fichier est trop lourd.','Could not post. Check your connection.':'Publication impossible. Vérifiez votre connexion.','You’ve posted a lot today. Try again later.':'Vous avez beaucoup publié aujourd’hui. Réessayez plus tard.',
+  'Status posted':'Statut publié','Could not post':'Publication impossible',
+  // media and voice
+  'This file is no longer available':'Ce fichier n’est plus disponible','Loading photo…':'Chargement de la photo…','Loading video…':'Chargement de la vidéo…',
+  'This video can’t be played on this device':'Cette vidéo ne peut pas être lue sur cet appareil','Play voice message':'Écouter le message vocal','Pause voice message':'Mettre en pause le message vocal',
+  'This voice message can’t be played on this device':'Ce message vocal ne peut pas être lu sur cet appareil','Could not play this voice message':'Impossible de lire ce message vocal',
+  'Talk can’t send that kind of file.':'Talk ne peut pas envoyer ce type de fichier.','That file is too large to send.':'Ce fichier est trop lourd pour être envoyé.','You can’t send files in this chat.':'Vous ne pouvez pas envoyer de fichiers dans cette discussion.',
+  'Pick a photo or a video':'Choisissez une photo ou une vidéo','Send a photo':'Envoyer une photo','Send a video':'Envoyer une vidéo','Send photo':'Envoyer la photo','Send video':'Envoyer la vidéo',
+  'Could not send':'Envoi impossible','Voice message cancelled':'Message vocal annulé','This browser can’t record voice messages.':'Ce navigateur ne peut pas enregistrer de messages vocaux.',
+  'Could not use the microphone.':'Impossible d’utiliser le micro.','Talk needs your microphone. Allow it in your browser or phone settings.':'Talk a besoin de votre micro. Autorisez-le dans les réglages du navigateur ou du téléphone.',
+  'Hold the microphone while you talk, then let go to send.':'Maintenez le micro pendant que vous parlez, puis relâchez pour envoyer.','Voice messages can be up to 2 minutes.':'Les messages vocaux durent 2 minutes maximum.',
+  'That was too short to send.':'C’était trop court pour être envoyé.','Nothing was recorded. Check your microphone.':'Rien n’a été enregistré. Vérifiez votre micro.','Could not send the voice message':'Impossible d’envoyer le message vocal',
+  // calls
+  'The call couldn’t connect. Some mobile networks block calls like this. Try again on Wi-Fi.':'L’appel n’a pas pu se connecter. Certains réseaux mobiles bloquent ce type d’appel. Réessayez en Wi-Fi.',
+  'Your camera isn’t available, so this call is voice only from your side.':'Votre caméra n’est pas disponible, l’appel est donc seulement vocal de votre côté.',
+  'Talk needs your camera and microphone for video calls. Allow them in your browser or phone settings.':'Talk a besoin de votre caméra et de votre micro pour les appels vidéo. Autorisez-les dans les réglages du navigateur ou du téléphone.',
+  'Talk needs your microphone for calls. Allow it in your browser or phone settings.':'Talk a besoin de votre micro pour les appels. Autorisez-le dans les réglages du navigateur ou du téléphone.',
+  'Voice':'Vocal','Answer':'Répondre','Decline':'Refuser','Mute':'Couper le micro','Unmute':'Réactiver le micro','Start video':'Activer la vidéo','Stop video':'Couper la vidéo','Flip':'Retourner','Hang up':'Raccrocher',
+  'Could not switch camera.':'Impossible de changer de caméra.','This browser can’t make calls.':'Ce navigateur ne peut pas passer d’appels.','Calling…':'Appel en cours…',
+  'Could not start the call. Check your connection.':'Impossible de lancer l’appel. Vérifiez votre connexion.','Ringing…':'Ça sonne…','Connecting…':'Connexion…',
+  'Could not answer. Check your connection.':'Impossible de répondre. Vérifiez votre connexion.','Call ended':'Appel terminé','The call couldn’t connect. Check your connection and try again.':'L’appel n’a pas pu se connecter. Vérifiez votre connexion et réessayez.',
+  'The call dropped.':'L’appel a été coupé.','Reconnecting…':'Reconnexion…','Answered on another device':'Répondu sur un autre appareil',
+  'There is nobody to call in this chat':'Il n’y a personne à appeler dans cette discussion','This call has ended':'Cet appel est terminé','This call was not found':'Appel introuvable',
+  'Too many calls. Try again in a few minutes.':'Trop d’appels. Réessayez dans quelques minutes.','Unknown kind of call':'Type d’appel inconnu','You are already on a call':'Vous êtes déjà en appel',
+  'You can only call people in your private chats':'Vous ne pouvez appeler que vos discussions privées','You can’t call this person':'Vous ne pouvez pas appeler cette personne',
+  // games
+  'Connect Four':'Puissance 4','Ludo':'Ludo','Songo':'Songo','Tic-tac-toe':'Morpion','Word game':'Jeu de mots','tic-tac-toe':'le morpion','the word game':'le jeu de mots',
+  'Drop discs, four in a row wins':'Faites tomber des jetons, quatre alignés gagnent','Race your four pieces home':'Ramenez vos quatre pions à la maison','The seed game from Cameroon':'Le jeu de graines du Cameroun',
+  'Three in a row wins':'Trois alignés gagnent','You pick a word, they guess it':'Vous choisissez un mot, l’autre le devine',
+  'Take turns putting your mark in a square. Three in a row, across, down or corner to corner, wins. A full board with no line is a draw.':'Chacun à son tour pose sa marque dans une case. Trois alignés, en ligne, en colonne ou en diagonale, gagnent. Une grille pleine sans ligne est un match nul.',
+  'Take turns dropping a disc into a column. It falls to the lowest free space. Four of your discs in a line, across, down or diagonally, wins. A full board is a draw.':'Chacun à son tour fait tomber un jeton dans une colonne. Il tombe dans la case libre la plus basse. Quatre de vos jetons alignés, en ligne, en colonne ou en diagonale, gagnent. Une grille pleine est un match nul.',
+  'Roll the dice, then move one of your pieces that many squares.\nYou need a 6 to bring a piece out of its base.\nLanding on another player’s piece sends it back to its base, except on start squares and the squares with a star.\nA 6, sending a piece back or getting a piece home gives you another roll. Three 6s in a row ends your turn.\nYou need the exact number to get a piece home. The first to get all four pieces home wins.':'Lancez le dé, puis avancez un de vos pions d’autant de cases.\nIl faut un 6 pour sortir un pion de sa base.\nTomber sur le pion d’un autre joueur le renvoie à sa base, sauf sur les cases de départ et les cases étoilées.\nUn 6, renvoyer un pion ou rentrer un pion vous donne un autre lancer. Trois 6 de suite terminent votre tour.\nIl faut le nombre exact pour rentrer un pion. Le premier à rentrer ses quatre pions gagne.',
+  'Each player has a row of 7 holes with 5 seeds in each. Your row is the bottom one.\nOn your turn, pick one of your holes. Its seeds are dropped one by one into the next holes, going round the board to the right along your row and back along the top. With 14 or more seeds, the hole you picked from is skipped.\nIf your last seed lands on the other side and makes 2, 3 or 4 seeds there, you take them, and also the holes just before it on that side that have 2, 3 or 4. You can’t take every seed your opponent has.\nIf your opponent has no seeds, you must give them some if you can.\nThe first to take more than 35 seeds wins. When someone can’t move, each player keeps the seeds on their own side.':'Chaque joueur a une rangée de 7 trous avec 5 graines dans chacun. Votre rangée est celle du bas.\nÀ votre tour, choisissez un de vos trous. Ses graines sont semées une par une dans les trous suivants, vers la droite le long de votre rangée puis en revenant par le haut. Avec 14 graines ou plus, le trou de départ est sauté.\nSi votre dernière graine tombe chez l’adversaire et y fait 2, 3 ou 4 graines, vous les prenez, ainsi que les trous juste avant de ce côté qui ont 2, 3 ou 4 graines. Vous ne pouvez pas prendre toutes les graines de l’adversaire.\nSi votre adversaire n’a plus de graines, vous devez lui en donner si vous pouvez.\nLe premier à prendre plus de 35 graines gagne. Quand quelqu’un ne peut plus jouer, chacun garde les graines de son côté.',
+  'One player picks a secret word. The other guesses it one letter at a time. Six wrong letters and the word wins.':'Un joueur choisit un mot secret. L’autre le devine lettre par lettre. Six mauvaises lettres et le mot gagne.',
+  'Blue':'Bleu','Green':'Vert','Red':'Rouge','Yellow':'Jaune','Game over':'Partie terminée','See the board':'Voir le plateau','This invite has expired.':'Cette invitation a expiré.','This invite has expired':'Cette invitation a expiré',
+  'Start':'Commencer','Waiting…':'En attente…','Join':'Rejoindre','This game is full.':'Cette partie est complète.','This game is full':'Cette partie est complète','Cancel invite':'Annuler l’invitation',
+  'Accept':'Accepter','You said not now.':'Vous avez dit plus tard.','Invite cancelled.':'Invitation annulée.','Your turn':'À vous','Open game':'Ouvrir la partie','Watch':'Regarder',
+  'Waiting for someone to join':'En attente d’un joueur','Could not reach Talk. Check your connection.':'Impossible de joindre Talk. Vérifiez votre connexion.','You’re in. Waiting for the game to start.':'Vous êtes inscrit. En attente du début de la partie.',
+  'Everyone here sees your invite. The game opens once someone joins. Ludo takes up to 4 players.':'Tout le monde ici voit votre invitation. La partie s’ouvre dès que quelqu’un rejoint. Le Ludo se joue jusqu’à 4.',
+  'Clue (optional)':'Indice (facultatif)','Send invite':'Envoyer l’invitation','Your secret word':'Votre mot secret','e.g. a fruit':'ex. un fruit','e.g. mango':'ex. mangue',
+  'Use 3 to 12 letters, a to z only, no spaces.':'Utilisez 3 à 12 lettres, de a à z seulement, sans espace.','Invite sent':'Invitation envoyée',
+  'Quit this game?':'Abandonner cette partie ?','You can start a new one from Games any time.':'Vous pouvez en commencer une autre depuis Jeux quand vous voulez.','Keep playing':'Continuer','Quit game':'Abandonner',
+  'Leave this game?':'Quitter cette partie ?','The others keep playing without you.':'Les autres continuent sans vous.','Leave game':'Quitter la partie','Quit':'Abandonner',
+  'This game didn’t start':'Cette partie n’a pas commencé','Waiting for the game to start':'En attente du début de la partie','Pick a piece to move':'Choisissez un pion à déplacer',
+  'Your turn. Pick a letter':'À vous. Choisissez une lettre','Your turn. Roll the dice':'À vous. Lancez le dé','Play again':'Rejouer',
+  'Wrong letters left':'Erreurs restantes','none yet':'aucune pour l’instant','That move would have taken every seed, so nothing was taken.':'Ce coup aurait pris toutes les graines, donc rien n’a été pris.',
+  'Your row is the bottom one. First to more than 35 wins.':'Votre rangée est celle du bas. Le premier à plus de 35 gagne.',
+  'Sound is off. Tap to turn it on':'Son coupé. Appuyez pour l’activer','Sound is on. Tap to turn it off':'Son activé. Appuyez pour le couper','Sound off':'Son coupé','Sound on':'Son activé',
+  'Rolling…':'Lancer…','No one has rolled yet':'Personne n’a encore lancé','Roll the dice':'Lancer le dé',
+  'You’re on a call. End it first to talk in the game.':'Vous êtes en appel. Terminez-le d’abord pour parler dans le jeu.',
+  'Talk needs your microphone. Allow it in your browser settings, then try again.':'Talk a besoin de votre micro. Autorisez-le dans les réglages du navigateur, puis réessayez.',
+  'Your microphone couldn’t start. Try again.':'Votre micro n’a pas pu démarrer. Réessayez.','Mic off':'Micro coupé','Mic on':'Micro activé',
+  'Your mic is off. Tap to turn it on':'Votre micro est coupé. Appuyez pour l’activer','Your mic is on. Tap to turn it off':'Votre micro est activé. Appuyez pour le couper',
+  'Stop talking':'Arrêter de parler','Waiting for the others to join…':'En attente des autres…','Join the voice chat':'Rejoindre le vocal',
+  'Start talking with the other players':'Parler avec les autres joueurs','Talk out loud while you play':'Parlez à voix haute pendant la partie',
+  'Pick a square':'Choisissez une case','That square is taken':'Cette case est prise','Pick a column':'Choisissez une colonne','That column is full':'Cette colonne est pleine',
+  'Pick a letter':'Choisissez une lettre','Wait for your turn':'Attendez votre tour','You already tried that letter':'Vous avez déjà essayé cette lettre','Pick a hole':'Choisissez un trou',
+  'That hole is empty':'Ce trou est vide','Your opponent has no seeds, so give them some':'Votre adversaire n’a plus de graines, donnez-lui-en','Move a piece first':'Déplacez d’abord un pion',
+  'Pick a piece':'Choisissez un pion','Roll the dice first':'Lancez d’abord le dé','That piece can’t move':'Ce pion ne peut pas bouger','Bad move':'Coup impossible','Computer':'Ordinateur',
+  'It’s a draw':'Match nul','Play against the computer':'Jouer contre l’ordinateur',
+  'Just you and Talk. To play a friend instead, open your chat with them and tap the game button at the top.':'Juste vous et Talk. Pour jouer avec un ami, ouvrez votre discussion avec lui et touchez le bouton de jeu en haut.',
+  'Continue your game':'Reprendre votre partie','The computer picks a word, you guess it':'L’ordinateur choisit un mot, vous le devinez','You against 1 to 3 computer players':'Vous contre 1 à 3 joueurs ordinateur',
+  'Easy':'Facile','How hard?':'Quelle difficulté ?','Long words':'Mots longs','Normal':'Normal','Short words':'Mots courts','Words':'Mots','Computer players':'Joueurs ordinateur',
+  'Finish a game in this chat first':'Terminez d’abord la partie en cours dans cette discussion','Game not found':'Partie introuvable','Pick a game':'Choisissez un jeu',
+  'Pick a word of 3 to 12 letters, a to z only':'Choisissez un mot de 3 à 12 lettres, de a à z seulement','Only a private chat invite can be declined':'Seule une invitation en privé peut être refusée',
+  'Only the person who invited can cancel':'Seule la personne qui a invité peut annuler','Only the person who invited can start':'Seule la personne qui a invité peut commencer',
+  'There’s no one else here to play with yet':'Il n’y a encore personne d’autre ici pour jouer','This game has already started or ended':'Cette partie a déjà commencé ou est terminée','This game is over':'Cette partie est terminée',
+  'Too many invites. Try again later.':'Trop d’invitations. Réessayez plus tard.','Wait for someone to answer your invite':'Attendez qu’on réponde à votre invitation','Wait for someone to join':'Attendez que quelqu’un rejoigne',
+  'You can’t play in this chat':'Vous ne pouvez pas jouer dans cette discussion','You’re not in this game':'Vous ne participez pas à cette partie','You’re not playing in this game':'Vous ne jouez pas dans cette partie',
+  // other server messages
+  'Keep the report under 500 characters':'Le signalement doit faire moins de 500 caractères','No user with that name':'Aucun utilisateur avec ce nom','Not a member of this chat':'Vous n’êtes pas membre de cette discussion',
+  'Not allowed':'Non autorisé','not allowed':'non autorisé','Password must be at least 4 characters':'Le mot de passe doit faire au moins 4 caractères',
+  'Private code can be at most 40 characters':'Le code privé fait 40 caractères maximum','Private code can’t start or end with a space':'Le code privé ne peut pas commencer ni finir par un espace',
+  'Private code must be at least 4 characters':'Le code privé doit faire au moins 4 caractères','Room name must be 2 to 30 characters':'Le nom du salon doit faire 2 à 30 caractères','Room not found':'Salon introuvable',
+  'That message could not be found':'Ce message est introuvable','That room name is already taken':'Ce nom de salon est déjà pris','Too many changes. Try again later.':'Trop de changements. Réessayez plus tard.',
+  'This person has not turned on private chats yet':'Cette personne n’a pas encore activé les discussions privées','You blocked this person. Unblock them first.':'Vous avez bloqué cette personne. Débloquez-la d’abord.',
+  'You blocked this person. Unblock them in your profile first.':'Vous avez bloqué cette personne. Débloquez-la d’abord dans votre profil.','You can only report someone in a chat you share':'Vous ne pouvez signaler que quelqu’un d’une discussion commune',
+  'You can’t change this chat':'Vous ne pouvez pas modifier cette discussion','You can’t start a chat with this person':'Vous ne pouvez pas démarrer de discussion avec cette personne',
+  'You cannot report yourself':'Vous ne pouvez pas vous signaler vous-même','You cannot start a chat with yourself':'Vous ne pouvez pas démarrer de discussion avec vous-même',
+  'You have sent a lot of reports today. Try again tomorrow.':'Vous avez envoyé beaucoup de signalements aujourd’hui. Réessayez demain.','Wrong password':'Mot de passe incorrect','Wrong private code':'Code privé incorrect',
+  'Failed to fetch':'Connexion impossible','Load failed':'Connexion impossible','NetworkError when attempting to fetch resource.':'Connexion impossible'
+  };
+  var D2={};for(var k in D)D2[N(k)]=D[k];D=D2;
+  function T(s){return D[N(s)]}
+  function you(n){return n==='You'?'Vous':n}
+  function game(n){return T(n)||n}
+  function dur(s){return T(s)||s}
+  function call(k){return k==='video'?'vidéo':'vocal'}
+  // composed lines, like "bob wants to play with you."
+  var P=[
+    [/^(\d+) new messages$/,'$1 nouveaux messages'],
+    [/^(\d+) reactions$/,'$1 réactions'],
+    [/^(.+) is (typing…|recording a voice note…)$/,function(m,a,b){return a+' '+T(b)}],
+    [/^(.+) and (.+) are (typing…|recording a voice note…)$/,function(m,a,b,c){return a+' et '+b+(c==='typing…'?' écrivent…':' enregistrent un message vocal…')}],
+    [/^(\d+) people are (typing…|recording a voice note…)$/,function(m,a,c){return a+' personnes '+(c==='typing…'?'écrivent…':'enregistrent un message vocal…')}],
+    [/^(.+?) Your choice is kept on this device\.$/,function(m,a){return (T(a)||a)+' Votre choix est gardé sur cet appareil.'}],
+    [/^React with (.+)$/,'Réagir avec $1'],[/^Remove (.+)$/,'Retirer $1'],
+    [/^Block or report (.+)$/,function(m,a){return 'Bloquer ou signaler '+(a==='this person'?'cette personne':a)}],
+    [/^Disappears (.+)$/,'Disparaît le $1'],
+    [/^(Outgoing|Incoming) (voice|video) call( · \d+:\d\d)?$/,function(m,a,k,l){return 'Appel '+call(k)+(a==='Outgoing'?' sortant':' entrant')+(l||'')}],
+    [/^(Voice|Video) call · (Declined|Cancelled|Busy|No answer)$/,function(m,k,s){return 'Appel '+call(k.toLowerCase())+' · '+({Declined:'Refusé',Cancelled:'Annulé',Busy:'Occupé','No answer':'Pas de réponse'})[s]}],
+    [/^Declined (voice|video) call$/,function(m,k){return 'Appel '+call(k)+' refusé'}],
+    [/^Missed (voice|video) call$/,function(m,k){return 'Appel '+call(k)+' manqué'}],
+    [/^Incoming (voice|video) call$/,function(m,k){return 'Appel '+call(k)+' entrant'}],
+    [/^(.+) turned on disappearing messages\. New messages disappear (.+) after they’re sent\.$/,function(m,a,d){return (a==='You'?'Vous avez activé':a+' a activé')+' les messages éphémères. Les nouveaux messages disparaissent '+dur(d)+' après leur envoi.'}],
+    [/^(.+) turned off disappearing messages\.$/,function(m,a){return (a==='You'?'Vous avez désactivé':a+' a désactivé')+' les messages éphémères.'}],
+    [/^New messages will disappear after (.+)$/,function(m,d){return 'Les nouveaux messages disparaîtront après '+dur(d)}],
+    [/^Disappearing messages: (.+)$/,function(m,d){return 'Messages éphémères : '+dur(d)}],
+    [/^Replying to (.+)$/,'Réponse à $1'],
+    [/^Send (.+) sticker$/,'Envoyer l’autocollant $1'],[/^Send (.+)$/,'Envoyer $1'],
+    [/^You leave (.+) and it goes from your list with its messages\. Others in the room keep theirs\. To come back, join it again with its name\.$/,'Vous quittez $1 et il disparaît de votre liste avec ses messages. Les autres membres gardent les leurs. Pour revenir, rejoignez-le à nouveau avec son nom.'],
+    [/^This chat and its messages go from your list\. (.+) still has their copy\. If they message you again, the chat comes back with only the new messages\.$/,'Cette discussion et ses messages disparaissent de votre liste. $1 garde sa copie. Si cette personne vous réécrit, la discussion revient avec seulement les nouveaux messages.'],
+    [/^You left (.+)$/,'Vous avez quitté $1'],
+    [/^Your name is (.+)\. Add a photo and a phone number\.$/,'Votre nom est $1. Ajoutez une photo et un numéro de téléphone.'],
+    [/^Everyone except (\d+)$/,'Tout le monde sauf $1'],[/^Only 1 person$/,'Seulement 1 personne'],[/^Only (\d+) people$/,'Seulement $1 personnes'],
+    [/^You blocked (.+)\. Neither of you can send messages here\.$/,'Vous avez bloqué $1. Aucun de vous ne peut envoyer de messages ici.'],
+    [/^(.+) is unblocked$/,'$1 est débloqué'],[/^Block (.+)\?$/,'Bloquer $1 ?'],[/^(.+) is blocked\.?$/,'$1 est bloqué'],[/^Unblock (.+)$/,'Débloquer $1'],[/^Block (.+)$/,'Bloquer $1'],
+    [/^Report (.+)$/,'Signaler $1'],
+    [/^Your report goes to the people who run Talk, not to (.+)\.$/,'Votre signalement va aux personnes qui gèrent Talk, pas à $1.'],
+    [/^Also block (.+)$/,'Bloquer aussi $1'],
+    [/^Report sent\. Thank you\. (.+) is blocked\.$/,'Signalement envoyé. Merci. $1 est bloqué.'],
+    [/^Tap the Share button$/,'Touchez le bouton Partager'],[/^at the bottom of Safari\.$/,'en bas de Safari.'],[/^in your browser\.$/,'dans votre navigateur.'],
+    [/^Scroll down and tap$/,'Faites défiler et touchez'],[/^Add to Home Screen$/,'Sur l’écran d’accueil'],[/^Add to Home screen$/,'Ajouter à l’écran d’accueil'],[/^, then$/,', puis'],[/^Add$/,'Ajouter'],
+    [/^Tap your browser’s menu$/,'Touchez le menu du navigateur'],[/^at the top right\.$/,'en haut à droite.'],[/^Tap$/,'Touchez'],[/^Install app$/,'Installer l’application'],[/^or$/,'ou'],
+    [/^(\d+)m ago$/,'il y a $1 min'],[/^(\d+)h ago$/,'il y a $1 h'],
+    [/^(.+)’s status$/,'Statut de $1'],[/^(.+)’s photo$/,'Photo de $1'],
+    [/^Seen by (\d+)$/,'Vu par $1'],[/^Reply to (.+)$/,'Répondre à $1'],[/^Reply sent to (.+)$/,'Réponse envoyée à $1'],
+    [/^Pick a video of (\d+) seconds or less\. This browser can’t shorten videos\.$/,'Choisissez une vidéo de $1 secondes maximum. Ce navigateur ne peut pas raccourcir les vidéos.'],
+    [/^Colour (.+)$/,function(m,a){return 'Couleur '+(T(a)||a)}],
+    [/^This video is (\d+) seconds\. Only the first (\d+) seconds will be (posted|sent)\.$/,function(m,a,b,c){return 'Cette vidéo dure '+a+' secondes. Seules les '+b+' premières secondes seront '+(c==='posted'?'publiées.':'envoyées.')}],
+    [/^Videos can be up to (\d+) seconds\. Talk makes the file smaller before sending\.$/,'Les vidéos durent $1 secondes maximum. Talk réduit le fichier avant l’envoi.'],
+    [/^Preparing video… (\d+)%$/,'Préparation de la vidéo… $1 %'],
+    [/^Photo from (.+)$/,function(m,a){return 'Photo de '+(a==='someone'?'quelqu’un':a)}],
+    [/^Sending (photo|video|voice message)…$/,function(m,a){return 'Envoi '+({photo:'de la photo',video:'de la vidéo','voice message':'du message vocal'})[a]+'…'}],
+    [/^To (.+)$/,'À $1'],
+    [/^(\d+:\d\d) · ready to send$/,'$1 · prêt à envoyer'],
+    [/^(Voice|Video) call with (.*)$/,function(m,k,a){return 'Appel '+call(k.toLowerCase())+' avec '+a}],
+    [/^(.+) · camera off$/,'$1 · caméra coupée'],
+    [/^(.+) is on another call\. Try again later\.$/,'$1 est déjà en appel. Réessayez plus tard.'],
+    [/^(.+) didn’t answer\.$/,'$1 n’a pas répondu.'],[/^Missed call from (.+)$/,'Appel manqué de $1'],[/^(.+) can’t take your call right now\.$/,'$1 ne peut pas prendre votre appel pour le moment.'],
+    // games
+    [/^Guess a (\d+)-letter word(?:\. Clue: (.+))?$/,function(m,n,c){return 'Devinez un mot de '+n+' lettres'+(c?'. Indice : '+c:'')}],
+    [/^Joined: (.+) \((\d) of 4\)$/,function(m,a,n){return 'Inscrits : '+a.split(', ').map(you).join(', ')+' ('+n+' sur 4)'}],
+    [/^(.+) (?:are|is) waiting for players to join$/,function(m,a){return a==='You'?'Vous attendez des joueurs':a+' attend des joueurs'}],
+    [/^You’re in\. The game starts when (.+) taps Start\.$/,'Vous êtes inscrit. La partie commence quand $1 touche Commencer.'],
+    [/^Waiting for (.+) to answer$/,'En attente de la réponse de $1'],
+    [/^(.+) wants to play\. The first to join plays\.$/,'$1 veut jouer. Le premier qui rejoint joue.'],
+    [/^(.+) wants to play with you\.$/,'$1 veut jouer avec vous.'],
+    [/^(.+) said not now\.$/,'$1 a dit plus tard.'],
+    [/^(.+) gets an invite in the chat\. The game opens for both of you once they accept\.$/,'$1 reçoit une invitation dans la discussion. La partie s’ouvre pour vous deux dès qu’elle accepte.'],
+    [/^(.+), 2 to 4 players$/,function(m,a){return (T(a)||a)+', 2 à 4 joueurs'}],
+    [/^Pick a word for (.+) to guess, 3 to 12 letters, a to z only\. Only you see it\.$/,function(m,a){return 'Choisissez un mot à faire deviner '+(a==='the room'?'au salon':'à '+a)+', de 3 à 12 lettres, de a à z seulement. Vous seul le voyez.'}],
+    [/^Invite sent to (.+)$/,'Invitation envoyée à $1'],
+    [/^How to play (.+)$/,function(m,a){return 'Comment jouer : '+game(a)}],
+    [/^The game ends and (.+) wins\.$/,function(m,a){return a==='You'?'La partie se termine et vous gagnez.':'La partie se termine et '+a+' gagne.'}],
+    [/^(.+) \((picked the word|guessing)\)$/,function(m,a,b){return you(a)+(b==='guessing'?' (devine)':' (a choisi le mot)')}],
+    [/^(.+) is guessing your word$/,'$1 devine votre mot'],[/^(.+) is guessing$/,'$1 devine'],
+    [/^Square (\d)(, empty|, [XO])$/,function(m,a,b){return 'Case '+a+(b===', empty'?', vide':b)}],
+    [/^You play ([XO])$/,'Vous jouez les $1'],[/^Column (\d)$/,'Colonne $1'],
+    [/^Your discs are (teal|coral)\. Tap a column to drop one\.$/,function(m,c){return 'Vos jetons sont '+(c==='teal'?'turquoise':'corail')+'. Touchez une colonne pour en faire tomber un.'}],
+    [/^Clue: (.+)$/,'Indice : $1'],
+    [/^Letter ([A-Z])(, in the word|, not in the word)?$/,function(m,l,b){return 'Lettre '+l+(b?(b===', in the word'?', dans le mot':', pas dans le mot'):'')}],
+    [/^You picked this word\. Letters they’ve tried: (.+)$/,function(m,a){return 'Vous avez choisi ce mot. Lettres essayées : '+(a==='none yet'?'aucune pour l’instant':a)}],
+    [/^(Your|Their) hole (\d), (\d+) seeds$/,function(m,a,n,s){return (a==='Your'?'Votre trou ':'Son trou ')+n+', '+s+' graines'}],
+    [/^(Red|Green|Yellow|Blue) piece (\d)(, tap to move)?$/,function(m,c,n,t){return 'Pion '+T(c).toLowerCase()+' '+n+(t?', touchez pour déplacer':'')}],
+    [/^You rolled (\d)(.*)$/,function(m,d,r){return 'Vous avez fait '+d+tail(r)}],
+    [/^(.+) rolled (\d)(.*)$/,function(m,a,d,r){return a+' a fait '+d+tail(r)}],
+    [/^You are (Red|Green|Yellow|Blue)\.$/,function(m,c){return 'Vous êtes '+T(c)+'.'}],
+    [/^(.+) \(mic off\)$/,'$1 (micro coupé)'],
+    [/^(Talking with|Connecting to) (.+)$/,function(m,a,b){return (a==='Talking with'?'En conversation avec ':'Connexion avec ')+b.replace(/ \(mic off\)/g,' (micro coupé)')}],
+    [/^(.+) (?:is|are) talking\. Join\?$/,function(m,a){return a.replace(/ \(mic off\)/g,' (micro coupé)')+(/, /.test(a)?' parlent. Rejoindre ?':' parle. Rejoindre ?')}],
+    [/^Computer (\d)$/,'Ordinateur $1'],
+    [/^You guessed the word “(.+)”$/,'Vous avez trouvé le mot « $1 »'],[/^You didn’t guess “(.+)”$/,'Vous n’avez pas trouvé « $1 »'],
+    [/^(.+) guessed the word “(.+)”$/,'$1 a trouvé le mot « $2 »'],
+    [/^(.+) didn’t guess “(.+)”\. (.+) wins\.$/,'$1 n’a pas trouvé « $2 ». $3 gagne.'],
+    [/^(.+) ended in a draw( \(\d+–\d+\))?$/,function(m,g,s){return (g==='Songo'?'Le Songo':g==='Tic-tac-toe'?'Le morpion':g==='Connect Four'?'Le Puissance 4':g==='Ludo'?'Le Ludo':game(g))+' s’est terminé par un match nul'+(s||'')}],
+    [/^Songo ended in a draw (\(\d+–\d+\))$/,'Le Songo s’est terminé par un match nul $1'],
+    [/^(.+) won (tic-tac-toe|Connect Four|Ludo|Songo|the word game|Tic-tac-toe|Word game)( \(\d+–\d+\))?$/,function(m,a,g,s){return (a==='You'?'Vous avez gagné ':a+' a gagné ')+wonG(g)+(s||'')}],
+    [/^(.+) left (tic-tac-toe|Connect Four|Ludo|Songo|the word game)\.(?: (.+) wins\.)?$/,function(m,a,g,w){return a+' a quitté '+wonG(g)+'.'+(w?' '+w+' gagne.':'')}],
+    [/^(Ludo|Songo|Connect Four|Tic-tac-toe|Word game|tic-tac-toe|the word game)$/,function(m,g){return game(g)}],
+    [/^Wants to play (.+)\. Open Talk to accept\.$/,function(m,g){return 'Veut jouer à '+wonG(g)+'. Ouvrez Talk pour accepter.'}]
+  ];
+  function wonG(g){return ({'tic-tac-toe':'au morpion','Tic-tac-toe':'au morpion','Connect Four':'au Puissance 4','Ludo':'au Ludo','Songo':'au Songo','the word game':'au jeu de mots','Word game':'au jeu de mots'})[g]||g}
+  function tail(r){if(!r)return '';if(r==='. Three 6s in a row, so the turn passes.')return '. Trois 6 de suite, le tour passe.';if(r==='. No piece could move.')return '. Aucun pion ne pouvait bouger.';if(r==='. A piece was sent back to base!')return '. Un pion est renvoyé à sa base !';return r}
+  // a line Talk wrote, in the chosen language
+  function tr(s){
+    if(LANG!=='fr'||s==null)return s;s=String(s);if(!/[A-Za-z]/.test(s))return s;
+    var m=s.match(/^(\s*)([\s\S]*?)(\s*)$/),a=m[1],b=m[2],c=m[3];
+    var x=one(b);if(x!=null)return a+x+c;
+    var p=b.match(/^([^A-Za-z0-9‹]+)([\s\S]+)$/);
+    if(p){x=one(p[2]);if(x!=null)return a+p[1]+x+c}
+    p=b.match(/^(.+?)(:\s)(.+)$/);if(p&&/^(📷|🎥|🎤)/.test(p[1])){x=one(p[1].replace(/^\S+\s/,''));if(x!=null)return a+p[1].split(' ')[0]+' '+x+' :'+' '+p[3]+c}
+    return a+b+c;
+  }
+  function one(b){var v=T(b);if(v!=null)return v;var n=N(b);for(var i=0;i<P.length;i++){var r=P[i];if(r[0].test(n))return n.replace(r[0],r[1])}return null}
+  // ----- swap text in the page as it appears -----
+  var ATTR=['placeholder','aria-label','title','alt'];
+  function skip(n){var e=n.nodeType===1?n:n.parentNode;for(;e&&e.nodeType===1;e=e.parentNode){var t=e.tagName;if(t==='SCRIPT'||t==='STYLE'||t==='TEXTAREA')return true;if(e.getAttribute('translate')==='no'||e.isContentEditable)return true}return false}
+  function doText(n){
+    if(n.__t!==undefined&&n.data===n.__t)return;
+    n.__o=n.data;var t=LANG==='fr'&&n.data==='Talk'&&n.parentNode&&n.parentNode.closest&&n.parentNode.closest('.gvb')?'Parler':tr(n.data);n.__t=t;if(t!==n.data)n.data=t;
+  }
+  function doAttr(e,a){
+    var v=e.getAttribute(a);if(v==null)return;e.__a=e.__a||{};var r=e.__a[a];
+    if(r&&v===r[1])return;var t=tr(v);e.__a[a]=[v,t];if(t!==v)e.setAttribute(a,t);
+  }
+  function walk(root){
+    if(root.nodeType===3){if(!skip(root))doText(root);return}
+    if(root.nodeType!==1||skip(root))return;
+    ATTR.forEach(function(a){if(root.hasAttribute(a))doAttr(root,a)});
+    var tw=document.createTreeWalker(root,5,{acceptNode:function(n){if(n.nodeType===1){var t=n.tagName;if(t==='SCRIPT'||t==='STYLE'||n.getAttribute('translate')==='no')return 2;return 1}return 1}});
+    var n;while((n=tw.nextNode())){if(n.nodeType===3)doText(n);else for(var i=0;i<ATTR.length;i++)if(n.hasAttribute(ATTR[i]))doAttr(n,ATTR[i])}
+  }
+  var busy=false;
+  var mo=new MutationObserver(function(list){
+    if(LANG!=='fr')return;busy=true;
+    for(var i=0;i<list.length;i++){var r=list[i];
+      if(r.type==='childList')for(var j=0;j<r.addedNodes.length;j++)walk(r.addedNodes[j]);
+      else if(r.type==='characterData'){if(!skip(r.target))doText(r.target)}
+      else if(r.type==='attributes'&&!skip(r.target))doAttr(r.target,r.attributeName);}
+    mo.takeRecords();busy=false;
+  });
+  function obs(){mo.observe(document.documentElement,{childList:true,subtree:true,characterData:true,attributes:true,attributeFilter:ATTR})}
+  obs();
+  // back to English: put every original line back
+  function undo(root){
+    var tw=document.createTreeWalker(root,5,null),n=root;
+    do{if(n.nodeType===3){if(n.__o!==undefined&&n.data===n.__t)n.data=n.__o;n.__t=undefined}
+      else if(n.__a){for(var a in n.__a){var r=n.__a[a];if(n.getAttribute(a)===r[1])n.setAttribute(a,r[0])}n.__a=null}}
+    while((n=tw.nextNode()));
+  }
+  function apply(){
+    document.documentElement.lang=LANG;
+    if(!document.__t0)document.__t0=document.title;
+    document.title=LANG==='fr'?tr(document.__t0):document.__t0;
+    if(document.body){mo.disconnect();if(LANG==='fr')walk(document.body);else undo(document.body);obs()}
+  }
+  document.documentElement.lang=LANG;
+  if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',apply);else apply();
+  function toSw(){try{if(window.caches)caches.open('talk-state').then(function(c){return c.put('/__talk_lang',new Response(LANG))}).catch(function(){})}catch(e){}}
+  toSw();
+  window.TalkLang={
+    get:function(){return LANG},
+    set:function(l){if(l!=='fr'&&l!=='en'||l===LANG)return;LANG=l;try{localStorage.setItem(KEY,l)}catch(e){}apply();toSw()},
+    tr:tr,
+    loc:function(){return LANG==='fr'?'fr-FR':'en-GB'}
+  };
+})();
+</script>
 <script>(function(){try{var t=localStorage.getItem('talk_theme')||'system',d=t==='system'?(window.matchMedia&&matchMedia('(prefers-color-scheme: light)').matches?'light':'dark'):t;document.documentElement.dataset.theme=d;if(d==='light')document.querySelector('meta[name=theme-color]').setAttribute('content','#eef1ff')}catch(e){}})()</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -347,6 +746,8 @@ html[data-theme=light] .tk.seen{color:#0a3fb8}
 .wpt span{position:absolute;left:6px;top:6px;font-size:10px;font-weight:700;padding:2px 7px;border-radius:99px;background:var(--solid);color:var(--mist)}
 .seg{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;background:var(--line);border-radius:99px;padding:4px;margin:6px 0 10px}
 .seg button{border:0;background:none;padding:9px 4px;border-radius:99px;cursor:pointer;color:var(--dim);font-weight:700;font-size:14px}
+.seg.two{grid-template-columns:1fr 1fr}
+#langBtn{display:block;margin:14px auto 0;font-size:14px;color:var(--dim)}
 .seg button.on{background:linear-gradient(95deg,var(--teal),var(--violet));color:#05081a}
 /* ----- reactions ----- */
 .rxs{display:flex;flex-wrap:wrap;gap:4px;margin:-6px 8px 2px;position:relative;z-index:1}
@@ -535,12 +936,13 @@ html[data-theme=light] .c4 i{background:#eef1ff}
     <label>Email or phone number<input id="email" type="text" inputmode="email" autocomplete="username" placeholder="you@example.com or +237 6XX XXX XXX"></label>
     <label>Password<input id="pw" type="password" autocomplete="current-password" placeholder="At least 6 characters"></label>
     <button class="btn" id="go">Log in</button>
+    <button class="ghost" id="langBtn" type="button" translate="no"></button>
   </div>
 </main>
 
 <div id="app" class="screen">
   <aside id="side">
-    <div class="me"><div class="av" id="meAva">T</div><b id="meName"></b><button class="ghost" id="gamesBtn" aria-label="Games: play against the computer" title="Games"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 7h9a5 5 0 0 1 4.9 6l-.8 3.6a2.4 2.4 0 0 1-4.1 1.1L14 15h-4l-2.5 2.7a2.4 2.4 0 0 1-4.1-1.1L2.6 13a5 5 0 0 1 4.9-6z"/><path d="M8 9.5v3M6.5 11h3"/><circle cx="15.5" cy="10.5" r=".6" fill="currentColor"/><circle cx="17.5" cy="12.5" r=".6" fill="currentColor"/></svg></button><button class="ghost" id="prof">Profile</button><button class="ghost" id="out">Log out</button></div>
+    <div class="me"><div class="av" id="meAva">T</div><b id="meName" translate="no"></b><button class="ghost" id="gamesBtn" aria-label="Games: play against the computer" title="Games"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 7h9a5 5 0 0 1 4.9 6l-.8 3.6a2.4 2.4 0 0 1-4.1 1.1L14 15h-4l-2.5 2.7a2.4 2.4 0 0 1-4.1-1.1L2.6 13a5 5 0 0 1 4.9-6z"/><path d="M8 9.5v3M6.5 11h3"/><circle cx="15.5" cy="10.5" r=".6" fill="currentColor"/><circle cx="17.5" cy="12.5" r=".6" fill="currentColor"/></svg></button><button class="ghost" id="prof">Profile</button><button class="ghost" id="out">Log out</button></div>
     <div id="st" aria-label="Status updates"></div>
     <div id="nbar" role="status"></div>
     <div id="chats"></div>
@@ -550,7 +952,7 @@ html[data-theme=light] .c4 i{background:#eef1ff}
   <section id="pane">
     <div id="none"><h2>Pick a chat</h2><p>Choose a conversation on the left, or tap the + button to start a new chat, create a room or join one.</p></div>
     <div id="cb">
-      <header><button class="back" id="back" aria-label="Back to chats">&larr;</button><div class="av" id="cAva">#</div><div class="hd"><b id="cTitle"></b><span id="online"></span></div><button class="ghost" id="callBtn" aria-label="Voice call" title="Voice call" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button><button class="ghost" id="vidBtn" aria-label="Video call" title="Video call" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></button><button class="ghost" id="gameBtn" aria-label="Play a game" title="Play a game" hidden><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 7h9a5 5 0 0 1 4.9 6l-.8 3.6a2.4 2.4 0 0 1-4.1 1.1L14 15h-4l-2.5 2.7a2.4 2.4 0 0 1-4.1-1.1L2.6 13a5 5 0 0 1 4.9-6z"/><path d="M8 9.5v3M6.5 11h3"/><circle cx="15.5" cy="10.5" r=".6" fill="currentColor"/><circle cx="17.5" cy="12.5" r=".6" fill="currentColor"/></svg></button><button class="ghost" id="more" aria-label="Chat options">&#8943;</button></header>
+      <header><button class="back" id="back" aria-label="Back to chats">&larr;</button><div class="av" id="cAva">#</div><div class="hd"><b id="cTitle" translate="no"></b><span id="online"></span></div><button class="ghost" id="callBtn" aria-label="Voice call" title="Voice call" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.8 19.8 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.12 4.18 2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72c.13.96.36 1.9.7 2.81a2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45c.91.34 1.85.57 2.81.7A2 2 0 0 1 22 16.92z"/></svg></button><button class="ghost" id="vidBtn" aria-label="Video call" title="Video call" hidden><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="m16 13 5.2 3.5a.5.5 0 0 0 .8-.4V7.9a.5.5 0 0 0-.8-.4L16 11"/><rect x="2" y="6" width="14" height="12" rx="2"/></svg></button><button class="ghost" id="gameBtn" aria-label="Play a game" title="Play a game" hidden><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"><path d="M7.5 7h9a5 5 0 0 1 4.9 6l-.8 3.6a2.4 2.4 0 0 1-4.1 1.1L14 15h-4l-2.5 2.7a2.4 2.4 0 0 1-4.1-1.1L2.6 13a5 5 0 0 1 4.9-6z"/><path d="M8 9.5v3M6.5 11h3"/><circle cx="15.5" cy="10.5" r=".6" fill="currentColor"/><circle cx="17.5" cy="12.5" r=".6" fill="currentColor"/></svg></button><button class="ghost" id="more" aria-label="Chat options">&#8943;</button></header>
       <div id="msgs" aria-live="polite"></div>
       <div id="blk"></div>
       <div id="upl" role="status"></div>
@@ -565,7 +967,7 @@ html[data-theme=light] .c4 i{background:#eef1ff}
 <div id="lb" role="dialog" aria-label="Photo"></div>
 <div id="toast" role="status"></div>
 <div id="rx" role="toolbar" aria-label="React to this message"></div>
-<div id="call" role="dialog" aria-modal="true" aria-label="Voice call"><video id="kRem" autoplay playsinline muted aria-label="The other person’s video"></video><video id="kMe" autoplay playsinline muted aria-label="Your camera"></video><div class="av" id="kAva"></div><b id="kName"></b><span id="kSt" aria-live="polite"></span><div id="kBtns"></div><audio id="kAud" autoplay playsinline></audio></div>
+<div id="call" role="dialog" aria-modal="true" aria-label="Voice call"><video id="kRem" autoplay playsinline muted aria-label="The other person’s video"></video><video id="kMe" autoplay playsinline muted aria-label="Your camera"></video><div class="av" id="kAva"></div><b id="kName" translate="no"></b><span id="kSt" aria-live="polite"></span><div id="kBtns"></div><audio id="kAud" autoplay playsinline></audio></div>
 
 <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.min.js"></script>
 <script>
@@ -578,7 +980,9 @@ html[data-theme=light] .c4 i{background:#eef1ff}
   function el(t,c,x){var e=document.createElement(t);if(c)e.className=c;if(x!=null)e.textContent=x;return e}
   function hue(n){var h=0;for(var i=0;i<n.length;i++)h=(h*31+n.charCodeAt(i))>>>0;return cols[h%cols.length]}
   function toast(t){var e=$('#toast');e.textContent=t;e.classList.add('on');clearTimeout(e._t);e._t=setTimeout(function(){e.classList.remove('on')},3200)}
-  function fmt(d){var t=new Date(d),n=new Date();return t.toDateString()===n.toDateString()?t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}):t.toLocaleDateString([],{day:'numeric',month:'short'})}
+  function langPaint(){var b=$('#langBtn');if(b){var fr=TalkLang.get()==='fr';b.textContent=fr?'English':'Fran\u00e7ais';b.lang=fr?'en':'fr';b.setAttribute('aria-label',fr?'Switch to English':'Passer en fran\u00e7ais')}if(typeof refresh==='function'&&me)try{refresh()}catch(e){}}
+  $('#langBtn').onclick=function(){TalkLang.set(TalkLang.get()==='fr'?'en':'fr');langPaint()};langPaint();
+  function fmt(d){var t=new Date(d),n=new Date();return t.toDateString()===n.toDateString()?t.toLocaleTimeString(TalkLang.loc(),{hour:'2-digit',minute:'2-digit'}):t.toLocaleDateString(TalkLang.loc(),{day:'numeric',month:'short'})}
   function rpc(n,a){return sb.rpc(n,a).then(function(r){if(r.error)throw r.error;return r.data})}
 
   // ----- login / sign up -----
@@ -769,6 +1173,13 @@ html[data-theme=light] .c4 i{background:#eef1ff}
       b.onclick=function(){seg.querySelectorAll('button').forEach(function(z){z.classList.remove('on')});b.classList.add('on');setTheme(o[0])};seg.appendChild(b);
     });
     box.appendChild(seg);
+    box.appendChild(el('p','mute','Language'));
+    var lseg=el('div','seg two');lseg.setAttribute('translate','no');
+    [['en','English'],['fr','Fran\u00e7ais']].forEach(function(o){
+      var b=el('button',o[0]===TalkLang.get()?'on':'',o[1]);b.type='button';b.lang=o[0];b.setAttribute('aria-pressed',o[0]===TalkLang.get()?'true':'false');
+      b.onclick=function(){lseg.querySelectorAll('button').forEach(function(z){z.classList.remove('on');z.setAttribute('aria-pressed','false')});b.classList.add('on');b.setAttribute('aria-pressed','true');TalkLang.set(o[0]);langPaint()};lseg.appendChild(b);
+    });
+    box.appendChild(lseg);
     var wb=el('button','ghost pvb');wb.type='button';wb.appendChild(el('span','','Chat wallpaper'));wb.appendChild(el('small','',WPS[looks.wallpaper].n));
     wb.onclick=function(){wpPicker(null,profileModal)};box.appendChild(wb);
     var sw=el('button','ghost pvb');sw.type='button';sw.id='msSnd';sw.appendChild(el('span','','Sound when I send a message'));var sv=el('small','',mSnd?'On':'Off');sw.appendChild(sv);
@@ -900,7 +1311,7 @@ html[data-theme=light] .c4 i{background:#eef1ff}
     chats.forEach(function(c){
       var n=newIn(c.id),b=el('button','item'+(cur&&cur.id===c.id?' on':'')+(n?' new':''));
       var a=el('span','av',c.kind==='room'?'#':c.title[0].toUpperCase());if(c.kind==='dm'){a.style.background=hue(c.title);if(c.avatar_url)paintAva(a,c.title,c.avatar_url)}
-      var t=el('span','tx');t.appendChild(el('b','',(c.has_password?'\uD83D\uDD12 ':'')+c.title));var sm=el('small','',c.i_blocked?'Blocked':(c.last_body||'No messages yet'));sm.dataset.cid=c.id;sm.dataset.base=sm.textContent;t.appendChild(sm);
+      var t=el('span','tx');var tb0=el('b','',(c.has_password?'\uD83D\uDD12 ':'')+c.title);tb0.setAttribute('translate','no');t.appendChild(tb0);var sm=el('small','',c.i_blocked?'Blocked':(c.last_body||'No messages yet'));sm.dataset.cid=c.id;sm.dataset.base=sm.textContent;t.appendChild(sm);
       var r=el('span','rt',fmt(c.last_at));if(c.pinned_at){var pi=el('span','pin');pi.innerHTML=PINI;pi.title='Pinned';pi.setAttribute('aria-label','Pinned');r.appendChild(pi)}if(n){var bd=el('i','un',n>99?'99+':String(n));bd.setAttribute('aria-label',n+(n===1?' new message':' new messages'));r.appendChild(bd)}
       b.appendChild(a);b.appendChild(t);b.appendChild(r);holdFor(b,function(){chatMenu(c)},function(){openChat(c)});box.appendChild(b);
     });
@@ -1064,7 +1475,7 @@ html[data-theme=light] .c4 i{background:#eef1ff}
     var t=new Date(m.created_at),grp=m.user_id===lastU&&t-lastT<120000;lastU=m.user_id;lastT=+t;
     var row=el('div','row'+(isMe?' mine':'')+(grp?' grp':''));row.dataset.id=m.id;row.appendChild(el('span','sw','\u21A9'));
     var who={id:m.user_id,name:m.username,msg:m.id,body:m.body};
-    if(!isMe&&!grp&&cur.kind==='room'){var n=el('button','nm',m.username);n.type='button';n.style.color=hue(m.username);n.title='Block or report '+m.username;n.onclick=function(){personMenu(who)};row.appendChild(n)}
+    if(!isMe&&!grp&&cur.kind==='room'){var n=el('button','nm',m.username);n.type='button';n.setAttribute('translate','no');n.style.color=hue(m.username);n.title='Block or report '+m.username;n.onclick=function(){personMenu(who)};row.appendChild(n)}
     var b=el('div','b tap');b.title='Tap for options. Double-tap or hold to react';
     bubbleTouch(b,row,m);names[m.user_id]=m.username;
     row.appendChild(b);fillMsg(row,m);list.appendChild(row);if(rx[m.id])paintRx(m.id);if(near||isMe)list.scrollTop=list.scrollHeight;
@@ -1076,9 +1487,9 @@ html[data-theme=light] .c4 i{background:#eef1ff}
     if(m.deleted_at){b.classList.add('del');b.appendChild(el('span','','\uD83D\uDEAB '+(isMe?'You deleted this message':'This message was deleted')))}
     else if(m.kind==='call'){var cl=callInfo(m,isMe);b.classList.add('callb');if(cl.miss)b.classList.add('miss');b.appendChild(el('span','',cl.text));b.appendChild(el('small','cbk',cl.kind==='video'?'Tap to video call back':'Tap to call back'))}
     else if(m.kind==='sticker'){b.classList.add('stk');b.appendChild(stickerImg(m.body))}
-    else if(MK[m.kind]&&m.media_path){b.classList.add('mb');b.appendChild(mediaEl(m));var cp=captionOf(m);if(cp)b.appendChild(el('span','cap',cp))}else b.appendChild(el('span','',m.body));
+    else if(MK[m.kind]&&m.media_path){b.classList.add('mb');b.appendChild(mediaEl(m));var cp=captionOf(m);if(cp){var cpe=el('span','cap',cp);cpe.setAttribute('translate','no');b.appendChild(cpe)}}else{var bt=el('span','',m.body);bt.setAttribute('translate','no');b.appendChild(bt)}
     if(m.reply_to&&!m.deleted_at)b.insertBefore(quoteEl(m.reply_to),b.firstChild);
-    var tm=el('span','tm',(m.expires_at?'\u23F1 ':'')+t.toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'}));if(m.expires_at)tm.title='Disappears '+new Date(m.expires_at).toLocaleString();
+    var tm=el('span','tm',(m.expires_at?'\u23F1 ':'')+t.toLocaleTimeString(TalkLang.loc(),{hour:'2-digit',minute:'2-digit'}));if(m.expires_at)tm.title='Disappears '+new Date(m.expires_at).toLocaleString(TalkLang.loc());
     mine=mine.filter(function(x){return x.id!==+m.id});
     if(isMe&&!m.deleted_at&&m.kind!=='call'){var tk=el('span','tk');tm.appendChild(tk);mine.push({id:+m.id,t:tk});paintTick(tk,+m.id)}
     b.appendChild(tm);
@@ -2863,6 +3274,10 @@ html[data-theme=light] .c4 i{background:#eef1ff}
     easy:[['mango','a fruit'],['lemon','a fruit'],['grape','a fruit'],['melon','a fruit'],['tiger','an animal'],['zebra','an animal'],['horse','an animal'],['camel','an animal'],['snake','an animal'],['eagle','a bird'],['house','a building'],['chair','furniture'],['table','furniture'],['bread','food'],['beans','food'],['river','nature'],['ocean','nature'],['cloud','in the sky'],['storm','weather'],['beach','a place'],['phone','a gadget'],['radio','a gadget'],['piano','music'],['drum','music'],['shoe','clothing'],['shirt','clothing'],['school','a place'],['market','a place'],['goat','an animal'],['lion','an animal'],['rain','weather'],['sun','in the sky'],['moon','in the sky'],['star','in the sky'],['ball','a toy'],['kite','a toy'],['cake','food'],['fish','an animal'],['car','transport'],['bus','transport']],
     normal:[['elephant','an animal'],['giraffe','an animal'],['crocodile','an animal'],['kangaroo','an animal'],['butterfly','an insect'],['penguin','a bird'],['dolphin','a sea animal'],['pineapple','a fruit'],['avocado','a fruit'],['cassava','food'],['plantain','food'],['chocolate','a sweet'],['umbrella','keeps you dry'],['computer','a machine'],['keyboard','a machine part'],['airplane','transport'],['bicycle','transport'],['mountain','nature'],['volcano','nature'],['rainbow','in the sky'],['basketball','a sport'],['telephone','a gadget'],['hospital','a place'],['library','a place'],['sunflower','a plant'],['birthday','a celebration'],['festival','a celebration'],['journey','travel'],['treasure','pirates want it'],['adventure','an exciting trip'],['guitar','music'],['football','a sport'],['kitchen','a room'],['blanket','in the bedroom'],['lantern','gives light'],['whistle','makes a sound'],['pyramid','a shape'],['island','land in water'],['thunder','weather'],['diamond','a gem']]
   };
+  var SWORDS_FR={
+    easy:[['mangue','un fruit'],['citron','un fruit'],['raisin','un fruit'],['melon','un fruit'],['pomme','un fruit'],['banane','un fruit'],['tigre','un animal'],['cheval','un animal'],['serpent','un animal'],['lion','un animal'],['chat','un animal'],['chien','un animal'],['poisson','un animal'],['aigle','un oiseau'],['maison','un b\u00e2timent'],['chaise','un meuble'],['table','un meuble'],['pain','\u00e0 manger'],['haricot','\u00e0 manger'],['nuage','dans le ciel'],['soleil','dans le ciel'],['lune','dans le ciel'],['orage','la m\u00e9t\u00e9o'],['pluie','la m\u00e9t\u00e9o'],['plage','un lieu'],['radio','un appareil'],['piano','la musique'],['tambour','la musique'],['chemise','un v\u00eatement'],['ballon','un jouet'],['voiture','un transport'],['bus','un transport'],['livre','on le lit'],['stylo','pour \u00e9crire'],['porte','dans la maison'],['lait','une boisson'],['sucre','c\u2019est doux']],
+    normal:[['girafe','un animal'],['crocodile','un animal'],['kangourou','un animal'],['papillon','un insecte'],['pingouin','un oiseau'],['dauphin','un animal marin'],['ananas','un fruit'],['avocat','un fruit'],['manioc','\u00e0 manger'],['plantain','\u00e0 manger'],['chocolat','une douceur'],['parapluie','garde au sec'],['ordinateur','une machine'],['clavier','une partie de machine'],['avion','un transport'],['bicyclette','un transport'],['montagne','la nature'],['volcan','la nature'],['basketball','un sport'],['football','un sport'],['tournesol','une plante'],['anniversaire','une f\u00eate'],['festival','une f\u00eate'],['voyage','on part loin'],['aventure','un voyage passionnant'],['guitare','la musique'],['cuisine','une pi\u00e8ce'],['couverture','dans la chambre'],['lanterne','donne de la lumi\u00e8re'],['sifflet','fait du bruit'],['pyramide','une forme'],['tonnerre','la m\u00e9t\u00e9o'],['diamant','une pierre pr\u00e9cieuse']]
+  };
   function soloErr(m){var e=new Error(m);e.solo=true;return e}
   function tttLine(b,m){var L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];for(var i=0;i<8;i++){var l=L[i];if(b.charAt(l[0])===m&&b.charAt(l[1])===m&&b.charAt(l[2])===m)return l}return null}
   function c4Line(b,m,at){
@@ -2949,7 +3364,7 @@ html[data-theme=light] .c4 i{background:#eef1ff}
     var now=new Date().toISOString(),g={id:'solo',local:true,kind:kind,lvl:lvl,cpus:n,host:me.id,status:'active',turn:0,winner:null,result:null,created_at:now,updated_at:now,chat_id:null};
     var cpu=['Computer'],i;
     if(kind==='word'){
-      var list=SWORDS[lvl],pk=list[Math.floor(Math.random()*list.length)];g.secret=pk[0];
+      var list=(TalkLang.get()==='fr'?SWORDS_FR:SWORDS)[lvl],pk=list[Math.floor(Math.random()*list.length)];g.secret=pk[0];
       g.players=['cpu1',me.id];g.names=['Computer',me.name];g.turn=1;g.state={n:pk[0].length,s:pk[0].replace(/./g,'_'),g:'',w:0,max:6,clue:pk[1]};
     }else if(kind==='ludo'){
       g.players=[me.id];g.names=[me.name];for(i=1;i<=n;i++){g.players.push('cpu'+i);g.names.push(n>1?'Computer '+i:'Computer')}
