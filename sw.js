@@ -21,7 +21,7 @@ var FR = {
   'Incoming voice call': 'Appel vocal entrant', 'Incoming video call': 'Appel vidéo entrant', 'Missed voice call': 'Appel vocal manqué', 'Missed video call': 'Appel vidéo manqué',
   'Sticker': 'Autocollant', 'Photo': 'Photo', 'Voice message': 'Message vocal', 'Video': 'Vidéo', 'Answer': 'Répondre'
 };
-var FRG = { 'Tic-tac-toe': 'au morpion', 'tic-tac-toe': 'au morpion', 'Connect Four': 'au Puissance 4', 'Ludo': 'au Ludo', 'Songo': 'au Songo', 'the word game': 'au jeu de mots', 'a game': 'à un jeu' };
+var FRG = { 'Tic-tac-toe': 'au morpion', 'tic-tac-toe': 'au morpion', 'Connect Four': 'au Puissance 4', 'Ludo': 'au Ludo', 'Songo': 'au Songo', 'the word game': 'au jeu de mots', 'the wizard duel': 'au duel de sorciers', 'a game': 'à un jeu' };
 // an alert's words in French; anything else (people's own messages) is left as it is
 function frText(t) {
   if (!t) return t;

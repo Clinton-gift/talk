@@ -224,6 +224,13 @@
   // games
   'Connect Four':'Puissance 4','Ludo':'Ludo','Songo':'Songo','Tic-tac-toe':'Morpion','Word game':'Jeu de mots','tic-tac-toe':'le morpion','the word game':'le jeu de mots',
   'Drop discs, four in a row wins':'Faites tomber des jetons, quatre alignés gagnent','Race your four pieces home':'Ramenez vos quatre pions à la maison','The seed game from Cameroon':'Le jeu de graines du Cameroun',
+  'Wizard duel':'Duel de sorciers','the wizard duel':'le duel de sorciers','The wizard duel':'Le duel de sorciers','Fire, ice or lightning: pick your spell':'Feu, glace ou foudre : choisissez votre sort',
+  'Pick your wizard':'Choisissez votre sorcier','Recharging':'En recharge','Blocks, bounces 1':'Bloque, renvoie 1','Beats ice':'Bat la glace','Beats lightning':'Bat la foudre','Beats fire':'Bat le feu',
+  'Fire':'Feu','Ice':'Glace','Lightning':'Foudre','Shield':'Bouclier','Pick a spell':'Choisissez un sort','Pick a wizard':'Choisissez un sorcier','You already picked your wizard':'Vous avez déjà choisi votre sorcier',
+  'Pick your wizard first':'Choisissez d’abord votre sorcier','You already cast this round':'Vous avez déjà lancé un sort ce tour-ci','Your shield needs a round to recharge':'Votre bouclier doit se recharger pendant un tour',
+  'Fire beats ice, ice beats lightning, lightning beats fire.':'Le feu bat la glace, la glace bat la foudre, la foudre bat le feu.',
+  'Fire beats ice, ice beats lightning, lightning beats fire. A shield needs a round to recharge.':'Le feu bat la glace, la glace bat la foudre, la foudre bat le feu. Un bouclier doit se recharger pendant un tour.',
+  'Each of you picks a wizard. Then, every round, you both pick a spell in secret, and the two spells are shown together.\nFire beats ice, ice beats lightning, lightning beats fire. The winning spell takes 3 health.\nThe same spell on both sides: you each lose 1.\nA shield blocks any attack and bounces 1 back to the attacker. It needs a round to recharge, so you can’t use it twice in a row. Two shields: nothing happens.\nYou each start with 12 health. The first to reach 0 loses. After 25 rounds, the wizard with more health wins.':'Chacun choisit un sorcier. Ensuite, à chaque tour, vous choisissez tous les deux un sort en secret, et les deux sorts sont révélés ensemble.\nLe feu bat la glace, la glace bat la foudre, la foudre bat le feu. Le sort gagnant enlève 3 points de vie.\nLe même sort des deux côtés : chacun perd 1.\nUn bouclier bloque toute attaque et renvoie 1 à l’attaquant. Il doit se recharger pendant un tour, donc vous ne pouvez pas l’utiliser deux fois de suite. Deux boucliers : il ne se passe rien.\nChacun commence avec 12 points de vie. Le premier à 0 perd. Après 25 tours, le sorcier qui a le plus de vie gagne.',
   'Three in a row wins':'Trois alignés gagnent','You pick a word, they guess it':'Vous choisissez un mot, l’autre le devine',
   'Take turns putting your mark in a square. Three in a row, across, down or corner to corner, wins. A full board with no line is a draw.':'Chacun à son tour pose sa marque dans une case. Trois alignés, en ligne, en colonne ou en diagonale, gagnent. Une grille pleine sans ligne est un match nul.',
   'Take turns dropping a disc into a column. It falls to the lowest free space. Four of your discs in a line, across, down or diagonally, wins. A full board is a draw.':'Chacun à son tour fait tomber un jeton dans une colonne. Il tombe dans la case libre la plus basse. Quatre de vos jetons alignés, en ligne, en colonne ou en diagonale, gagnent. Une grille pleine est un match nul.',
@@ -288,6 +295,12 @@
   function call(k){return k==='video'?'vidéo':'vocal'}
   // composed lines, like "bob wants to play with you."
   var P=[
+    [/^Round (\d+)$/,'Tour $1'],[/^Round (\d+)\. Pick a spell$/,'Tour $1. Choisissez un sort'],[/^Round (\d+)\. (.+) has cast\. Your move$/,'Tour $1. $2 a lancé son sort. À vous'],
+    [/^Waiting for (.+) to cast$/,'En attente du sort de $1'],[/^Waiting for (.+) to pick a wizard$/,'En attente du sorcier de $1'],
+    [/^(.+) won the wizard duel$/,function(m,a){return (a==='You'?'Vous avez gagné':(a==='Computer'?'L’ordinateur':a)+' a gagné')+' le duel de sorciers'}],
+    [/^(.+) left the wizard duel\.(?: (.+) wins\.)?$/,function(m,a,w){return a+' a quitté le duel de sorciers.'+(w?' '+w+' gagne.':'')}],
+    [/^The wizard duel ended in a draw$/,'Le duel de sorciers s’est terminé par un match nul'],
+    [/^Wants to play the wizard duel\. Open Talk to accept\.$/,'Veut jouer au duel de sorciers. Ouvrez Talk pour accepter.'],
     [/^(\d+) new messages$/,'$1 nouveaux messages'],
     [/^(\d+) reactions$/,'$1 réactions'],
     [/^(.+) is (typing…|recording a voice note…)$/,function(m,a,b){return a+' '+T(b)}],
@@ -868,6 +881,66 @@ html[data-theme=light] .c4 i{background:#eef1ff}
 .wd span{width:34px;height:44px;border-radius:10px;border:1px solid var(--line);background:var(--card);display:grid;place-items:center;font:700 22px Unbounded,Manrope,sans-serif;text-transform:uppercase}
 .wd span.miss{color:var(--coral)}
 .wclue{color:var(--dim);font-size:14px;text-align:center}
+.dar{position:relative;width:min(420px,94vw);height:230px;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:radial-gradient(120% 90% at 50% 110%,rgba(124,92,255,.45),transparent 60%),radial-gradient(60% 50% at 50% 0%,rgba(46,230,197,.12),transparent 70%),#0d1030}
+.dar:before{content:"";position:absolute;inset:0;background-image:radial-gradient(1px 1px at 12% 20%,#fff8,transparent),radial-gradient(1px 1px at 33% 12%,#fff6,transparent),radial-gradient(1.5px 1.5px at 58% 26%,#fff7,transparent),radial-gradient(1px 1px at 76% 9%,#fff6,transparent),radial-gradient(1px 1px at 90% 30%,#fff5,transparent),radial-gradient(1px 1px at 45% 40%,#fff4,transparent);pointer-events:none}
+.dar:after{content:"";position:absolute;left:0;right:0;bottom:0;height:46px;background:linear-gradient(transparent,rgba(124,92,255,.22));border-top:1px solid rgba(150,165,255,.12);pointer-events:none}
+.dwz{position:absolute;top:8px;bottom:6px;width:46%;left:2%;display:flex;flex-direction:column;align-items:center;z-index:1}
+.dwz.r{left:auto;right:2%}
+.dhd{width:100%;max-width:170px;text-align:center;color:#e9edff}
+.dhd b{display:block;font-size:12.5px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.dhd small{display:block;font-size:11px;color:#b9c0e8;margin-top:1px}
+.dhp{height:9px;border-radius:99px;background:rgba(255,255,255,.12);overflow:hidden;margin-top:4px}
+.dhp i{display:block;height:100%;border-radius:99px;background:linear-gradient(90deg,#2ee6c5,#7cff9b);transition:width .3s}
+.dhp i.lo{background:linear-gradient(90deg,#ff5d5d,#ff9f6b)}
+.dhp i.an{width:var(--b);animation:dhp .45s ease both}
+@keyframes dhp{from{width:var(--a)}to{width:var(--b)}}
+.dfig{position:relative;flex:1;display:flex;align-items:flex-end;justify-content:center;width:100%}
+.dwsvg{height:128px;width:auto;filter:drop-shadow(0 6px 10px rgba(0,0,0,.4));animation:dbob 2.6s ease-in-out infinite}
+.dwz.r .dwsvg{animation-delay:-1.3s}
+@keyframes dbob{50%{transform:translateY(-4px)}}
+.dorbtip{animation:dglow 1.6s ease-in-out infinite alternate}
+@keyframes dglow{to{opacity:.55}}
+.dfig.hit{animation:dhit .5s ease both}
+@keyframes dhit{0%,100%{transform:none;filter:none}20%{transform:translateX(-7px);filter:brightness(2) saturate(0) sepia(1) hue-rotate(-50deg) saturate(5)}40%{transform:translateX(6px)}60%{transform:translateX(-4px)}80%{transform:translateX(2px)}}
+.dfig.down .dwsvg{animation:none;transform:rotate(-8deg) translateY(6px);opacity:.55;filter:grayscale(.7)}
+.dwz.r .dfig.down .dwsvg{transform:rotate(8deg) translateY(6px)}
+.drdy{position:absolute;top:2px;left:50%;transform:translateX(-50%);font-size:11px;font-weight:700;padding:2px 8px;border-radius:99px;background:rgba(46,230,197,.2);color:#2ee6c5;border:1px solid rgba(46,230,197,.5);animation:drdy 1.2s ease-in-out infinite alternate}
+@keyframes drdy{to{opacity:.6}}
+.dchip{position:absolute;bottom:4px;display:inline-flex;align-items:center;gap:4px;font-size:11.5px;font-weight:700;padding:2px 8px 2px 5px;border-radius:99px;background:rgba(8,11,26,.75);color:#e9edff;border:1px solid rgba(150,165,255,.25);z-index:3}
+.dorb{position:absolute;top:118px;left:var(--x0);width:30px;height:30px;margin:-15px 0 0 -15px;border-radius:50%;z-index:4;opacity:0;pointer-events:none;animation:dfly .6s cubic-bezier(.4,.1,.6,1) both}
+@keyframes dfly{0%{left:var(--x0);opacity:0;transform:scale(.3)}14%{opacity:1;transform:scale(1)}82%{left:var(--x2);opacity:1;transform:scale(1.05)}100%{left:var(--x2);opacity:0;transform:scale(2.6)}}
+.dorb.s-fire{background:radial-gradient(circle at 40% 40%,#fff6c2,#ffb347 35%,#ff5a1f 65%,rgba(255,60,0,0) 72%);box-shadow:0 0 22px 8px rgba(255,110,40,.55)}
+.dorb.s-ice{background:radial-gradient(circle at 40% 40%,#fff,#c9f1ff 35%,#4fb8ff 62%,rgba(79,184,255,0) 72%);box-shadow:0 0 20px 7px rgba(120,210,255,.55);border-radius:30%}
+.dorb.s-zap{background:radial-gradient(circle,#fff 0,#ffe66d 30%,#b28cff 60%,rgba(178,140,255,0) 72%);box-shadow:0 0 24px 9px rgba(255,230,109,.5)}
+.dorb.s-spark{width:16px;height:16px;margin:-8px 0 0 -8px;background:radial-gradient(circle,#fff,#2ee6c5 55%,rgba(46,230,197,0) 72%);box-shadow:0 0 14px 5px rgba(46,230,197,.5)}
+.dshl{position:absolute;top:56px;width:112px;height:150px;margin-left:-56px;border-radius:50%;z-index:3;pointer-events:none;border:2px solid rgba(46,230,197,.85);background:radial-gradient(closest-side,rgba(46,230,197,0) 60%,rgba(46,230,197,.28));box-shadow:0 0 24px rgba(46,230,197,.45),inset 0 0 18px rgba(46,230,197,.35);opacity:0;animation:dshl 1.5s ease both}
+@keyframes dshl{0%{opacity:0;transform:scale(.6)}15%{opacity:1;transform:scale(1.04)}25%{transform:scale(1)}80%{opacity:.9}100%{opacity:0;transform:scale(1.08)}}
+.dboom{position:absolute;left:50%;top:118px;width:40px;height:40px;margin:-20px 0 0 -20px;border-radius:50%;z-index:5;pointer-events:none;background:radial-gradient(circle,#fff,rgba(255,240,180,.8) 30%,rgba(255,160,90,0) 70%);opacity:0;animation:dboom .55s ease-out both}
+@keyframes dboom{0%{opacity:1;transform:scale(.2)}100%{opacity:0;transform:scale(4)}}
+.ddmg{position:absolute;top:70px;z-index:6;transform:translateX(-50%);font:700 26px Unbounded,Manrope,sans-serif;color:#ff6b6b;text-shadow:0 2px 0 #3a0d0d,0 0 12px rgba(255,80,80,.6);opacity:0;pointer-events:none;animation:ddmg 1.1s ease-out both}
+@keyframes ddmg{0%{opacity:0;transform:translate(-50%,10px) scale(.6)}15%{opacity:1;transform:translate(-50%,0) scale(1.15)}30%{transform:translate(-50%,-4px) scale(1)}100%{opacity:0;transform:translate(-50%,-40px)}}
+.dline{text-align:center;font-weight:600;font-size:14.5px;max-width:400px}
+.dline.an{animation:dline .4s ease both}
+@keyframes dline{from{opacity:0;transform:translateY(6px)}}
+.dsp{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(420px,94vw)}
+.dsp button{display:flex;flex-direction:column;align-items:center;gap:3px;padding:10px 4px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--mist);font:inherit;cursor:pointer;transition:transform .15s,border-color .15s,background .15s}
+.dsp button b{font-size:13.5px}
+.dsp button small{font-size:10.5px;color:var(--dim);line-height:1.2;text-align:center}
+.dsp button:not(:disabled):active{transform:scale(.95)}
+.dsp button:not(:disabled):hover{border-color:var(--violet)}
+.dsp button:disabled{opacity:.42;cursor:default}
+.dsp button.on{opacity:1;border-color:var(--teal);background:rgba(46,230,197,.14)}
+.dsp button.s-fire:not(:disabled){box-shadow:inset 0 -3px 0 rgba(255,122,61,.55)}
+.dsp button.s-ice:not(:disabled){box-shadow:inset 0 -3px 0 rgba(79,184,255,.55)}
+.dsp button.s-zap:not(:disabled){box-shadow:inset 0 -3px 0 rgba(255,230,109,.55)}
+.dsp button.s-shield:not(:disabled){box-shadow:inset 0 -3px 0 rgba(46,230,197,.55)}
+@media (max-width:360px){.dsp{grid-template-columns:repeat(2,1fr)}}
+.dpick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(420px,94vw)}
+.dpick button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--mist);font:inherit;cursor:pointer}
+.dpick button:not(:disabled):hover{border-color:var(--violet)}
+.dpick .dwsvg{height:76px;animation:none}
+.dpick b{font-size:13px}
+@media (prefers-reduced-motion:reduce){.dwsvg,.dorbtip,.drdy{animation:none}}
 .wlives{display:flex;gap:6px;align-items:center;font-size:13.5px;color:var(--dim)}
 .wlives i{width:14px;height:14px;border-radius:50%;background:var(--teal)}
 .wlives i.x{background:none;border:2px solid var(--coral)}
@@ -2887,6 +2960,8 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
     songo:'Each player has a row of 7 holes with 5 seeds in each. Your row is the bottom one.\nOn your turn, pick one of your holes. Its seeds are dropped one by one into the next holes, going round the board to the right along your row and back along the top. With 14 or more seeds, the hole you picked from is skipped.\nIf your last seed lands on the other side and makes 2, 3 or 4 seeds there, you take them, and also the holes just before it on that side that have 2, 3 or 4. You can\u2019t take every seed your opponent has.\nIf your opponent has no seeds, you must give them some if you can.\nThe first to take more than 35 seeds wins. When someone can\u2019t move, each player keeps the seeds on their own side.',
     word:'One player picks a secret word. The other guesses it one letter at a time. Six wrong letters and the word wins.'
   };
+  GN.duel='Wizard duel';GD.duel='Fire, ice or lightning: pick your spell';GI.duel='<path d="M12 2.5 6.5 15.5h11z"/><path d="M4 16h16"/><path d="M19.5 3v4M17.5 5h4"/><path d="M10 11.5h4"/>';
+  GHELP.duel='Each of you picks a wizard. Then, every round, you both pick a spell in secret, and the two spells are shown together.\nFire beats ice, ice beats lightning, lightning beats fire. The winning spell takes 3 health.\nThe same spell on both sides: you each lose 1.\nA shield blocks any attack and bounces 1 back to the attacker. It needs a round to recharge, so you can\u2019t use it twice in a row. Two shields: nothing happens.\nYou each start with 12 health. The first to reach 0 loses. After 25 rounds, the wizard with more health wins.';
   var LC=['#ff6b6b','#2fbf71','#f2b632','#4d8dff'],LCN=['Red','Green','Yellow','Blue'],PC=['var(--teal)','var(--coral)'];
   function gIcon(k){var s=document.createElementNS('http://www.w3.org/2000/svg','svg');s.setAttribute('viewBox','0 0 24 24');s.setAttribute('width','22');s.setAttribute('height','22');s.setAttribute('fill','none');s.setAttribute('stroke','currentColor');s.setAttribute('stroke-width','2');s.setAttribute('stroke-linecap','round');s.setAttribute('stroke-linejoin','round');s.innerHTML=GI[k]||GI.ttt;return s}
   function gParts(m){var p=String(m.body||'').split('|');return {what:p[0],k:p[1],id:p[2]||'',text:p.slice(3).join('|')}}
@@ -2943,7 +3018,7 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
     else if(g.status==='cancelled')line('Invite cancelled.');
     else if(g.status==='active'){
       line((g.names||[]).map(function(x,i){return i===seat?'You':x}).join(' vs '));
-      if(seat>=0&&g.turn===seat){var tn=el('span','tn','Your turn');c.appendChild(tn)}
+      if(seat>=0&&(g.kind==='duel'?gDuelMine(g):g.turn===seat)){var tn=el('span','tn','Your turn');c.appendChild(tn)}
       ga.appendChild(gBtn(seat>=0?'btn':'ghost',seat>=0?'Open game':'Watch',function(){gShow(id)}));
     }
     else if(g.status==='done'){line(g.result||'Game over');ga.appendChild(gBtn('ghost','See the board',function(){gShow(id)}))}
@@ -2965,7 +3040,7 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
     var md=$('#modal');md.innerHTML='';var card=el('div','card');card.appendChild(el('h2','','Play a game'));
     card.appendChild(el('p','mute',c.kind==='dm'?c.title+' gets an invite in the chat. The game opens for both of you once they accept.':'Everyone here sees your invite. The game opens once someone joins.'+' Ludo takes up to 4 players.'));
     var box=el('div','gpick');
-    ['ttt','ludo','word'].forEach(function(k){
+    ['ttt','ludo','word','duel'].forEach(function(k){
       var b=el('button');b.type='button';var ic=el('span','gi');ic.appendChild(gIcon(k));b.appendChild(ic);
       var t=el('span');t.appendChild(el('b','',GN[k]));t.appendChild(el('small','',GD[k]+(k==='ludo'&&c.kind==='room'?', 2 to 4 players':'')));b.appendChild(t);
       b.onclick=function(){if(k==='word')gWordPick(c);else gInvite(c,k,{})};box.appendChild(b);
@@ -3019,7 +3094,7 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
     var g=G[gOpen];if(!g)return;var seat=gSeat(g),st=g.state||{},off=GOFF[g.kind]&&!g.local&&(g.status==='active'||g.status==='invited'),act=g.status==='active'&&!off,my=act&&seat===g.turn&&!gBusy;
     $('#gTitle').textContent=GN[g.kind];gvPaint();$('#gLeave').textContent=act&&seat>=0?(g.local?'Quit':'Leave'):'Close';
     var pl=$('#gPl');pl.innerHTML='';
-    (g.names||[]).forEach(function(n,i){var s=el('span',(act&&g.turn===i?'on':'')+(st.out&&st.out[i]?' out':''));var dot=el('i');
+    (g.names||[]).forEach(function(n,i){var s=el('span',(act&&(g.kind==='duel'?!(st.rd&&st.rd[i]):g.turn===i)?'on':'')+(st.out&&st.out[i]?' out':''));var dot=el('i');
       dot.style.background=g.kind==='ludo'?LC[(st.c||[0,2,1,3])[i]]:g.kind==='word'?(i===0?'var(--violet)':'var(--teal)'):PC[i]||'var(--dim)';s.appendChild(dot);
       s.appendChild(document.createTextNode((i===seat?'You':n)+(g.kind==='word'?(i===0?' (picked the word)':' (guessing)'):'')));pl.appendChild(s)});
     var t='',me2=false;
@@ -3030,9 +3105,10 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
     else if(seat===g.turn){me2=true;t=g.kind==='ludo'?(st.r?'Pick a piece to move':'Your turn. Roll the dice'):g.kind==='word'?'Your turn. Pick a letter':'Your turn'}
     else if(g.kind==='word')t=seat===0?gName(g,1)+' is guessing your word':gName(g,1)+' is guessing';
     else t='Waiting for '+gName(g,g.turn);
+    if(act&&!gBusy&&g.kind==='duel'){t=duelStatus(g,seat);me2=gDuelMine(g)}
     var s=$('#gSt');s.textContent=t;s.classList.toggle('me',me2);
     var bd=$('#gBd'),ft=$('#gFt');bd.innerHTML='';ft.innerHTML='';
-    ({ttt:gTTT,c4:gC4,word:gWord,songo:gSongo,ludo:gLudo}[g.kind]||function(){})(g,seat,my,bd,ft);
+    ({duel:gDuel,ttt:gTTT,c4:gC4,word:gWord,songo:gSongo,ludo:gLudo}[g.kind]||function(){})(g,seat,my,bd,ft);
     if(g.local&&g.status==='done')ft.insertBefore(gBtn('btn','Play again',function(){soloStart(g.kind,g.lvl,g.cpus||1)}),ft.firstChild);
     var h=gBtn('ghost','How to play',function(){$('#gHelp').onclick()});ft.appendChild(h);gRxPaint();
   }
@@ -3153,6 +3229,7 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
   $('#game').addEventListener('pointerdown',function(){gAudio()});
   // what changed in a game since the last look: play its sound, walk a Ludo piece or tumble the dice
   function gFx(old,g){
+    if(g.kind==='duel'){duelFx(old,g);return}
     var os=old.state||{},ns=g.state||{},seat=gSeat(g),i;
     if(g.kind==='ttt'&&os.b&&ns.b&&os.b!==ns.b){var ch='';for(i=0;i<9;i++)if(os.b.charAt(i)!==ns.b.charAt(i))ch=ns.b.charAt(i);gPlay(ch===(seat===1?'O':'X')?'xo':'xo2')}
     if(g.kind==='ludo'&&g.updated_at!==old.updated_at){
@@ -3505,6 +3582,172 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
     easy:[['mangue','un fruit'],['citron','un fruit'],['raisin','un fruit'],['melon','un fruit'],['pomme','un fruit'],['banane','un fruit'],['tigre','un animal'],['cheval','un animal'],['serpent','un animal'],['lion','un animal'],['chat','un animal'],['chien','un animal'],['poisson','un animal'],['aigle','un oiseau'],['maison','un b\u00e2timent'],['chaise','un meuble'],['table','un meuble'],['pain','\u00e0 manger'],['haricot','\u00e0 manger'],['nuage','dans le ciel'],['soleil','dans le ciel'],['lune','dans le ciel'],['orage','la m\u00e9t\u00e9o'],['pluie','la m\u00e9t\u00e9o'],['plage','un lieu'],['radio','un appareil'],['piano','la musique'],['tambour','la musique'],['chemise','un v\u00eatement'],['ballon','un jouet'],['voiture','un transport'],['bus','un transport'],['livre','on le lit'],['stylo','pour \u00e9crire'],['porte','dans la maison'],['lait','une boisson'],['sucre','c\u2019est doux']],
     normal:[['girafe','un animal'],['crocodile','un animal'],['kangourou','un animal'],['papillon','un insecte'],['pingouin','un oiseau'],['dauphin','un animal marin'],['ananas','un fruit'],['avocat','un fruit'],['manioc','\u00e0 manger'],['plantain','\u00e0 manger'],['chocolat','une douceur'],['parapluie','garde au sec'],['ordinateur','une machine'],['clavier','une partie de machine'],['avion','un transport'],['bicyclette','un transport'],['montagne','la nature'],['volcan','la nature'],['basketball','un sport'],['football','un sport'],['tournesol','une plante'],['anniversaire','une f\u00eate'],['festival','une f\u00eate'],['voyage','on part loin'],['aventure','un voyage passionnant'],['guitare','la musique'],['cuisine','une pi\u00e8ce'],['couverture','dans la chambre'],['lanterne','donne de la lumi\u00e8re'],['sifflet','fait du bruit'],['pyramide','une forme'],['tonnerre','la m\u00e9t\u00e9o'],['diamant','une pierre pr\u00e9cieuse']]
   };
+  // ----- wizard duel: each wizard picks a spell in secret, both are shown together. Fire beats ice, ice beats lightning, lightning beats fire -----
+  // Online, the database keeps each pick hidden until both are in, then settles the round (g_duel_move). This copy of the rules runs the game against the computer.
+  var DSP=['fire','ice','zap','shield'],DBEAT={fire:'ice',ice:'zap',zap:'fire'},DMAX=12,DROUNDS=25;
+  var DWZ=[{n:'Ember',c:'#ff7a3d',d:'#b8401c',o:'#ffd166'},{n:'Frost',c:'#4fb8ff',d:'#1f6fb8',o:'#d9f6ff'},{n:'Storm',c:'#9b7bff',d:'#5a3fc4',o:'#ffe66d'},{n:'Moss',c:'#3ccf7a',d:'#1f8a4c',o:'#e4ffb8'}];
+  var DFX={},DPICK={};
+  function dFr(){return TalkLang.get()==='fr'}
+  function dSpell(s){return dFr()?{fire:'Feu',ice:'Glace',zap:'Foudre',shield:'Bouclier'}[s]:{fire:'Fire',ice:'Ice',zap:'Lightning',shield:'Shield'}[s]}
+  function duelRes(st,a,b){
+    var h0=+st.hp[0],h1=+st.hp[1],r=+st.r||1,d0=0,d1=0,k;
+    if(a==='shield'&&b==='shield')k='calm';
+    else if(a==='shield'){d1=1;k='block'}
+    else if(b==='shield'){d0=1;k='block'}
+    else if(a===b){d0=1;d1=1;k='clash'}
+    else if(DBEAT[a]===b){d1=3;k='hit'}
+    else{d0=3;k='hit'}
+    h0=Math.max(h0-d0,0);h1=Math.max(h1-d1,0);
+    var ns=Object.assign({},st,{hp:[h0,h1],r:r+1,rd:[false,false],sh:[a==='shield',b==='shield'],last:{r:r,s:[a,b],d:[d0,d1],k:k}});
+    var done=h0===0||h1===0||r>=DROUNDS;
+    return {state:ns,next:0,done:done,win:done?(h0>h1?0:h1>h0?1:null):undefined};
+  }
+  function duelNew(){return {hp:[DMAX,DMAX],wz:[-1,Math.floor(Math.random()*4)],rd:[false,false],sh:[false,false],r:1,max:DMAX}}
+  // the computer: on Normal it watches what you cast and tries to beat it; a shield used last round means you must attack
+  function duelAI(g){
+    var st=g.state,ok=DSP.filter(function(s){return !(s==='shield'&&st.sh[1])}),h=g.hist||[];
+    if(g.lvl!=='normal'||h.length<1)return rnd(ok);
+    var cnt={fire:0,ice:0,zap:0,shield:0};h.slice(-5).forEach(function(s,i){cnt[s]+=1+i*0.4});
+    if(st.sh[0])cnt.shield=0;
+    var last=h[h.length-1];if(last&&last!=='shield')cnt[last]+=0.6;
+    var pred=DSP.reduce(function(a,b){return cnt[b]>cnt[a]?b:a},'fire');
+    if(pred==='shield'){if(Math.random()<0.6&&ok.indexOf('shield')>=0)return 'shield';return rnd(['fire','ice','zap'])}
+    if(Math.random()<0.62)return {ice:'fire',zap:'ice',fire:'zap'}[pred];
+    if(ok.indexOf('shield')>=0&&+st.hp[1]<=4&&Math.random()<0.5)return 'shield';
+    return rnd(ok);
+  }
+  function duelSolo(g,seat,mv){
+    var st=g.state;
+    if(mv.w!=null){if(!(mv.w>=0&&mv.w<4))throw soloErr('Pick a wizard');if(st.wz[0]>=0)throw soloErr('You already picked your wizard');var w=st.wz.slice();w[0]=mv.w;return {state:Object.assign({},st,{wz:w}),next:0,done:false}}
+    var s=mv.s;if(DSP.indexOf(s)<0)throw soloErr('Pick a spell');if(st.wz[0]<0)throw soloErr('Pick your wizard first');
+    if(s==='shield'&&st.sh[0])throw soloErr('Your shield needs a round to recharge');
+    var c=duelAI(g);g.hist=(g.hist||[]).concat([s]);return duelRes(st,s,c);
+  }
+  function gDuelMine(g){var st=g.state||{},s=gSeat(g);return g.status==='active'&&s>=0&&st.wz&&(st.wz[s]<0||!(st.rd&&st.rd[s]))}
+  function dIcon(s,sz){
+    var v=svgEl('svg',{viewBox:'0 0 24 24',width:sz||26,height:sz||26,fill:'none','stroke-linecap':'round','stroke-linejoin':'round','aria-hidden':'true'});
+    if(s==='fire'){v.appendChild(svgEl('path',{d:'M12 2.5c1 3.2 4.8 5.2 4.8 10.2A4.8 4.8 0 0 1 12 21.5a4.8 4.8 0 0 1-4.8-4.8c0-2.2 1.1-3.6 2.3-4.8.2 1.6.9 2.6 1.9 3-.6-3.6.4-7.6.6-12.4z',fill:'#ff7a3d',stroke:'#ffb347','stroke-width':'1.2'}));v.appendChild(svgEl('path',{d:'M12 13.5c1 1.2 2 2 2 3.4a2 2 0 0 1-4 0c0-1.2.9-2 2-3.4z',fill:'#ffe08a'}))}
+    else if(s==='ice'){v.setAttribute('stroke','#8fe3ff');v.setAttribute('stroke-width','2');v.appendChild(svgEl('path',{d:'M12 2.5v19M3.8 7.2l16.4 9.6M3.8 16.8l16.4-9.6M9.5 4.2 12 6.5l2.5-2.3M9.5 19.8 12 17.5l2.5 2.3'}))}
+    else if(s==='zap'){v.appendChild(svgEl('path',{d:'M13.5 2 4.5 13.5h6L9.5 22l10-12.5h-6.2z',fill:'#ffe66d',stroke:'#b28cff','stroke-width':'1.2'}))}
+    else{v.appendChild(svgEl('path',{d:'M12 2.8 19.5 5.6v5.6c0 4.8-3.2 8.4-7.5 10-4.3-1.6-7.5-5.2-7.5-10V5.6z',fill:'rgba(46,230,197,.25)',stroke:'#2ee6c5','stroke-width':'1.8'}));v.appendChild(svgEl('path',{d:'M12 6.5v11M8 10h8',stroke:'#2ee6c5','stroke-width':'1.4',opacity:'.7'}))}
+    return v;
+  }
+  // a wizard, drawn here: hat, robe, staff with a glowing tip. w<0 is someone not picked yet
+  function dWizard(w,flip){
+    var z=DWZ[w]||{c:'#59607f',d:'#3a3f58',o:'#9aa3cf'},u='dw'+(Math.random()*1e9|0),v=svgEl('svg',{viewBox:'0 0 80 110',class:'dwsvg','aria-hidden':'true'});
+    var df=svgEl('defs',{}),lg=svgEl('linearGradient',{id:u,x1:'0',y1:'0',x2:'0',y2:'1'});lg.appendChild(svgEl('stop',{offset:'0','stop-color':z.c}));lg.appendChild(svgEl('stop',{offset:'1','stop-color':z.d}));df.appendChild(lg);
+    var rg=svgEl('radialGradient',{id:u+'o'});rg.appendChild(svgEl('stop',{offset:'0','stop-color':'#fff'}));rg.appendChild(svgEl('stop',{offset:'.45','stop-color':z.o}));rg.appendChild(svgEl('stop',{offset:'1','stop-color':z.o,'stop-opacity':'0'}));df.appendChild(rg);v.appendChild(df);
+    var g=svgEl('g',flip?{transform:'translate(80 0) scale(-1 1)'}:{});
+    g.appendChild(svgEl('ellipse',{cx:40,cy:104,rx:24,ry:4,fill:'rgba(0,0,0,.35)'}));
+    g.appendChild(svgEl('path',{d:'M64 28 61 103',stroke:'#7a4a24','stroke-width':'3.2','stroke-linecap':'round'}));
+    g.appendChild(svgEl('circle',{cx:64,cy:25,r:9,fill:'url(#'+u+'o)',class:'dorbtip'}));
+    g.appendChild(svgEl('path',{d:'M40 42c-8 0-11 6-13 14l-8 46h42l-8-46c-2-8-5-14-13-14z',fill:'url(#'+u+')'}));
+    g.appendChild(svgEl('path',{d:'M27 60c-2 6-3 14-2 22M53 60c2 6 3 14 2 22',stroke:'rgba(0,0,0,.18)','stroke-width':'2',fill:'none'}));
+    g.appendChild(svgEl('path',{d:'M48 58c5 0 10-4 14-12',stroke:z.d,'stroke-width':'7','stroke-linecap':'round',fill:'none'}));
+    g.appendChild(svgEl('circle',{cx:62,cy:46,r:3.6,fill:'#a8714a'}));
+    g.appendChild(svgEl('path',{d:'M33 46c0 9 3 15 7 18 4-3 7-9 7-18z',fill:'#e9e6f5'}));
+    g.appendChild(svgEl('circle',{cx:40,cy:38,r:8.5,fill:'#a8714a'}));
+    g.appendChild(svgEl('circle',{cx:43,cy:37,r:1.2,fill:'#1a1530'}));g.appendChild(svgEl('circle',{cx:37.5,cy:37,r:1.2,fill:'#1a1530'}));
+    g.appendChild(svgEl('path',{d:'M34 44c3 3 9 3 12 0',fill:'#e9e6f5'}));
+    g.appendChild(svgEl('path',{d:'M22 33c10-3 26-3 36 0-2 2-34 2-36 0z',fill:z.d}));
+    g.appendChild(svgEl('path',{d:'M27 32c3-10 8-20 18-28-2 9 0 18 8 28z',fill:'url(#'+u+')'}));
+    g.appendChild(svgEl('path',{d:'M40 17l1.3 2.7 2.9.4-2.1 2 .5 2.9-2.6-1.4-2.6 1.4.5-2.9-2.1-2 2.9-.4z',fill:z.o}));
+    if(w<0)g.appendChild(svgEl('text',{x:40,y:80,'text-anchor':'middle','font-size':'22','font-weight':'700',fill:'rgba(255,255,255,.7)'})).textContent='?';
+    v.appendChild(g);return v;
+  }
+  // what changed since the last look: start the reveal, play its sounds
+  function duelFx(old,g){
+    var os=old.state||{},ns=g.state||{},seat=gSeat(g);
+    if(ns.last&&(!os.last||os.last.r!==ns.last.r)){
+      DFX[g.id]={r:ns.last.r,t:Date.now()};var L=ns.last;
+      L.s.forEach(function(s,i){setTimeout(function(){duelSnd(s)},100+i*60)});
+      var hitAt=L.k==='hit'?760:L.k==='clash'?470:L.k==='block'?1000:0;
+      if(hitAt)setTimeout(function(){duelSnd('hit');if(seat>=0&&L.d[seat]>0)try{if(navigator.vibrate)navigator.vibrate(L.d[seat]>1?[60,40,60]:40)}catch(e){}},hitAt);
+      setTimeout(function(){if(gOpen===g.id)gDraw()},1750);
+    }else if(ns.rd&&os.rd&&seat>=0){var o=1-seat;if(ns.rd[o]&&!os.rd[o])duelSnd('ready')}
+    if(old.status!=='done'&&g.status==='done'&&seat>=0){var s=!g.winner?'draw':g.winner===me.id?'win':'lose';setTimeout(function(){gPlay(s)},1500)}
+  }
+  function duelSnd(k){
+    var ac=gAudio();if(!ac)return;var t=ac.currentTime+0.01,i;
+    try{
+      if(k==='fire'){gNoise(ac,t,0.55,0.6,700);gTone(ac,220,t,0.45,'sawtooth',0.07,90)}
+      else if(k==='ice'){[1760,2349,2637,3136].forEach(function(f,j){gTone(ac,f,t+j*0.06,0.35,'triangle',0.08)});gNoise(ac,t,0.2,0.2,6000)}
+      else if(k==='zap'){for(i=0;i<5;i++)gNoise(ac,t+i*0.05+Math.random()*0.02,0.04,0.6,2500+Math.random()*2500);gTone(ac,1200,t,0.3,'sawtooth',0.05,300)}
+      else if(k==='shield'){gTone(ac,220,t,0.7,'sine',0.14,330);gTone(ac,440,t,0.6,'sine',0.06,660)}
+      else if(k==='hit'){gTone(ac,140,t,0.25,'sine',0.3,45);gNoise(ac,t,0.12,0.6,500)}
+      else if(k==='cast'){gTone(ac,880,t,0.2,'sine',0.14,1320)}
+      else if(k==='ready'){gTone(ac,660,t,0.12,'sine',0.1);gTone(ac,990,t+0.09,0.16,'sine',0.1)}
+    }catch(e){}
+  }
+  function duelLine(g,seat){
+    var L=g.state.last,me0=seat<0?0:seat,op=1-me0,fr=dFr(),N=function(i){return seat<0?gName(g,i):i===seat?null:gName(g,i)};
+    var N0=N;N=function(i){var n=N0(i);return fr&&n==='Computer'?'l\u2019ordinateur':n};
+    var sp=function(i){var n=N(i),s=L.s[i];if(fr){var a={fire:'le feu',ice:'la glace',zap:'la foudre'}[s];return n?a+' de '+n:'votre '+a.split(' ')[1]}s=dSpell(s).toLowerCase();return n?n+'\u2019s '+s:'your '+s};
+    var cap=function(x){return x.replace(/(^|\. )(\S)/g,function(m,a,b){return a+b.toUpperCase()})},lose=function(i,d){var n=N(i);return fr?(n?n+' perd '+d:'Vous perdez '+d):(n?n+' loses '+d:'You lose '+d)};
+    if(L.k==='calm')return fr?'Deux boucliers. Il ne se passe rien.':'Both shields up. Nothing happens.';
+    if(L.k==='clash')return fr?'Tous deux lancent '+{fire:'le feu',ice:'la glace',zap:'la foudre'}[L.s[0]]+'. Chacun perd 1.':'Both cast '+dSpell(L.s[0]).toLowerCase()+'. Each loses 1.';
+    if(L.k==='block'){var sh=L.s[0]==='shield'?0:1,at=1-sh,n=N(sh);return cap(fr?(n?'le bouclier de '+n:'votre bouclier')+' bloque '+sp(at)+'. '+lose(at,1)+'.':(n?n+'\u2019s shield':'your shield')+' blocks '+sp(at)+'. '+lose(at,1)+'.')}
+    var w=L.d[0]>0?1:0,l=1-w;return cap(sp(w)+(fr?' bat ':' beats ')+sp(l)+'. '+lose(l,3)+'.');
+  }
+  function gDuel(g,seat,my,bd,ft){
+    var st=g.state||{},act=g.status==='active',L=st.last,me0=seat<0?0:seat,op=1-me0,mx=+st.max||DMAX,wz=st.wz||[-1,-1],rd=st.rd||[false,false];
+    var fx=L&&DFX[g.id]&&DFX[g.id].r===L.r?Date.now()-DFX[g.id].t:1e9,anim=fx<1700;
+    var ar=el('div','dar');ar.setAttribute('translate','no');
+    var X=[18,82]; // my wizard on the left
+    [me0,op].forEach(function(i,side){
+      var hp=+st.hp[i],before=L?Math.min(mx,hp+(+L.d[i]||0)):hp,box=el('div','dwz'+(side?' r':'')),hit=L&&L.d[i]>0;
+      var hd=el('div','dhd');hd.appendChild(el('b','',(i===seat?(dFr()?'Vous':'You'):gName(g,i))+(wz[i]>=0?' \u00b7 '+DWZ[wz[i]].n:'')));
+      var bar=el('div','dhp'),fill=el('i',hp<=3?'lo':'');fill.style.setProperty('--a',(before/mx*100)+'%');fill.style.setProperty('--b',(hp/mx*100)+'%');
+      if(anim&&before!==hp){fill.className+=' an';fill.style.animationDelay=((L.k==='block'?1000:L.k==='clash'?470:760)-fx)+'ms'}else fill.style.width=(hp/mx*100)+'%';
+      bar.appendChild(fill);hd.appendChild(bar);hd.appendChild(el('small','',hp+' / '+mx));box.appendChild(hd);
+      var fig=el('div','dfig');fig.appendChild(dWizard(wz[i],side===1));
+      if(anim&&hit){fig.className+=' hit';fig.style.animationDelay=((L.k==='block'&&L.s[i]!=='shield'?1000:L.k==='clash'?470:760)-fx)+'ms'}
+      if(g.status==='done'&&g.winner&&g.players[i]!==g.winner)fig.className+=' down';
+      if(act&&rd[i]&&i!==seat){var rb=el('span','drdy',dFr()?'Prêt':'Ready');fig.appendChild(rb)}
+      box.appendChild(fig);
+      if(L&&(anim||!act||!rd[i])){var chip=el('span','dchip');chip.appendChild(dIcon(L.s[i],16));chip.appendChild(document.createTextNode(dSpell(L.s[i])));box.appendChild(chip)}
+      ar.appendChild(box);
+      if(anim&&L.s[i]==='shield'){var sh=el('i','dshl');sh.style.left=X[side]+'%';sh.style.animationDelay=(80-fx)+'ms';ar.appendChild(sh)}
+    });
+    if(anim){
+      var sideOf=function(i){return i===me0?0:1};
+      L.s.forEach(function(s,i){
+        if(s==='shield')return;var a=X[sideOf(i)],b=X[1-sideOf(i)],stop=50,dur=0.42;
+        if(L.k==='hit'&&L.d[1-i]>0){stop=b;dur=0.7}else if(L.k==='block'){stop=b+(b>a?-6:6);dur=0.62}
+        var o=el('i','dorb s-'+s);o.style.setProperty('--x0',a+'%');o.style.setProperty('--x2',stop+'%');o.style.animationDuration=dur+'s';o.style.animationDelay=(100-fx)+'ms';ar.appendChild(o);
+        if(L.k==='block'){var k=el('i','dorb s-spark');k.style.setProperty('--x0',(b+(b>a?-6:6))+'%');k.style.setProperty('--x2',a+'%');k.style.animationDuration='.32s';k.style.animationDelay=(700-fx)+'ms';ar.appendChild(k)}
+      });
+      if(L.k==='clash'){var bm=el('i','dboom');bm.style.animationDelay=(470-fx)+'ms';ar.appendChild(bm)}
+      [0,1].forEach(function(i){if(L.d[i]>0){var t=el('b','ddmg','-'+L.d[i]);t.style.left=X[sideOf(i)]+'%';t.style.animationDelay=((L.k==='block'?1000:L.k==='clash'?470:760)-fx)+'ms';ar.appendChild(t)}});
+    }
+    bd.appendChild(ar);
+    if(L){var ln=el('p','dline',duelLine(g,seat));ln.setAttribute('translate','no');if(anim){ln.style.animationDelay=(820-fx)+'ms';ln.className+=' an'}bd.appendChild(ln)}
+    if(seat<0||!act){if(!L)bd.appendChild(el('p','wclue','Fire beats ice, ice beats lightning, lightning beats fire.'));return}
+    if(wz[seat]<0){
+      bd.appendChild(el('p','wclue','Pick your wizard'));var pk=el('div','dpick');
+      DWZ.forEach(function(z,i){var b=el('button');b.type='button';b.setAttribute('aria-label',z.n);b.appendChild(dWizard(i,false));b.appendChild(el('b','',z.n));b.disabled=gBusy;b.onclick=function(){gSend({w:i})};pk.appendChild(b)});
+      bd.appendChild(pk);return;
+    }
+    var mine=DPICK[g.id]&&DPICK[g.id].r===st.r?DPICK[g.id].s:null,cast=!!rd[seat]&&!g.local;
+    var sp=el('div','dsp');
+    DSP.forEach(function(s){
+      var rech=s==='shield'&&st.sh&&st.sh[seat],b=el('button','s-'+s+(mine===s&&cast?' on':''));b.type='button';b.appendChild(dIcon(s,30));
+      b.appendChild(el('b','',dSpell(s)));
+      b.appendChild(el('small','',rech?'Recharging':s==='shield'?'Blocks, bounces 1':s==='fire'?'Beats ice':s==='ice'?'Beats lightning':'Beats fire'));
+      b.disabled=!act||cast||gBusy||rech||anim;
+      b.onclick=function(){DPICK[g.id]={r:st.r,s:s};duelSnd('cast');gSend({s:s})};sp.appendChild(b);
+    });
+    bd.appendChild(sp);
+    bd.appendChild(el('p','wclue','Fire beats ice, ice beats lightning, lightning beats fire. A shield needs a round to recharge.'));
+  }
+  function duelStatus(g,seat){
+    var st=g.state||{},wz=st.wz||[-1,-1],rd=st.rd||[false,false],o=1-seat;
+    if(seat<0)return 'Round '+(st.r||1);
+    if(wz[seat]<0)return 'Pick your wizard';
+    if(rd[seat]&&!g.local)return wz[o]<0?'Waiting for '+gName(g,o)+' to pick a wizard':'Waiting for '+gName(g,o)+' to cast';
+    if(rd[o])return 'Round '+(st.r||1)+'. '+gName(g,o)+' has cast. Your move';
+    return 'Round '+(st.r||1)+'. Pick a spell';
+  }
   function soloErr(m){var e=new Error(m);e.solo=true;return e}
   function tttLine(b,m){var L=[[0,1,2],[3,4,5],[6,7,8],[0,3,6],[1,4,7],[2,5,8],[0,4,8],[2,4,6]];for(var i=0;i<8;i++){var l=L[i];if(b.charAt(l[0])===m&&b.charAt(l[1])===m&&b.charAt(l[2])===m)return l}return null}
   function c4Line(b,m,at){
@@ -3521,6 +3764,7 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
   function sgFeeds(h,seat){for(var i=0;i<7;i++){var x=seat*7+i;if(h[x]>0&&sgSum(sgSow(h,x).h,1-seat)>0)return true}return false}
   function lNext(st,seat){var n=st.c.length;for(var i=1;i<=n;i++){var s=(seat+i)%n;if(!(st.out&&st.out[s]))return s}return seat}
   var SENG={
+    duel:function(g,seat,mv){return duelSolo(g,seat,mv)},
     ttt:function(g,seat,mv){
       var st=g.state,b=st.b,i=mv.i;if(!(i>=0&&i<9&&i===Math.floor(i)))throw soloErr('Pick a square');if(b.charAt(i)!=='-')throw soloErr('That square is taken');
       var m=seat?'O':'X';b=b.slice(0,i)+m+b.slice(i+1);var ln=tttLine(b,m);
@@ -3590,6 +3834,7 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
   function soloNew(kind,lvl,n){
     var now=new Date().toISOString(),g={id:'solo',local:true,kind:kind,lvl:lvl,cpus:n,host:me.id,status:'active',turn:0,winner:null,result:null,created_at:now,updated_at:now,chat_id:null};
     var cpu=['Computer'],i;
+    if(kind==='duel'){g.players=[me.id,'cpu1'];g.names=[me.name,'Computer'];g.state=duelNew();g.hist=[];return g}
     if(kind==='word'){
       var list=(TalkLang.get()==='fr'?SWORDS_FR:SWORDS)[lvl],pk=list[Math.floor(Math.random()*list.length)];g.secret=pk[0];
       g.players=['cpu1',me.id];g.names=['Computer',me.name];g.turn=1;g.state={n:pk[0].length,s:pk[0].replace(/./g,'_'),g:'',w:0,max:6,clue:pk[1]};
@@ -3610,6 +3855,7 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
     return (g.players[win]===me.id?'You won ':g.names[win]+' won ')+nm+sc;
   }
   var GT={ttt:'tic-tac-toe',c4:'Connect Four',ludo:'Ludo',songo:'Songo',word:'the word game'};
+  GT.duel='the wizard duel';
   function soloStep(seat,mv){
     var g=G.solo;if(!g||g.status!=='active')return;if(seat!==g.turn)throw soloErr('Wait for your turn');
     var r=SENG[g.kind](g,seat,mv),ng=Object.assign({},g,{state:r.state,turn:r.next,updated_at:new Date(Date.now()+(++soloN)).toISOString()});
@@ -3652,6 +3898,7 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
   }
   function sgMoves(g,seat){var out=[];for(var i=0;i<7;i++){try{out.push({i:i,r:SENG.songo(g,seat,{i:i})})}catch(e){}}return out}
   var SAI={
+    duel:function(g){return {s:duelAI(g)}},
     ttt:function(g,seat){
       var b=g.state.b,m=seat?'O':'X',o=seat?'X':'O',free=[],i;for(i=0;i<9;i++)if(b.charAt(i)==='-')free.push(i);
       function hit(x){for(var j=0;j<free.length;j++){var f=free[j];if(tttLine(b.slice(0,f)+x+b.slice(f+1),x))return f}return -1}
@@ -3700,7 +3947,7 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
     card.appendChild(el('p','mute','Just you and Talk. To play a friend instead, open your chat with them and tap the game button at the top.'));
     var box=el('div','gpick'),cg=G.solo;
     if(cg&&cg.status==='active'){var cb=el('button');cb.type='button';var ci=el('span','gi');ci.appendChild(gIcon(cg.kind));cb.appendChild(ci);var ct=el('span');ct.appendChild(el('b','','Continue your game'));ct.appendChild(el('small','',GN[cg.kind]+', '+(cg.lvl==='normal'?'normal':'easy')));cb.appendChild(ct);cb.onclick=function(){close();gShow('solo');soloCpu()};box.appendChild(cb)}
-    ['ludo','ttt','word'].forEach(function(k){
+    ['ludo','ttt','word','duel'].forEach(function(k){
       var b=el('button');b.type='button';var ic=el('span','gi');ic.appendChild(gIcon(k));b.appendChild(ic);
       var t=el('span');t.appendChild(el('b','',GN[k]));t.appendChild(el('small','',k==='word'?'The computer picks a word, you guess it':k==='ludo'?'You against 1 to 3 computer players':GD[k]));b.appendChild(t);
       b.onclick=function(){soloOpts(k)};box.appendChild(b);

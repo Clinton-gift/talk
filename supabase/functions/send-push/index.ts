@@ -57,7 +57,7 @@ const LABELS: Record<string, [string, string]> = {
   voice: ['\u{1F3A4}', 'Voice message'],
   video: ['\u{1F3A5}', 'Video'],
 }
-const GAMES: Record<string, string> = { ttt: 'Tic-tac-toe', c4: 'Connect Four', ludo: 'Ludo', songo: 'Songo', word: 'the word game' }
+const GAMES: Record<string, string> = { ttt: 'Tic-tac-toe', c4: 'Connect Four', ludo: 'Ludo', songo: 'Songo', word: 'the word game', duel: 'the wizard duel' }
 function alertText(kind: string | null | undefined, body: string): string {
   if (kind === 'sticker') return '\u2728 Sticker'
   if (kind === 'game') {
