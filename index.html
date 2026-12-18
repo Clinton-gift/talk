@@ -230,7 +230,7 @@
   'Roll the dice, then move one of your pieces that many squares.\nYou need a 6 to bring a piece out of its base.\nLanding on another player’s piece sends it back to its base, except on start squares and the squares with a star.\nA 6, sending a piece back or getting a piece home gives you another roll. Three 6s in a row ends your turn.\nYou need the exact number to get a piece home. The first to get all four pieces home wins.':'Lancez le dé, puis avancez un de vos pions d’autant de cases.\nIl faut un 6 pour sortir un pion de sa base.\nTomber sur le pion d’un autre joueur le renvoie à sa base, sauf sur les cases de départ et les cases étoilées.\nUn 6, renvoyer un pion ou rentrer un pion vous donne un autre lancer. Trois 6 de suite terminent votre tour.\nIl faut le nombre exact pour rentrer un pion. Le premier à rentrer ses quatre pions gagne.',
   'Each player has a row of 7 holes with 5 seeds in each. Your row is the bottom one.\nOn your turn, pick one of your holes. Its seeds are dropped one by one into the next holes, going round the board to the right along your row and back along the top. With 14 or more seeds, the hole you picked from is skipped.\nIf your last seed lands on the other side and makes 2, 3 or 4 seeds there, you take them, and also the holes just before it on that side that have 2, 3 or 4. You can’t take every seed your opponent has.\nIf your opponent has no seeds, you must give them some if you can.\nThe first to take more than 35 seeds wins. When someone can’t move, each player keeps the seeds on their own side.':'Chaque joueur a une rangée de 7 trous avec 5 graines dans chacun. Votre rangée est celle du bas.\nÀ votre tour, choisissez un de vos trous. Ses graines sont semées une par une dans les trous suivants, vers la droite le long de votre rangée puis en revenant par le haut. Avec 14 graines ou plus, le trou de départ est sauté.\nSi votre dernière graine tombe chez l’adversaire et y fait 2, 3 ou 4 graines, vous les prenez, ainsi que les trous juste avant de ce côté qui ont 2, 3 ou 4 graines. Vous ne pouvez pas prendre toutes les graines de l’adversaire.\nSi votre adversaire n’a plus de graines, vous devez lui en donner si vous pouvez.\nLe premier à prendre plus de 35 graines gagne. Quand quelqu’un ne peut plus jouer, chacun garde les graines de son côté.',
   'One player picks a secret word. The other guesses it one letter at a time. Six wrong letters and the word wins.':'Un joueur choisit un mot secret. L’autre le devine lettre par lettre. Six mauvaises lettres et le mot gagne.',
-  'Blue':'Bleu','Green':'Vert','Red':'Rouge','Yellow':'Jaune','Game over':'Partie terminée','See the board':'Voir le plateau','This invite has expired.':'Cette invitation a expiré.','This invite has expired':'Cette invitation a expiré',
+  'Blue':'Bleu','Green':'Vert','Red':'Rouge','Yellow':'Jaune','Game over':'Partie terminée','See the board':'Voir le plateau','This invite has expired.':'Cette invitation a expiré.','This game is no longer in Talk.':'Ce jeu n’est plus dans Talk.','This game is no longer in Talk':'Ce jeu n’est plus dans Talk','That game is no longer in Talk.':'Ce jeu n’est plus dans Talk.','This invite has expired':'Cette invitation a expiré',
   'Start':'Commencer','Waiting…':'En attente…','Join':'Rejoindre','This game is full.':'Cette partie est complète.','This game is full':'Cette partie est complète','Cancel invite':'Annuler l’invitation',
   'Accept':'Accepter','You said not now.':'Vous avez dit plus tard.','Invite cancelled.':'Invitation annulée.','Your turn':'À vous','Open game':'Ouvrir la partie','Watch':'Regarder',
   'Waiting for someone to join':'En attente d’un joueur','Could not reach Talk. Check your connection.':'Impossible de joindre Talk. Vérifiez votre connexion.','You’re in. Waiting for the game to start.':'Vous êtes inscrit. En attente du début de la partie.',
@@ -2870,6 +2870,8 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
   // The database keeps each game's board and checks every move (only players, only on their turn).
   var G={},gWant={},gT=null,gOpen=null,gBusy=false,gAutoT=null;
   var GN={ttt:'Tic-tac-toe',c4:'Connect Four',ludo:'Ludo',songo:'Songo',word:'Word game'};
+  // Connect Four and Songo are no longer offered; old games of those kinds can still be looked at
+  var GOFF={c4:1,songo:1};
   var GD={ttt:'Three in a row wins',c4:'Drop discs, four in a row wins',ludo:'Race your four pieces home',songo:'The seed game from Cameroon',word:'You pick a word, they guess it'};
   var GI={
     ttt:'<path d="M9 3v18M15 3v18M3 9h18M3 15h18"/>',
@@ -2924,7 +2926,8 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
     var other=cur&&cur.kind==='dm'?cur.title:'someone',ga=el('div','ga'),p;
     function line(t){p=el('p','',t);c.appendChild(p);return p}
     if(g.kind==='word'&&g.status==='invited'&&!host&&g.state&&g.state.n)line('Guess a '+g.state.n+'-letter word'+(g.state.clue?'. Clue: '+g.state.clue:''));
-    if(g.status==='invited'&&gExpired(g))line('This invite has expired.');
+    if(GOFF[g.kind]&&(g.status==='invited'||g.status==='active'))line('This game is no longer in Talk.');
+    else if(g.status==='invited'&&gExpired(g))line('This invite has expired.');
     else if(g.status==='invited'){
       if(room&&g.kind==='ludo'){
         var n=(g.players||[]).length;line(n>1?'Joined: '+g.names.map(function(x,i){return i===seat?'You':x}).join(', ')+' ('+n+' of 4)':hostN+(host?' are':' is')+' waiting for players to join');
@@ -2962,7 +2965,7 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
     var md=$('#modal');md.innerHTML='';var card=el('div','card');card.appendChild(el('h2','','Play a game'));
     card.appendChild(el('p','mute',c.kind==='dm'?c.title+' gets an invite in the chat. The game opens for both of you once they accept.':'Everyone here sees your invite. The game opens once someone joins.'+' Ludo takes up to 4 players.'));
     var box=el('div','gpick');
-    ['ttt','c4','ludo','songo','word'].forEach(function(k){
+    ['ttt','ludo','word'].forEach(function(k){
       var b=el('button');b.type='button';var ic=el('span','gi');ic.appendChild(gIcon(k));b.appendChild(ic);
       var t=el('span');t.appendChild(el('b','',GN[k]));t.appendChild(el('small','',GD[k]+(k==='ludo'&&c.kind==='room'?', 2 to 4 players':'')));b.appendChild(t);
       b.onclick=function(){if(k==='word')gWordPick(c);else gInvite(c,k,{})};box.appendChild(b);
@@ -3013,7 +3016,7 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
     try{var g=await rpc('game_move',{gid:id,mv:mv});gBusy=false;gPut(g,true)}catch(e){gBusy=false;if(gRoll&&gRoll.gid===id)lRollEnd(gRoll);toast(gErr(e));gRefetch(id);gDraw()}
   }
   function gDraw(){
-    var g=G[gOpen];if(!g)return;var seat=gSeat(g),st=g.state||{},act=g.status==='active',my=act&&seat===g.turn&&!gBusy;
+    var g=G[gOpen];if(!g)return;var seat=gSeat(g),st=g.state||{},off=GOFF[g.kind]&&!g.local&&(g.status==='active'||g.status==='invited'),act=g.status==='active'&&!off,my=act&&seat===g.turn&&!gBusy;
     $('#gTitle').textContent=GN[g.kind];gvPaint();$('#gLeave').textContent=act&&seat>=0?(g.local?'Quit':'Leave'):'Close';
     var pl=$('#gPl');pl.innerHTML='';
     (g.names||[]).forEach(function(n,i){var s=el('span',(act&&g.turn===i?'on':'')+(st.out&&st.out[i]?' out':''));var dot=el('i');
@@ -3021,6 +3024,7 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
       s.appendChild(document.createTextNode((i===seat?'You':n)+(g.kind==='word'?(i===0?' (picked the word)':' (guessing)'):'')));pl.appendChild(s)});
     var t='',me2=false;
     if(g.status==='done')t=g.result||'Game over';
+    else if(off)t='This game is no longer in Talk';
     else if(g.status!=='active')t=g.status==='invited'?'Waiting for the game to start':'This game didn\u2019t start';
     else if(gBusy)t='\u2026';
     else if(seat===g.turn){me2=true;t=g.kind==='ludo'?(st.r?'Pick a piece to move':'Your turn. Roll the dice'):g.kind==='word'?'Your turn. Pick a letter':'Your turn'}
@@ -3492,7 +3496,7 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
   window.addEventListener('pagehide',function(){if(GV)gvLeave()});
   // ----- playing alone against the computer: the same game screens, with the rules run on the phone -----
   var SOLO={kind:'ttt',lvl:'easy',n:1},soloT=null,soloN=0;
-  try{var sv0=JSON.parse(localStorage.getItem('talk_solo')||'null');if(sv0&&GN[sv0.kind])SOLO={kind:sv0.kind,lvl:sv0.lvl==='normal'?'normal':'easy',n:Math.min(3,Math.max(1,+sv0.n||1))}}catch(e){}
+  try{var sv0=JSON.parse(localStorage.getItem('talk_solo')||'null');if(sv0&&GN[sv0.kind]&&!GOFF[sv0.kind])SOLO={kind:sv0.kind,lvl:sv0.lvl==='normal'?'normal':'easy',n:Math.min(3,Math.max(1,+sv0.n||1))}}catch(e){}
   var SWORDS={
     easy:[['mango','a fruit'],['lemon','a fruit'],['grape','a fruit'],['melon','a fruit'],['tiger','an animal'],['zebra','an animal'],['horse','an animal'],['camel','an animal'],['snake','an animal'],['eagle','a bird'],['house','a building'],['chair','furniture'],['table','furniture'],['bread','food'],['beans','food'],['river','nature'],['ocean','nature'],['cloud','in the sky'],['storm','weather'],['beach','a place'],['phone','a gadget'],['radio','a gadget'],['piano','music'],['drum','music'],['shoe','clothing'],['shirt','clothing'],['school','a place'],['market','a place'],['goat','an animal'],['lion','an animal'],['rain','weather'],['sun','in the sky'],['moon','in the sky'],['star','in the sky'],['ball','a toy'],['kite','a toy'],['cake','food'],['fish','an animal'],['car','transport'],['bus','transport']],
     normal:[['elephant','an animal'],['giraffe','an animal'],['crocodile','an animal'],['kangaroo','an animal'],['butterfly','an insect'],['penguin','a bird'],['dolphin','a sea animal'],['pineapple','a fruit'],['avocado','a fruit'],['cassava','food'],['plantain','food'],['chocolate','a sweet'],['umbrella','keeps you dry'],['computer','a machine'],['keyboard','a machine part'],['airplane','transport'],['bicycle','transport'],['mountain','nature'],['volcano','nature'],['rainbow','in the sky'],['basketball','a sport'],['telephone','a gadget'],['hospital','a place'],['library','a place'],['sunflower','a plant'],['birthday','a celebration'],['festival','a celebration'],['journey','travel'],['treasure','pirates want it'],['adventure','an exciting trip'],['guitar','music'],['football','a sport'],['kitchen','a room'],['blanket','in the bedroom'],['lantern','gives light'],['whistle','makes a sound'],['pyramid','a shape'],['island','land in water'],['thunder','weather'],['diamond','a gem']]
@@ -3696,7 +3700,7 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
     card.appendChild(el('p','mute','Just you and Talk. To play a friend instead, open your chat with them and tap the game button at the top.'));
     var box=el('div','gpick'),cg=G.solo;
     if(cg&&cg.status==='active'){var cb=el('button');cb.type='button';var ci=el('span','gi');ci.appendChild(gIcon(cg.kind));cb.appendChild(ci);var ct=el('span');ct.appendChild(el('b','','Continue your game'));ct.appendChild(el('small','',GN[cg.kind]+', '+(cg.lvl==='normal'?'normal':'easy')));cb.appendChild(ct);cb.onclick=function(){close();gShow('solo');soloCpu()};box.appendChild(cb)}
-    ['ludo','ttt','word','c4','songo'].forEach(function(k){
+    ['ludo','ttt','word'].forEach(function(k){
       var b=el('button');b.type='button';var ic=el('span','gi');ic.appendChild(gIcon(k));b.appendChild(ic);
       var t=el('span');t.appendChild(el('b','',GN[k]));t.appendChild(el('small','',k==='word'?'The computer picks a word, you guess it':k==='ludo'?'You against 1 to 3 computer players':GD[k]));b.appendChild(t);
       b.onclick=function(){soloOpts(k)};box.appendChild(b);
