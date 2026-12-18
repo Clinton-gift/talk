@@ -741,14 +741,15 @@ html[data-theme=light] #rbar{background:rgba(255,255,255,.8)}
 @keyframes pulse{from{box-shadow:0 0 0 0 rgba(46,230,197,.55)}to{box-shadow:0 0 0 36px rgba(46,230,197,0)}}
 #kName{font-family:Unbounded,Manrope,sans-serif;font-size:24px;max-width:90vw;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 #kSt{color:var(--dim);font-variant-numeric:tabular-nums;min-height:1.4em;max-width:340px}
-#kBtns{display:flex;gap:40px;margin-top:44px}
-.kb{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;color:var(--dim);border:0;background:none;cursor:pointer;padding:0}
-.kb i{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;background:rgba(233,237,255,.14);color:var(--mist);transition:transform .2s}
-.kb:hover i{transform:translateY(-2px)}
-.kb.end i{background:var(--coral);color:#fff}
-.kb.ok i{background:var(--teal);color:#05081a}
-.kb.on i{background:var(--mist);color:#05081a}
-#call video{display:none;position:absolute;object-fit:cover;background:#05070f}
+#kBtns{display:flex;flex-wrap:wrap;justify-content:center;gap:40px;margin-top:44px;max-width:100%}
+.kcb{display:flex;flex-direction:column;align-items:center;gap:8px;font-size:13px;color:var(--dim);border:0;background:none;cursor:pointer;padding:0}
+.kcb i{width:68px;height:68px;border-radius:50%;display:grid;place-items:center;background:rgba(233,237,255,.14);color:var(--mist);transition:transform .2s}
+.kcb:hover i{transform:translateY(-2px)}
+.kcb.end i{background:var(--coral);color:#fff}
+.kcb.ok i{background:var(--teal);color:#05081a}
+.kcb.on i{background:var(--mist);color:#05081a}
+.kcb:disabled{opacity:.5;cursor:default}
+#call video{display:none;position:absolute;object-fit:cover;background:#05070f;pointer-events:none;z-index:0}
 #kRem{inset:0;width:100%;height:100%}
 #kMe{top:calc(16px + env(safe-area-inset-top,0px));right:16px;width:104px;height:148px;border-radius:16px;border:2px solid rgba(233,237,255,.35);box-shadow:0 10px 30px rgba(0,0,0,.5);z-index:2}
 #kMe.mir{transform:scaleX(-1)}
@@ -757,13 +758,13 @@ html[data-theme=light] #rbar{background:rgba(255,255,255,.8)}
 #call.vid.rv{background:#05070f}
 #call.vid.rv .av{display:none}
 #call.vid.solo .av{position:relative;z-index:1}
-#call.vid #kName,#call.vid #kSt,#call.vid #kBtns{position:relative;z-index:1;text-shadow:0 1px 8px rgba(0,0,0,.85)}
+#call.vid #kName,#call.vid #kSt,#call.vid #kBtns{position:relative;z-index:5;transform:translateZ(0);-webkit-transform:translateZ(0);text-shadow:0 1px 8px rgba(0,0,0,.85)}
 #call.vid.rv,#call.vid.solo{justify-content:flex-start}
 #call.vid.rv #kBtns,#call.vid.solo #kBtns{margin-top:auto}
 #call.vid #kSt{color:var(--mist)}
 #call.vid #kBtns{gap:18px}
-#call.vid .kb i{width:60px;height:60px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
-@media (max-width:360px){#call.vid #kBtns{gap:10px}#call.vid .kb i{width:54px;height:54px}}
+#call.vid .kcb i{width:60px;height:60px;backdrop-filter:blur(8px);-webkit-backdrop-filter:blur(8px)}
+@media (max-width:360px){#call.vid #kBtns{gap:10px}#call.vid .kcb i{width:54px;height:54px}}
 @media (max-width:760px){#app.on{grid-template-columns:1fr}#pane{display:none}body.co #side{display:none}body.co #pane{display:flex}.back{display:grid}}
 @media (prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
 #chats .item{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
@@ -786,9 +787,9 @@ html[data-theme=light] #sv{background:rgba(238,241,255,.9)}
 html[data-theme=light] #sv .bar{background:rgba(20,26,58,.15)}
 html[data-theme=light] #sv .sheet{background:#fff}
 html[data-theme=light] #call{background:radial-gradient(circle at 50% 32%,rgba(124,92,255,.22),rgba(238,241,255,.97) 70%)}
-html[data-theme=light] .kb i{background:rgba(20,26,58,.08)}
+html[data-theme=light] .kcb i{background:rgba(20,26,58,.08)}
 html[data-theme=light] #call.vid{--mist:#e9edff;--dim:#c9cff0;color:#e9edff}
-html[data-theme=light] #call.vid .kb i{background:rgba(233,237,255,.18)}
+html[data-theme=light] #call.vid .kcb i{background:rgba(233,237,255,.18)}
 html[data-theme=light] #call.vid.solo,html[data-theme=light] #call.vid.rv{background:#05070f}
 html[data-theme=light] .tk.seen{color:#0a3fb8}
 /* ----- chat wallpapers ----- */
@@ -4375,7 +4376,7 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
   }
 
   // ----- the call screen -----
-  function kbtn(c,label,svg,fn){var b=el('button','kb'+(c?' '+c:''));b.type='button';var i=el('i');i.innerHTML=svg;b.appendChild(i);b.appendChild(el('span','',label));b.onclick=fn;return b}
+  function kbtn(c,label,svg,fn){var b=el('button','kcb'+(c?' '+c:''));b.type='button';var i=el('i');i.innerHTML=svg;b.appendChild(i);b.appendChild(el('span','',label));b.onclick=fn;return b}
   function paintCall(st){
     var k=call,box=$('#call');
     if(!k){box.classList.remove('on','ring','vid','rv','me','solo');showVids(null);return}
@@ -4385,7 +4386,9 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
     $('#kName').textContent=k.peer_name||'Call';
     box.setAttribute('aria-label',(k.kind==='video'?'Video':'Voice')+' call with '+(k.peer_name||''));
     box.classList.toggle('ring',k.state==='incoming'||k.state==='calling');
-    var bx=$('#kBtns');bx.innerHTML='';
+    var bx=$('#kBtns'),sig2=[k.id||'',k.state==='incoming'?'in':k.state==='over'?'over':'on',k.kind,!!k.muted,!!k.camOff,!!k.noCam,k.cams>1,!!k.camBusy].join('|');
+    if(bx._sig===sig2&&bx._k===k){tick();box.classList.add('on');return}
+    bx._sig=sig2;bx._k=k;bx.innerHTML='';
     if(k.state==='incoming'){
       bx.appendChild(kbtn('end','Decline',ICO.down,function(){decline(k)}));
       bx.appendChild(kbtn('ok','Answer',k.kind==='video'?ICO.cam:ICO.phone,function(){accept(k)}));
@@ -4499,13 +4502,16 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
     recCancel();stopAudio();
     var k={role:'caller',kind:kind==='video'?'video':'voice',chat_id:c.id,peer_id:c.other_id,peer_name:c.title,peer_avatar:c.avatar_url,state:'starting',q:[]};call=k;
     paintCall('Calling\u2026');
-    try{k.stream=await mic(k)}catch(e){over(k,micMsg(e,k));return}
+    var st0;try{st0=await mic(k)}catch(e){over(k,micMsg(e,k));return}
+    // hung up while the camera or microphone was opening
+    if(ended(k)){stopTracks(st0);return}
+    k.stream=st0;
     if(k.kind==='video')countCams(k);
     paintCall();
-    if(call!==k){stopTracks(k.stream);return}
     var r;
     try{r=await rpc('start_call',{chat:c.id,call_kind:k.kind})}catch(e){over(k,(e&&e.message)||'Could not start the call. Check your connection.');return}
-    if(call!==k){if(r&&r.role==='caller'&&r.status==='ringing')rpc('end_call',{cid:r.id}).catch(noop);return}
+    // hung up while the call was being set up: end it so the other phone stops ringing
+    if(ended(k)){if(r&&r.status==='ringing')rpc('end_call',{cid:r.id}).catch(noop);return}
     k.id=r.id;
     if(r.status==='busy'){over(k,k.peer_name+' is on another call. Try again later.');return}
     // they were calling at the same moment: pick up their call
@@ -4531,11 +4537,15 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
   async function accept(k){
     if(call!==k||k.answering)return;k.answering=true;ringStop();closeNote(k.id);gone[k.id]=1;
     k.state='connecting';paintCall('Connecting\u2026');
-    if(!k.stream){try{k.stream=await mic(k)}catch(e){rpc('end_call',{cid:k.id}).catch(noop);over(k,micMsg(e,k));return}if(k.kind==='video')countCams(k)}
+    if(!k.stream){
+      var st1;try{st1=await mic(k)}catch(e){rpc('end_call',{cid:k.id}).catch(noop);over(k,micMsg(e,k));return}
+      if(ended(k)){stopTracks(st1);rpc('end_call',{cid:k.id}).catch(noop);return}
+      k.stream=st1;if(k.kind==='video')countCams(k);
+    }
+    if(ended(k)){stopTracks(k.stream);rpc('end_call',{cid:k.id}).catch(noop);return}
     paintCall();
-    if(call!==k){stopTracks(k.stream);return}
     try{await rpc('answer_call',{cid:k.id})}catch(e){over(k,(e&&e.message)||'Could not answer. Check your connection.');return}
-    if(call!==k){rpc('end_call',{cid:k.id}).catch(noop);return}
+    if(ended(k)){rpc('end_call',{cid:k.id}).catch(noop);return}
     k.answered=true;clearTimeout(k.ringT);
     joinSig(k);beat(k);
     k.joinT=setTimeout(function(){if(call===k&&!k.live)hangup(k,'failed',NOCONN)},JOIN_MS);
@@ -4553,8 +4563,9 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
     over(k,msg==null?'Call ended':msg);
   }
   // close everything on this device; msg shows briefly on the call screen
+  function ended(k){return call!==k||k.state==='over'}
   function over(k,msg){
-    if(!k||call!==k)return;
+    if(!k||call!==k||k.state==='over')return;
     k.state='over';ringStop();
     clearTimeout(k.ringT);clearTimeout(k.joinT);clearTimeout(k.dropT);clearInterval(k.beatI);clearInterval(k.readyI);
     if(k.pc){try{k.pc.close()}catch(e){}k.pc=null}
