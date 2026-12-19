@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <title>Talk | Chat in real time</title>
-<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
 <meta name="description" content="Talk: create an account with your phone number and chat privately or in groups, live.">
 <link rel="manifest" href="/manifest.webmanifest">
 <link rel="apple-touch-icon" href="/icons/apple-touch-icon.png">
@@ -1065,6 +1065,90 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
 #game .back{display:grid}
 #game #gHelp{width:38px;height:38px;padding:0;border-radius:50%;font-weight:700}
 .gpick button{color:var(--mist);font:inherit}
+/* ----- phones, tablets, landscape, notches and the on-screen keyboard ----- */
+/* a grid column sized 1fr grows to fit its longest unbreakable line; minmax(0,1fr) keeps it to the screen */
+#app{grid-template-columns:350px minmax(0,1fr);height:var(--vvh,100dvh);top:var(--vvt,0px);bottom:auto;padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+#side,#pane{min-width:0}
+#modal,#sv,#game,#call{top:var(--vvt,0px);bottom:auto;height:var(--vvh,100dvh)}
+#modal .card{max-height:calc(var(--vvh,100dvh) - 40px)}
+#game{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+#sv{padding-left:env(safe-area-inset-left,0px);padding-right:env(safe-area-inset-right,0px)}
+#call{padding-left:calc(20px + env(safe-area-inset-left,0px));padding-right:calc(20px + env(safe-area-inset-right,0px));overflow-y:auto}
+#inst{padding-left:calc(18px + env(safe-area-inset-left,0px));padding-right:calc(18px + env(safe-area-inset-right,0px))}
+.hd span{display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#nbar .x{min-width:36px;min-height:36px;padding:0;display:grid;place-items:center}
+#rbx{width:38px;height:38px}
+#game header{gap:8px}
+#game header .ghost{min-height:38px}
+.rctl button{touch-action:none}
+@media (max-width:900px) and (min-width:761px){#app.on{grid-template-columns:300px minmax(0,1fr)}}
+@media (max-width:760px){#app.on{grid-template-columns:minmax(0,1fr)}}
+@media (max-width:480px){
+  .me{gap:8px;padding:12px 12px}
+  .me .ghost{padding:8px 11px}
+  #st{padding:2px 12px 10px;gap:10px}
+  #nbar{margin:0 10px 8px}
+  #chats{padding-left:6px;padding-right:6px}
+  header{gap:6px;padding:10px 8px}
+  .back{width:36px;height:36px;flex:none}
+  #cAva{width:36px;height:36px;font-size:15px}
+  #callBtn,#vidBtn,#gameBtn,#more{width:36px;height:36px}
+  #msgs{padding:12px 10px}
+  .row{max-width:86%}
+  form{gap:8px;padding:10px 10px calc(10px + env(safe-area-inset-bottom,0px))}
+  .cbtn,#send{width:44px;height:44px}
+  #modal{padding:12px}
+  #modal .card{padding:24px 18px;max-height:calc(var(--vvh,100dvh) - 24px)}
+  #modal .mtop{top:-24px;margin:-24px -18px 12px;padding:14px 14px}
+  .card{padding:26px 20px}
+  #auth{padding:14px}
+  #gBody{padding:12px 10px 96px}
+  #game header{padding:10px 8px}
+  #kBtns{gap:28px}
+}
+@media (max-width:360px){
+  #cAva{display:none}
+  .me .ghost{padding:7px 9px;font-size:13px}
+  #rx button{width:38px;height:38px;font-size:22px}
+  .kcb i{width:62px;height:62px}
+  #kBtns{gap:20px}
+  .gcard .ga{flex-wrap:wrap}
+}
+/* phones on their side: little height, so shrink the tall parts */
+@media (max-height:520px) and (orientation:landscape){
+  #st{padding-bottom:6px}
+  .sti .ring{width:48px;height:48px;border-radius:17px}
+  .sti .ring .av{border-radius:14px;font-size:16px}
+  .sti{width:56px}
+  .sti small{max-width:56px}
+  header{padding-top:6px;padding-bottom:6px}
+  #msgs{padding-top:8px;padding-bottom:8px}
+  form{padding-top:6px;padding-bottom:calc(6px + env(safe-area-inset-bottom,0px))}
+  #tray .g{max-height:min(230px,38vh)}
+  #call{justify-content:center;gap:6px;padding-top:calc(12px + env(safe-area-inset-top,0px));padding-bottom:calc(12px + env(safe-area-inset-bottom,0px))}
+  #call .av{width:72px;height:72px;font-size:28px;margin-bottom:2px}
+  #kBtns{margin-top:12px;gap:24px}
+  .kcb i{width:56px;height:56px}
+  #call.vid .kcb i{width:52px;height:52px}
+  #kMe{width:128px;height:96px}
+  #game header{padding-top:6px;padding-bottom:6px}
+  #gBody{padding-top:8px;gap:8px}
+  .ttt{width:min(330px,88vw,max(180px,calc(var(--vvh,100dvh) - 190px)))}
+  .lud{width:min(440px,96vw,max(240px,calc(var(--vvh,100dvh) - 150px)))}
+  .dar{height:200px}
+  .dwsvg{height:104px}
+  #gBd:has(.rwrap){flex-direction:row;justify-content:center;align-items:center;max-width:none;gap:16px}
+  #gBd:has(.rwrap) .rwrap{width:auto}
+  #gBd:has(.rwrap) .rctls{width:auto;max-width:200px}
+  #gBd:has(.rwrap) .rctl{flex-wrap:wrap;gap:10px}
+  #gBd:has(.rwrap) .rctl button{max-width:none;flex:0 0 74px;height:64px}
+  #sv .stage{padding:6px 18px 10px;gap:12px}
+  #sv .stage .tcard{min-height:min(200px,45vh);padding:18px}
+  #sv .stage img,#sv .stage video{max-height:52vh}
+  .prev{max-height:38vh}
+  #modal .card{padding-top:20px;padding-bottom:20px}
+  #modal .mtop{top:-20px;margin-top:-20px}
+}
 </style>
 </head>
 <body>
@@ -3448,7 +3532,9 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
   window.addEventListener('blur',function(){if(RC){RC.ptr={};RC.keys=0;RC.kl=RC.kr=false}});
   // drawing: the track is painted once into a picture; each frame only adds boxes, oil, the cars and the numbers
   function rcSize(r){
-    var cv=r.cv,bw=Math.min(440,(cv.parentNode&&cv.parentNode.clientWidth)||Math.min(440,window.innerWidth-28)),ah=Math.max(260,window.innerHeight-330);
+    var land=window.innerHeight<=520&&window.innerWidth>window.innerHeight;
+    // on a phone held sideways the controls sit beside the track, so the track can use the height
+    var cv=r.cv,bw=land?Math.min(440,window.innerWidth-260):Math.min(440,(cv.parentNode&&cv.parentNode.clientWidth)||Math.min(440,window.innerWidth-28)),ah=land?Math.max(180,window.innerHeight-140):Math.max(260,window.innerHeight-330);
     var w=Math.max(200,Math.min(bw,ah*RW/RH)),dpr=Math.min(2,window.devicePixelRatio||1),pw=Math.round(w*dpr);
     if(r.pw===pw)return;r.pw=pw;r.sc=pw/RW;cv.width=pw;cv.height=Math.round(pw*RH/RW);cv.style.width=w+'px';cv.style.height=(w*RH/RW)+'px';r.bg=rcPaintTrack(pw,r.sc);
   }
@@ -4708,6 +4794,22 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
     try{fetch(SBURL+'/rest/v1/rpc/end_call',{method:'POST',keepalive:true,headers:{'Content-Type':'application/json',apikey:SBKEY,Authorization:'Bearer '+tok},body:JSON.stringify({cid:k.id})})}catch(e){}
   });
   document.addEventListener('visibilitychange',function(){if(me&&document.visibilityState==='visible'){if(call){callSync().catch(noop);if(call.live&&call.kind==='video')wake(call,true)}else checkIncoming()}});
+
+  // ----- on-screen keyboard: keep the app the size of what is visible, so the message box stays above the keyboard (iPhone) -----
+  (function(){
+    var vv=window.visualViewport,root=document.documentElement,lastH=0;if(!vv)return;
+    function clear(){root.style.removeProperty('--vvh');root.style.removeProperty('--vvt')}
+    function fit(){
+      if(Math.abs((vv.scale||1)-1)>0.01){clear();return}
+      var h=Math.round(vv.height),t=Math.max(0,Math.round(vv.offsetTop));
+      if(h>=window.innerHeight-1&&t===0){clear();if(window.scrollY)window.scrollTo(0,0)}
+      else{root.style.setProperty('--vvh',h+'px');root.style.setProperty('--vvt',t+'px')}
+      // the keyboard just opened: keep the newest messages in view
+      if(lastH&&h<lastH-80){var l=$('#msgs');if(l&&cur&&l.scrollHeight-l.scrollTop-l.clientHeight<400)l.scrollTop=l.scrollHeight}
+      lastH=h;
+    }
+    vv.addEventListener('resize',fit);vv.addEventListener('scroll',fit);fit();
+  })();
 
   // ----- boot -----
   sb.auth.getSession().then(async function(r){
