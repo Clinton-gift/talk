@@ -1114,6 +1114,17 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
   #kBtns{gap:20px}
   .gcard .ga{flex-wrap:wrap}
 }
+/* game boards never wider than the screen they sit in (vw counts past the padding, so 96vw could still spill over) */
+.ttt{width:min(330px,88vw,100%)}
+.lud{width:min(440px,100%)}
+.sg{width:min(440px,100%)}
+.c4,.kb{width:min(400px,100%)}
+.dar,.dsp,.dpick{width:min(420px,100%)}
+@media (max-height:720px) and (orientation:portrait){
+  #gBody{gap:10px}
+  .lud{width:min(440px,100%,max(240px,calc(var(--vvh,100dvh) - 290px)))}
+  .ttt{width:min(330px,88vw,100%,max(220px,calc(var(--vvh,100dvh) - 300px)))}
+}
 /* racing: steering buttons sit right under the track, the tip after them */
 #gBd:has(.rwrap),#gFt:has(.rctls){display:contents}
 #gBody:has(.rwrap) .rwrap{order:1}
@@ -1143,9 +1154,14 @@ button.nm{display:inline-flex;align-items:center;min-height:30px;padding:0 6px;m
   #call.vid .kcb i{width:52px;height:52px}
   #kMe{width:128px;height:96px}
   #game header{padding-top:6px;padding-bottom:6px}
-  #gBody{padding-top:8px;gap:8px}
-  .ttt{width:min(330px,88vw,max(180px,calc(var(--vvh,100dvh) - 190px)))}
-  .lud{width:min(440px,96vw,max(240px,calc(var(--vvh,100dvh) - 150px)))}
+  /* games: the board on the left, players, turn and buttons on the right, so nothing needs scrolling */
+  #gBody{padding-top:8px;padding-bottom:72px;display:grid;grid-template-columns:minmax(0,max-content) minmax(200px,300px);justify-content:center;align-content:start;align-items:start;column-gap:22px;row-gap:8px}
+  #gBd{grid-column:1;grid-row:1/span 4}
+  #gPl,#gSt,#gFt{grid-column:2}
+  #gBody>#gSt{align-self:end}
+  .ttt{width:min(330px,max(180px,calc(var(--vvh,100dvh) - 90px)))}
+  .lud{width:min(440px,max(220px,calc(var(--vvh,100dvh) - 84px)))}
+  #gBd .kb{width:min(400px,calc(100vw - 360px))}
   .dar{height:200px}
   .dwsvg{height:104px}
   /* racing: the track on the left, players, controls and tips on the right */
