@@ -1192,6 +1192,12 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
   #kBtns{gap:20px}
   .gcard .ga{flex-wrap:wrap}
 }
+/* the sign-in card scrolls when the screen is too short for it, instead of being cut off at top and bottom */
+#auth{align-items:flex-start;justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-top:calc(20px + env(safe-area-inset-top,0px));padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
+#auth>.card{margin:auto}
+.rxc{min-height:30px;padding:3px 10px}
+button.nm{display:inline-flex;align-items:center;min-height:30px;padding:0 6px;margin:-6px 0 0}
+#tray small a,.mute a{display:inline-block;padding:6px 2px}
 /* phones on their side: little height, so shrink the tall parts */
 @media (max-height:520px) and (orientation:landscape){
   #st{padding-bottom:6px}
