@@ -1162,7 +1162,8 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
 #game header{gap:8px}
 #game header .ghost{min-height:38px}
 .rctl button{touch-action:none}
-@media (max-width:900px) and (min-width:761px){#app.on{grid-template-columns:300px minmax(0,1fr)}}
+@media (max-width:900px) and (min-width:761px){#app.on{grid-template-columns:320px minmax(0,1fr)}}
+@media (max-width:900px){.me{gap:8px;padding:12px}.me .ghost{padding:8px 11px}}
 @media (max-width:760px){#app.on{grid-template-columns:minmax(0,1fr)}}
 @media (max-width:480px){
   .me{gap:8px;padding:12px 12px}
@@ -4989,6 +4990,7 @@ button.nm{display:inline-flex;align-items:center;min-height:30px;padding:0 6px;m
       var tag=e.tagName.toLowerCase();
       if((tag==='button'||tag==='a'||tag==='select'||(tag==='input'&&e.type!=='file'&&e.type!=='hidden'))&&!e.disabled){
         if((r.width<30||r.height<30)&&!seen.has(e)){seen.add(e);small.push(name(e)+' '+Math.round(r.width)+'x'+Math.round(r.height))}
+        for(var q=e.parentElement;q&&q!==document.body;q=q.parentElement){var cs2=getComputedStyle(q);if(cs2.overflowX!=='visible'){var qr=q.getBoundingClientRect();if((r.right>qr.right+1||r.left<qr.left-1)&&!(cs2.overflowX==='auto'||cs2.overflowX==='scroll'))out.push(name(e)+' clipped by '+name(q).slice(0,30));break}}
         if((r.bottom>H+1||r.top<-1)&&!scrollerY(e))out.push(name(e)+' cut off at bottom/top y '+Math.round(r.top)+'..'+Math.round(r.bottom));
       }
       if(e.childNodes.length&&[].some.call(e.childNodes,function(n){return n.nodeType===3&&n.textContent.trim()})){var fs=parseFloat(getComputedStyle(e).fontSize);if(fs<11)tiny.push(name(e)+' '+fs+'px')}
