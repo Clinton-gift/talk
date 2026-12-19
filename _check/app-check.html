@@ -1014,7 +1014,9 @@ html[data-theme=light] .c4 i{background:#eef1ff}
 .dsp button.s-ice:not(:disabled){box-shadow:inset 0 -3px 0 rgba(79,184,255,.55)}
 .dsp button.s-zap:not(:disabled){box-shadow:inset 0 -3px 0 rgba(255,230,109,.55)}
 .dsp button.s-shield:not(:disabled){box-shadow:inset 0 -3px 0 rgba(46,230,197,.55)}
-@media (max-width:360px){.dsp{grid-template-columns:repeat(2,1fr)}}
+@media (max-width:299px){.dsp{grid-template-columns:repeat(2,1fr)}}
+.dsp button small{font-size:11.5px}
+@media (max-width:360px){.dsp button b{font-size:12.5px}.dsp button{padding:9px 2px}}
 .dpick{display:grid;grid-template-columns:repeat(4,1fr);gap:8px;width:min(420px,94vw)}
 .dpick button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 2px;border-radius:18px;border:1px solid var(--line);background:var(--card);color:var(--mist);font:inherit;cursor:pointer}
 .dpick button:not(:disabled):hover{border-color:var(--violet)}
