@@ -1,0 +1,26 @@
+<!DOCTYPE html>
+<html><head><meta charset="utf-8"><title>Talk layout check</title>
+<meta name="robots" content="noindex">
+<style>
+body{margin:0;padding:12px;background:#222;color:#eee;font:13px system-ui}
+.w{display:flex;flex-wrap:wrap;gap:16px;align-items:flex-start}
+.f{display:flex;flex-direction:column;gap:4px}
+iframe{border:1px solid #888;background:#000}
+pre{white-space:pre-wrap;margin:0;font:11px ui-monospace,monospace;max-width:440px}
+.bad{color:#ff8a80}.ok{color:#9f9}
+</style></head><body>
+<pre id="sum">waiting…</pre>
+<div class="w" id="w"></div>
+<script>
+var P=new URLSearchParams(location.search),S=P.get('s')||'list',lang=P.get('lang')||'en',theme=P.get('theme')||'dark';
+var sizes=(P.get('sizes')||'320x568,360x740,375x667,390x844,414x896,430x932,667x375,844x390,768x1024').split(',');
+var res={},w=document.getElementById('w');
+sizes.forEach(function(sz,i){var p=sz.split('x'),f=document.createElement('div');f.className='f';
+  var l=document.createElement('b');l.textContent=sz;f.appendChild(l);
+  var fr=document.createElement('iframe');fr.width=p[0];fr.height=p[1];fr.src='app-check.html?s='+S+'&lang='+lang+'&theme='+theme+'&id='+i+'&delay='+(1200+i*150);f.appendChild(fr);
+  var o=document.createElement('pre');o.id='r'+i;o.textContent='…';f.appendChild(o);w.appendChild(f)});
+addEventListener('message',function(e){var d=e.data;if(!d||!d.layout)return;var a=d.layout;res[d.id]=a;
+  var t=(a.nout?'OFF SCREEN '+a.nout+':\n  '+a.out.join('\n  ')+'\n':'')+(a.nsmall?'SMALL TAP '+a.nsmall+':\n  '+a.small.join('\n  ')+'\n':'')+(a.tiny.length?'TINY TEXT:\n  '+a.tiny.join('\n  '):'');
+  var o=document.getElementById('r'+d.id);o.textContent=t||'ok';o.className=a.nout?'bad':'ok';
+  var s='scene '+S+' lang '+lang+'\n';sizes.forEach(function(sz,i){var x=res[i];s+=sz+': '+(x?('off '+x.nout+', small '+x.nsmall+(x.nout?' ['+x.out.slice(0,4).join(' | ')+']':'')):'…')+'\n'});document.getElementById('sum').textContent=s});
+</script></body></html>
