@@ -4942,6 +4942,7 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
   function vis(e){var cs=getComputedStyle(e);if(cs.display==='none'||cs.visibility==='hidden'||+cs.opacity===0)return false;var r=e.getBoundingClientRect();return r.width>0&&r.height>0}
   function name(e){var s=e.tagName.toLowerCase();if(e.id)s+='#'+e.id;else if(e.className&&typeof e.className==='string')s+='.'+e.className.trim().split(/\s+/).slice(0,2).join('.');var t=(e.getAttribute('aria-label')||e.textContent||'').trim().slice(0,24);return s+(t?' "'+t+'"':'')}
   function scrollerX(e){for(var p=e.parentElement;p&&p!==document.body;p=p.parentElement){var o=getComputedStyle(p).overflowX;if(o==='auto'||o==='scroll')return p}return null}
+  function scrollerY(e){for(var p=e.parentElement;p&&p!==document.body;p=p.parentElement){var o=getComputedStyle(p).overflowY;if((o==='auto'||o==='scroll')&&p.scrollHeight>p.clientHeight)return p}return null}
   function hidden(e){for(var p=e;p&&p!==document.body;p=p.parentElement){if(!vis(p))return true;if(p.matches('.bg,#toast,#inst,#gFloat,.gf,.gfn'))return true}return false}
   function audit(){
     var W=innerWidth,H=innerHeight,out=[],small=[],tiny=[],seen=new Set();
@@ -4955,6 +4956,7 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
       var tag=e.tagName.toLowerCase();
       if((tag==='button'||tag==='a'||tag==='select'||(tag==='input'&&e.type!=='file'&&e.type!=='hidden'))&&!e.disabled){
         if((r.width<30||r.height<30)&&!seen.has(e)){seen.add(e);small.push(name(e)+' '+Math.round(r.width)+'x'+Math.round(r.height))}
+        if((r.bottom>H+1||r.top<-1)&&!scrollerY(e))out.push(name(e)+' cut off at bottom/top y '+Math.round(r.top)+'..'+Math.round(r.bottom));
       }
       if(e.childNodes.length&&[].some.call(e.childNodes,function(n){return n.nodeType===3&&n.textContent.trim()})){var fs=parseFloat(getComputedStyle(e).fontSize);if(fs<11)tiny.push(name(e)+' '+fs+'px')}
     });
@@ -4964,7 +4966,7 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
     setTimeout(async function(){
       try{await (run[S]||run.list)()}catch(e){console.error(e)}
       await wait(+P.get('settle')||900);
-      var a=audit();try{parent.postMessage({layout:a,id:P.get('id')},'*')}catch(e){}
+      var a=audit();try{parent.postMessage({layout:a,id:P.get('id'),n:P.get('n')},'*')}catch(e){}
     },+P.get('delay')||1200);
   });
 })();
