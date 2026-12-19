@@ -1192,6 +1192,11 @@ html[data-theme=light] #gvPop .gvb.end{color:#c62a2f}
   #kBtns{gap:20px}
   .gcard .ga{flex-wrap:wrap}
 }
+/* racing: steering buttons sit right under the track, the tip after them */
+#gBd:has(.rwrap),#gFt:has(.rctls){display:contents}
+#gBody:has(.rwrap) .rwrap{order:1}
+#gBody:has(.rwrap) #gFt>*{order:2}
+#gBody:has(.rwrap) .wclue{order:3}
 /* the sign-in card scrolls when the screen is too short for it, instead of being cut off at top and bottom */
 #auth{align-items:flex-start;justify-content:flex-start;overflow-y:auto;-webkit-overflow-scrolling:touch;padding-top:calc(20px + env(safe-area-inset-top,0px));padding-bottom:calc(20px + env(safe-area-inset-bottom,0px))}
 #auth>.card{margin:auto}
@@ -1221,11 +1226,11 @@ button.nm{display:inline-flex;align-items:center;min-height:30px;padding:0 6px;m
   .lud{width:min(440px,96vw,max(240px,calc(var(--vvh,100dvh) - 150px)))}
   .dar{height:200px}
   .dwsvg{height:104px}
-  #gBd:has(.rwrap){flex-direction:row;justify-content:center;align-items:center;max-width:none;gap:16px}
-  #gBd:has(.rwrap) .rwrap{width:auto}
-  #gBd:has(.rwrap) .rctls{width:auto;max-width:200px}
-  #gBd:has(.rwrap) .rctl{flex-wrap:wrap;gap:10px}
-  #gBd:has(.rwrap) .rctl button{max-width:none;flex:0 0 74px;height:64px}
+  /* racing: the track on the left, players, controls and tips on the right */
+  #gBody:has(.rwrap){display:grid;grid-template-columns:auto minmax(220px,300px);justify-content:center;align-content:start;align-items:start;column-gap:22px;row-gap:8px}
+  #gBody:has(.rwrap) .rwrap{grid-column:1;grid-row:1/span 6;width:auto}
+  #gBody:has(.rwrap)>#gPl,#gBody:has(.rwrap)>#gSt,#gBody:has(.rwrap) .rctls,#gBody:has(.rwrap) #gFt>*,#gBody:has(.rwrap) .wclue{grid-column:2;justify-self:center}
+  #gBody:has(.rwrap) .rctl button{height:64px}
   #sv .stage{padding:6px 18px 10px;gap:12px}
   #sv .stage .tcard{min-height:min(200px,45vh);padding:18px}
   #sv .stage img,#sv .stage video{max-height:52vh}
@@ -3618,7 +3623,7 @@ button.nm{display:inline-flex;align-items:center;min-height:30px;padding:0 6px;m
   function rcSize(r){
     var land=window.innerHeight<=520&&window.innerWidth>window.innerHeight;
     // on a phone held sideways the controls sit beside the track, so the track can use the height
-    var cv=r.cv,bw=land?Math.min(440,window.innerWidth-260):Math.min(440,(cv.parentNode&&cv.parentNode.clientWidth)||Math.min(440,window.innerWidth-28)),ah=land?Math.max(180,window.innerHeight-140):Math.max(260,window.innerHeight-330);
+    var cv=r.cv,bw=land?Math.min(440,window.innerWidth-260):Math.min(440,(cv.parentNode&&cv.parentNode.clientWidth)||Math.min(440,window.innerWidth-28)),ah=land?Math.max(180,window.innerHeight-100):Math.max(260,window.innerHeight-330);
     var w=Math.max(200,Math.min(bw,ah*RW/RH)),dpr=Math.min(2,window.devicePixelRatio||1),pw=Math.round(w*dpr);
     if(r.pw===pw)return;r.pw=pw;r.sc=pw/RW;cv.width=pw;cv.height=Math.round(pw*RH/RW);cv.style.width=w+'px';cv.style.height=(w*RH/RW)+'px';r.bg=rcPaintTrack(pw,r.sc);
   }
